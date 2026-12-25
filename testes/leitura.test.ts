@@ -1,0 +1,146 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { JSDOM } from 'jsdom'
+import mammoth from 'mammoth'
+import { Packer } from 'docx'
+import JSZip from 'jszip'
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
+import { describe, expect, it } from 'vitest'
+import type { Curriculo } from '../src/dominio/curriculo'
+import { lerArquivo, passaDoLimite } from '../src/leitura/arquivo'
+import { padronizar } from '../src/leitura/datas'
+import { interpretar } from '../src/leitura/interpretar'
+import { lerPdf } from '../src/leitura/pdf'
+import { lerWord } from '../src/leitura/word'
+import { ATS, buscarArea } from '../src/regras/dados'
+import { montar } from '../src/regras/montar'
+import { documentoWord } from '../src/saida/word'
+
+const Parser = new JSDOM('').window.DOMParser as unknown as typeof DOMParser
+const buf = (b: Uint8Array) => new Uint8Array(b).buffer as ArrayBuffer
+const ler = async (arq: string) => {
+  const b = buf(readFileSync(`testes/fixtures/layouts/${arq}`))
+  return interpretar(arq.endsWith('.pdf') ? await lerPdf(b, pdfjs as never, { verbosity: 0 }) : await lerWord(b, mammoth as never, Parser)).curriculo
+}
+const resumoExp = (c: Curriculo) => c.experiencias.map((e) => [e.cargo, e.empresa, e.inicio, e.fim, e.itens.length])
+
+describe('layouts variados', () => {
+  it('barra lateral, com o nome na coluna principal', async () => {
+    const c = await ler('lateral.pdf')
+    expect([c.nome, c.titulo, c.cidade, c.telefone]).toEqual(['Paula Teste Ramos', 'Analista Financeira', 'São Paulo, SP', '(11) 91234-5678'])
+    expect(resumoExp(c)).toEqual([['Analista Financeira', 'Comercial Horizonte Ltda.', '03/2022', 'Atual', 2], ['Assistente Financeira', 'Grupo Aurora S.A.', '01/2020', '02/2022', 1]])
+  })
+  it('perfil exportado do LinkedIn', async () => {
+    const c = await ler('linkedin.pdf')
+    expect([c.nome, c.titulo]).toEqual(['Ricardo Teste Gomes', 'Supervisor de Logística'])
+    expect(resumoExp(c)).toEqual([['Supervisor de Logística', 'Distribuidora Teste', '01/2021', 'Atual', 1], ['Analista de Logística', 'Atacado Teste', '03/2016', '12/2020', 1]])
+    expect(c.formacoes[0]).toMatchObject({ curso: 'Tecnólogo em Logística', instituicao: 'Faculdade Teste', fim: '2015' })
+  })
+  it('datas alinhadas à direita não viram coluna', async () => {
+    const c = await ler('datas-direita.pdf')
+    expect(resumoExp(c)).toEqual([['Engenheiro Civil', 'Construtora Pinheiro Ltda.', '01/2021', 'Atual', 2], ['Estagiário', 'Engenharia Araucária', '02/2018', '12/2020', 1]])
+  })
+  it('ficha com rótulos', async () => {
+    const c = await ler('simples-antigo.pdf')
+    expect([c.nome, c.objetivo, c.titulo]).toEqual(['José Teste da Silva', 'Motorista', ''])
+    expect(resumoExp(c)).toEqual([['Motorista', 'Transportes Capibaribe Ltda.', '03/2019', '08/2025', 1], ['Auxiliar de Entregas', 'Mercado Boa Vista', '01/2015', '02/2019', 1]])
+  })
+  it('inglês', async () => {
+    const c = await ler('ingles.pdf')
+    expect(resumoExp(c)).toEqual([['Backend Developer', 'Loja Teste Tech', '03/2022', 'Atual', 2], ['Junior Developer', 'Agência Teste', '01/2021', '02/2022', 1]])
+    expect(c.projetos.map((p) => p.nome)).toEqual(['Task Manager', 'Weather Bot'])
+  })
+  it('descrições em parágrafo', async () => {
+    const c = await ler('paragrafos.pdf')
+    expect(resumoExp(c)).toEqual([['Professora de Inglês', 'Colégio Teste do Mar', '02/2020', 'Atual', 1], ['Instrutora', 'Curso de Idiomas Teste', '03/2017', '12/2019', 1]])
+    expect(c.formacoes).toHaveLength(2)
+  })
+  it('Word com tabelas', async () => {
+    const c = await ler('tabela.docx')
+    expect([c.nome, c.links]).toEqual(['Luiza Teste Cardoso', ['COREN-AM 123456-ENF']])
+    expect(resumoExp(c)).toEqual([['Enfermeira', 'Hospital Teste do Norte', '05/2021', 'Atual', 1], ['Técnica de Enfermagem', 'Clínica Teste', '02/2019', '04/2021', 1]])
+  })
+})
+
+describe('o que o sistema gera, ele lê de volta', () => {
+  const modelos: { area: string; curriculo: Curriculo }[] = JSON.parse(readFileSync('testes/fixtures/modelos.json', 'utf8'))
+  for (const ats of ATS.filter((a) => a.id !== 'vagas-com'))
+    it(`Word da ${ats.nome}`, async () => {
+      for (const m of modelos) {
+        const linhas = montar(m.curriculo, ats, buscarArea(m.area))
+        const b = await Packer.toBuffer(documentoWord(linhas, ats, ''))
+        const { curriculo: c } = interpretar(await lerWord(buf(b), mammoth as never, Parser))
+        expect(c).toMatchObject({ nome: m.curriculo.nome, titulo: m.curriculo.titulo, email: m.curriculo.email, resumo: m.curriculo.resumo, experiencias: m.curriculo.experiencias, projetos: m.curriculo.projetos, formacoes: m.curriculo.formacoes, habilidades: m.curriculo.habilidades, certificacoes: m.curriculo.certificacoes })
+      }
+    })
+})
+
+it.each([['Maio/2023', '05/2023'], ['jan 2020', '01/2020'], ['março de 2016', '03/2016'], ['3/2021', '03/2021'], ['Mar 2022', '03/2022'], ['2024', '2024'], ['até o momento', 'Atual'], ['01/02/2020', '01/02/2020']])('data %s', (a, b) => expect(padronizar(a)).toBe(b))
+
+describe('marcadores do Word em PDF', () => {
+  it('reconhece os códigos que o PDF devolve no lugar do marcador', async () => {
+    const { separarMarcador } = await import('../src/leitura/linha')
+    for (const m of ['\uf0b7 ', '\uf0a7 ', '\uf0d8', '§ ', '• ']) expect(separarMarcador(`${m}Fiz relatórios`)).toEqual({ marcador: true, texto: 'Fiz relatórios' })
+  })
+})
+
+describe('formatos comuns no Canva, no Google Docs e no Word', () => {
+  const pasta = 'testes/fixtures/novos/'
+  const igual = (a = '', b = '') => expect(a.toLowerCase()).toBe(b.toLowerCase())
+  const casos = JSON.parse(readFileSync(`${pasta}esperado.json`, 'utf8')) as Record<string, { nome: string; experiencias: string[][]; formacoes: string[][]; cursos?: number }>
+  for (const arq of readdirSync(pasta).filter((f) => !f.endsWith('.json'))) it(arq, async () => {
+    const b = buf(readFileSync(pasta + arq))
+    const { curriculo: c } = interpretar(arq.endsWith('.pdf') ? await lerPdf(b, pdfjs as never, { verbosity: 0 }) : await lerWord(b, mammoth as never, Parser))
+    const v = casos[arq.replace(/\.\w+$/, '')]
+    igual(c.nome, v.nome)
+    expect(c.experiencias).toHaveLength(v.experiencias.length)
+    v.experiencias.forEach(([cargo, empresa, inicio, fim], i) => { const x = c.experiencias[i]; igual(x.cargo, cargo); igual(x.empresa, empresa); expect([x.inicio, x.fim]).toEqual([inicio, fim]) })
+    expect(c.formacoes).toHaveLength(v.formacoes.length)
+    v.formacoes.forEach(([curso, inst], i) => { igual(c.formacoes[i].curso, curso); igual(c.formacoes[i].instituicao, inst) })
+    if (v.cursos !== undefined) expect(c.certificacoes).toHaveLength(v.cursos)
+  })
+  it('avisa quando repete a empresa em uma promoção', async () => {
+    const r = interpretar(await lerWord(buf(readFileSync(`${pasta}promocoes.docx`)), mammoth as never, Parser))
+    expect(r.avisos.filter((a) => a.includes('não repete a empresa'))).toHaveLength(1)
+  })
+})
+
+describe('a leitura nunca congela', () => {
+  it('linhas longas são lidas rápido', () => {
+    const linha = (texto: string, tamanho = 11) => ({ texto, tamanho, negrito: tamanho > 11, marcador: false, x: 0, ocupa: 1, salto: 3 })
+    for (const m of ['Curso De Formação '.repeat(60), 'Ab de '.repeat(400), 'Rio de Janeiro, '.repeat(150), 'a-a.'.repeat(500), '9'.repeat(2000)]) {
+      const t = performance.now()
+      interpretar({ linhas: [linha('Ana Teste', 20), linha(m), linha('Experiência', 14), linha(m), linha('Formação', 14), linha(m)], links: [], avisos: [] })
+      expect(performance.now() - t, m.slice(0, 20)).toBeLessThan(1500)
+    }
+  })
+})
+
+describe('arquivos com problema', () => {
+  const abrir = (nome: string, conteudo: BlobPart) => lerArquivo(new File([conteudo], nome))
+  it('recusa um .docx pequeno que esconde um conteúdo gigante, mesmo que ele minta o tamanho', async () => {
+    const z = new JSZip()
+    z.file('word/document.xml', new Uint8Array(70 * 1024 * 1024))
+    const b = await z.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
+    expect(b.byteLength).toBeLessThan(200_000)
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength)
+    for (let i = 0; i + 30 < b.byteLength; i++) {
+      if (v.getUint32(i, true) === 0x02014b50) v.setUint32(i + 24, 10, true)
+      if (v.getUint32(i, true) === 0x04034b50) v.setUint32(i + 22, 10, true)
+    }
+    await expect(abrir('bomba.docx', new Uint8Array(b))).rejects.toThrow('grande demais depois de aberto')
+  })
+  it('aceita um .docx comum', async () => {
+    expect(await passaDoLimite(buf(readFileSync('testes/fixtures/layouts/tabela.docx')))).toBe(false)
+  })
+  it('letra solta maiúscula no fim não junta dois itens', () => {
+    const l = (texto: string, tamanho = 11) => ({ texto, tamanho, negrito: tamanho > 11, marcador: false, x: 0, ocupa: 0.4, salto: 1.2 })
+    const { curriculo } = interpretar({ linhas: [l('Ana Teste', 20), l('Cursos', 14), l('CNH categoria E'), l('Direção Defensiva')], links: [], avisos: [] })
+    expect(curriculo.certificacoes).toEqual(['CNH categoria E', 'Direção Defensiva'])
+  })
+  it('explica o motivo', async () => {
+    await expect(abrir('vazio.pdf', '')).rejects.toThrow('vazio ou danificado')
+    await expect(abrir('foto.png', 'x')).rejects.toThrow('Formato não aceito')
+    await expect(abrir('velho.doc', 'x')).rejects.toThrow('formato antigo')
+    await expect(abrir('grande.pdf', new Uint8Array(11 * 1024 * 1024))).rejects.toThrow('10 MB')
+  })
+})

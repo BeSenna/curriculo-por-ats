@@ -1,0 +1,722 @@
+[
+ {
+  "slug": "enfermagem",
+  "nome": "Enfermagem",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "use a inscrição no padrão do Cofen: sigla, estado, número e categoria (ENF, TE ou AE).",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "cite setor, número de leitos, equipe e protocolos. Nunca inclua dados que identifiquem pacientes.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "só divulgue a pós-graduação já registrada no Coren: o Cofen proíbe anunciar título sem registro.",
+   "habilidades": "use os termos da vaga: procedimentos, setores e sistemas de prontuário.",
+   "certificacoes": "informe o ano e a validade quando o curso precisar de renovação.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Enfermeira Assistencial, não Enf. Assist.",
+  "regras": [
+   {
+    "texto": "A inscrição leva sigla do Coren, estado, número e categoria, separados por hífen.",
+    "fonte": "[Cofen 545/2017](https://www.cofen.gov.br/resolucao-cofen-no-05452017/) e [770/2024](https://www.cofen.gov.br/resolucao-cofen-no-770-de-26-de-novembro-de-2024/)"
+   },
+   {
+    "texto": "É proibido divulgar pós-graduação não registrada.",
+    "fonte": "[Cofen 581/2018](https://www.cofen.gov.br/resolucao-cofen-no-581-2018/)"
+   }
+  ],
+  "registro": {
+   "formato": "COREN-UF-000000-ENF",
+   "sigla": "coren"
+  }
+ },
+ {
+  "slug": "tecnico-de-enfermagem",
+  "nome": "Técnico de Enfermagem",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": true,
+  "dicas": {
+   "topo": "use a inscrição no padrão do Cofen, com a categoria TE. Se você é auxiliar, a categoria é AE.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "cite setor, número de pacientes ou leitos e procedimentos. Descreva só atividades da sua categoria e nunca identifique pacientes.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "informe o curso técnico e a situação. Tem especialização técnica? O registro dela no Coren é obrigatório: registre antes de divulgar.",
+   "habilidades": "use os termos da vaga: procedimentos, setores e sistemas de prontuário.",
+   "certificacoes": "informe o ano e a validade quando o curso precisar de renovação.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "escala e turno ajudam muito nesse tipo de vaga.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Técnica de Enfermagem, não Téc. Enf.",
+  "regras": [
+   {
+    "texto": "A inscrição leva sigla do Coren, estado, número e categoria, separados por hífen.",
+    "fonte": "[Cofen 545/2017](https://www.cofen.gov.br/resolucao-cofen-no-05452017/) e [770/2024](https://www.cofen.gov.br/resolucao-cofen-no-770-de-26-de-novembro-de-2024/)"
+   },
+   {
+    "texto": "O certificado de especialização técnica deve ser registrado no Coren.",
+    "fonte": "[Cofen 609/2019](https://www.cofen.gov.br/resolucao-cofen-no-609-2019/)"
+   },
+   {
+    "texto": "Em instituições de saúde, o técnico atua sob orientação e supervisão do enfermeiro.",
+    "fonte": "[Lei 7.498/1986, arts. 12 e 15](https://portaldalegislacao.presidencia.gov.br/ccivil_03/leis/l7498.htm)"
+   }
+  ],
+  "registro": {
+   "formato": "COREN-UF-000000-TE",
+   "sigla": "coren"
+  }
+ },
+ {
+  "slug": "direito",
+  "nome": "Direito",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "informe a inscrição com o estado. Ainda não tem? Escreva \"Aprovado no Exame de Ordem\" apenas se for o caso.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "formação e experiência podem ser divulgadas. Por cautela, não cite clientes, casos concretos nem percentual de êxito, principalmente no LinkedIn, que é público.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "inclua pós-graduação com a área completa e só títulos que você consiga comprovar.",
+   "habilidades": "cite os sistemas de processo eletrônico e de gestão jurídica que você usa.",
+   "certificacoes": "prefira cursos ligados à área da vaga, com ano.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [
+   {
+    "titulo": "Áreas de Atuação",
+    "dica": "liste as áreas como aparecem na vaga. Só use o termo especialista se tiver título que comprove."
+   }
+  ],
+  "abreviacao": "Advogado Trabalhista Júnior, não Adv. Trab. Jr.",
+  "regras": [
+   {
+    "texto": "Na publicidade, informar nome e inscrição; títulos devem ser verdadeiros, e há restrições a casos e resultados. Uma ementa da OAB/SP, anterior às regras atuais, admitiu currículo com formação e experiência em site.",
+    "fonte": "[Código de Ética, art. 44](https://s.oab.org.br/pdf/cfoab-ced.pdf), [Provimento 205/2021](https://eticaedisciplina.oab.org.br/assets/docs/Provimento%20n.%20205.2021%20-%20Publicidade.pdf) e [ementa da OAB/SP](https://www.migalhas.com.br/quentes/51088/ementas-aprovadas-pela-turma-de-etica-profissional-do-ted-da-oab-sp-na-505-sessao-de-22-11)"
+   }
+  ],
+  "registro": {
+   "formato": "OAB/UF 000.000",
+   "sigla": "oab"
+  }
+ },
+ {
+  "slug": "engenharia-civil",
+  "nome": "Engenharia Civil",
+  "tituloProjetos": "Principais Obras",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "informe o registro no Crea com o estado. Se quiser, inclua o Registro Nacional (RNP).",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe tipo de obra, área construída, equipe, prazo e custo, se puder divulgar.",
+   "projetos": "liste só obras com participação comprovável por ART ou Certidão de Acervo Técnico (CAT).",
+   "formacao": "graduação, especialização e situação de cada curso.",
+   "habilidades": "separe por softwares, técnicas e normas que você aplica.",
+   "certificacoes": "informe o ano e a carga horária quando forem relevantes.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Engenheira Civil Júnior, não Eng. Civil Jr.",
+  "regras": [
+   {
+    "texto": "O registro no Crea é condição para exercer a profissão, e a Certidão de Acervo Técnico (CAT) comprova a experiência em obras e serviços.",
+    "fonte": "[Confea 1.152/2025](https://normativos.confea.org.br/Ementas/Visualizar?id=81470) e [cartilha do Crea-RJ](https://novoportal.crea-rj.org.br/wp-content/uploads/CartilhaProfissional-2018.pdf)"
+   }
+  ],
+  "registro": {
+   "formato": "CREA-UF 000000",
+   "sigla": "crea"
+  }
+ },
+ {
+  "slug": "engenharia-de-producao",
+  "nome": "Engenharia de Produção",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "informe o registro no Crea com o estado. Se quiser, inclua o Registro Nacional (RNP).",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "mostre o indicador antes e depois: produtividade, refugo, tempo de troca, estoque ou custo.",
+   "projetos": "descreva problema, método usado, sua função na equipe e resultado.",
+   "formacao": "graduação, especialização e situação de cada curso.",
+   "habilidades": "escreva por extenso os métodos e indicadores, com a sigla entre parênteses.",
+   "certificacoes": "em Lean Seis Sigma, informe o nível (Yellow, Green ou Black Belt) e a instituição.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Engenheiro de Produção Júnior, não Eng. Prod. Jr.",
+  "regras": [
+   {
+    "texto": "O registro no Crea é condição para exercer a profissão, e a Certidão de Acervo Técnico (CAT) comprova a experiência em obras e serviços.",
+    "fonte": "[Confea 1.152/2025](https://normativos.confea.org.br/Ementas/Visualizar?id=81470) e [cartilha do Crea-RJ](https://novoportal.crea-rj.org.br/wp-content/uploads/CartilhaProfissional-2018.pdf)"
+   },
+   {
+    "texto": "As atividades do engenheiro de produção tratam de fabricação industrial, métodos e sequências de produção.",
+    "fonte": "[Confea 235/1975](https://normativos.confea.org.br/Ementas/Visualizar?id=283)"
+   }
+  ],
+  "registro": {
+   "formato": "CREA-UF 000000",
+   "sigla": "crea"
+  }
+ },
+ {
+  "slug": "engenharia-eletrica",
+  "nome": "Engenharia Elétrica",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "informe o registro no Crea com o estado. Se quiser, inclua o Registro Nacional (RNP).",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe tensão, potência, tipo de instalação, equipe e resultado em disponibilidade ou segurança.",
+   "projetos": "liste só projetos com participação comprovável por ART ou Certidão de Acervo Técnico (CAT).",
+   "formacao": "graduação, especialização e situação de cada curso.",
+   "habilidades": "separe projeto, manutenção e softwares. Cite as normas que você aplica.",
+   "certificacoes": "a NR-10 exige reciclagem a cada dois anos. Informe a data da última.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Engenheira Eletricista Júnior, não Eng. Eletr. Jr.",
+  "regras": [
+   {
+    "texto": "O registro no Crea é condição para exercer a profissão, e a Certidão de Acervo Técnico (CAT) comprova a experiência em obras e serviços.",
+    "fonte": "[Confea 1.152/2025](https://normativos.confea.org.br/Ementas/Visualizar?id=81470) e [cartilha do Crea-RJ](https://novoportal.crea-rj.org.br/wp-content/uploads/CartilhaProfissional-2018.pdf)"
+   },
+   {
+    "texto": "O treinamento da NR-10 precisa de reciclagem a cada dois anos, e o profissional habilitado deve ter registro no conselho de classe.",
+    "fonte": "[NR-10 em vigor](https://www.guiatrabalhista.com.br/legislacao/nr/nr10.htm) e [nova redação, válida a partir de 01/06/2027](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/arquivos/normas-regulamentadoras/nr-10.pdf)"
+   }
+  ],
+  "registro": {
+   "formato": "CREA-UF 000000",
+   "sigla": "crea"
+  }
+ },
+ {
+  "slug": "engenharia-mecanica",
+  "nome": "Engenharia Mecânica",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "informe o registro no Crea com o estado. Se quiser, inclua o Registro Nacional (RNP).",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe tipo de máquina, etapa do projeto, ferramenta de cálculo e resultado em tempo, custo ou falhas.",
+   "projetos": "respeite o sigilo industrial: descreva sua função e o resultado sem revelar dados confidenciais.",
+   "formacao": "graduação, especialização e situação de cada curso.",
+   "habilidades": "separe projeto, simulação, manutenção e softwares.",
+   "certificacoes": "informe o ano e a carga horária quando forem relevantes.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Engenheiro Mecânico Júnior, não Eng. Mec. Jr.",
+  "regras": [
+   {
+    "texto": "O registro no Crea é condição para exercer a profissão, e a Certidão de Acervo Técnico (CAT) comprova a experiência em obras e serviços.",
+    "fonte": "[Confea 1.152/2025](https://normativos.confea.org.br/Ementas/Visualizar?id=81470) e [cartilha do Crea-RJ](https://novoportal.crea-rj.org.br/wp-content/uploads/CartilhaProfissional-2018.pdf)"
+   },
+   {
+    "texto": "As atribuições do engenheiro mecânico estão no artigo 12 da Resolução 218/1973.",
+    "fonte": "[Confea 218/1973](https://normativos.confea.org.br/Ementas/Visualizar?id=266)"
+   }
+  ],
+  "registro": {
+   "formato": "CREA-UF 000000",
+   "sigla": "crea"
+  }
+ },
+ {
+  "slug": "engenharia-de-software",
+  "nome": "Engenharia de Software",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "o Confea tem título de engenheiro de software. Se você tem registro no Crea, informe.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "mostre decisões de arquitetura, escala do sistema e ganho em desempenho, qualidade ou custo.",
+   "projetos": "explique o problema, a decisão técnica e o resultado. Não exponha dados confidenciais.",
+   "formacao": "escreva o nome exato do curso: ele define o título que o Crea pode atribuir.",
+   "habilidades": "separe engenharia, tecnologias e processos, com a grafia da vaga.",
+   "certificacoes": "informe o ano e a validade de cada certificação.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Engenheira de Software Pleno, não Eng. SW Pl.",
+  "regras": [
+   {
+    "texto": "O título de engenheiro de software faz parte da tabela do Confea, para fins de fiscalização. A Sociedade Brasileira de Computação já se manifestou contra a norma. Se a vaga usa o termo só como nome de cargo, confira se o registro é exigido.",
+    "fonte": "[Confea 1.100/2018](https://normativos.confea.org.br/Ementas/Visualizar?id=66199) e [manifesto da SBC](https://www.sbc.org.br/wp-content/uploads/2024/07/Manifesto-Anteprojeto-de-Resolu-o_CONFEA.pdf)"
+   }
+  ]
+ },
+ {
+  "slug": "desenvolvedor-de-software",
+  "nome": "Desenvolvedor de Software",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "GitHub ou portfólio no topo. Deixe em destaque só os repositórios que você quer mostrar. Não há conselho profissional.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "comece cada item com um verbo, cite a tecnologia e feche com um resultado. Nunca invente números.",
+   "projetos": "sem experiência formal? Projetos contam. Informe seu papel, as tecnologias e o link do código.",
+   "formacao": "informe a situação: em andamento, concluído ou previsão.",
+   "habilidades": "use a grafia da vaga (Node.js, não Node). Liste só o que você consegue explicar em uma entrevista.",
+   "certificacoes": "prefira cursos ligados às tecnologias da vaga.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Desenvolvedora Júnior, não Dev Jr.",
+  "regras": [
+   {
+    "texto": "Não há conselho nem registro obrigatório para a ocupação. Projetos de lei sobre as profissões de tecnologia tramitam na Câmara.",
+    "fonte": "[PL 2.928/2026](https://www.ctb.org.br/2026/06/25/ctb-participa-da-construcao-de-projeto-de-lei-que-regulamenta-profissoes-da-area-de-informatica/) e [PL 6.135/2026](https://atlaspublico.com.br/camara/noticias/cabo-gilberto-silva-propoe-regras-para-o-exercicio-e-os-108384)"
+   }
+  ]
+ },
+ {
+  "slug": "suporte-de-ti",
+  "nome": "Suporte de TI",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "cidade e estado ajudam em vagas presenciais. Não há conselho profissional para a ocupação.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe número de usuários, chamados por dia, nível de atendimento e índice de solução.",
+   "projetos": "inventário, migração, padronização e treinamento de usuários contam como projeto.",
+   "formacao": "curso técnico, tecnólogo e graduação contam. Informe a situação.",
+   "habilidades": "cite versões de sistema e nomes das ferramentas de chamados e acesso remoto.",
+   "certificacoes": "certificações da CompTIA e do ITIL 4 precisam de renovação a cada três anos. Informe a validade.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Analista de Suporte, não Anal. Sup. TI",
+  "regras": [
+   {
+    "texto": "Não há conselho nem registro obrigatório para a ocupação. Projetos de lei sobre as profissões de tecnologia tramitam na Câmara.",
+    "fonte": "[PL 2.928/2026](https://www.ctb.org.br/2026/06/25/ctb-participa-da-construcao-de-projeto-de-lei-que-regulamenta-profissoes-da-area-de-informatica/) e [PL 6.135/2026](https://atlaspublico.com.br/camara/noticias/cabo-gilberto-silva-propoe-regras-para-o-exercicio-e-os-108384)"
+   },
+   {
+    "texto": "Certificações da CompTIA, como A+ e Security+, valem três anos.",
+    "fonte": "[CompTIA](https://www.comptia.org/en-us/resources/test-policies/continuing-education-policies/certification-renewal-policy/)"
+   },
+   {
+    "texto": "Certificações ITIL 4 devem ser renovadas em até três anos.",
+    "fonte": "[PeopleCert](https://peoplecert.org/advance-your-career/keep-your-certification-current)"
+   }
+  ]
+ },
+ {
+  "slug": "infraestrutura-de-ti",
+  "nome": "Infraestrutura de TI",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "inclua GitHub se tiver scripts ou automações para mostrar. Não há conselho profissional para a ocupação.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe quantidade de servidores ou filiais, disponibilidade, custo e tempo de recuperação.",
+   "projetos": "descreva ambiente, ferramenta e resultado. Não divulgue endereços, topologia ou nomes de servidores.",
+   "formacao": "curso técnico, tecnólogo e graduação contam. Informe a situação.",
+   "habilidades": "separe servidores, redes, nuvem e monitoramento, com o nome usado na vaga.",
+   "certificacoes": "muitas certificações vencem. Informe o ano e a validade.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Analista de Infraestrutura Pleno, não Anal. Infra Pl.",
+  "regras": [
+   {
+    "texto": "Não há conselho nem registro obrigatório para a ocupação. Projetos de lei sobre as profissões de tecnologia tramitam na Câmara.",
+    "fonte": "[PL 2.928/2026](https://www.ctb.org.br/2026/06/25/ctb-participa-da-construcao-de-projeto-de-lei-que-regulamenta-profissoes-da-area-de-informatica/) e [PL 6.135/2026](https://atlaspublico.com.br/camara/noticias/cabo-gilberto-silva-propoe-regras-para-o-exercicio-e-os-108384)"
+   }
+  ]
+ },
+ {
+  "slug": "ciberseguranca",
+  "nome": "Cibersegurança",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "GitHub e perfis de laboratório ajudam. Não há conselho profissional para a ocupação.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "mostre volume, tempo de resposta e redução de risco. Nunca cite falhas, clientes ou incidentes que possam ser identificados.",
+   "projetos": "só mostre testes feitos em ambiente próprio ou com autorização por escrito.",
+   "formacao": "curso técnico, tecnólogo e graduação contam. Informe a situação.",
+   "habilidades": "separe operação, ferramentas, normas e linguagens. Escreva por extenso as siglas menos comuns.",
+   "certificacoes": "a CompTIA Security+ vale três anos. Informe a validade e nunca liste certificação vencida como ativa.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Analista de Segurança da Informação Júnior, não Anal. SI Jr.",
+  "regras": [
+   {
+    "texto": "Não há conselho nem registro obrigatório para a ocupação. Projetos de lei sobre as profissões de tecnologia tramitam na Câmara.",
+    "fonte": "[PL 2.928/2026](https://www.ctb.org.br/2026/06/25/ctb-participa-da-construcao-de-projeto-de-lei-que-regulamenta-profissoes-da-area-de-informatica/) e [PL 6.135/2026](https://atlaspublico.com.br/camara/noticias/cabo-gilberto-silva-propoe-regras-para-o-exercicio-e-os-108384)"
+   },
+   {
+    "texto": "Certificações da CompTIA, como A+ e Security+, valem três anos.",
+    "fonte": "[CompTIA](https://www.comptia.org/en-us/resources/test-policies/continuing-education-policies/certification-renewal-policy/)"
+   }
+  ]
+ },
+ {
+  "slug": "contabilidade",
+  "nome": "Contabilidade",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "informe categoria (contador ou técnico) e número. O CFC exige registro ativo para exercer atividades contábeis.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "cite porte, regime tributário, prazos e obrigações entregues. Não divulgue valores sigilosos.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "curso, instituição e situação.",
+   "habilidades": "escreva o nome completo das obrigações e dos sistemas citados na vaga.",
+   "certificacoes": "prefira cursos recentes, pois as regras mudam.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Analista Contábil Pleno, não Anal. Cont. Pl.",
+  "regras": [
+   {
+    "texto": "Na divulgação, informar nome, registro e categoria.",
+    "fonte": "[Manual de Fiscalização do CFC](https://cfc.org.br/wp-content/uploads/2025/02/manual_fiscal_2025.pdf)"
+   }
+  ],
+  "registro": {
+   "formato": "Contador, CRC-UF 000000/O-0",
+   "sigla": "crc"
+  }
+ },
+ {
+  "slug": "vendas",
+  "nome": "Vendas",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "vendedor contratado pela CLT não precisa de conselho. Já o representante comercial autônomo deve informar o registro no Core.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe meta, percentual atingido, carteira e ciclo de venda. Use percentuais quando os valores forem sigilosos.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "curso, instituição e situação.",
+   "habilidades": "cite etapas do funil, canais e o sistema de gestão de clientes que você usa.",
+   "certificacoes": "cursos de negociação, produto ou CRM têm mais peso.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [
+   {
+    "titulo": "Informações Adicionais",
+    "dica": "CNH e viagens só se a vaga pedir. Informe a categoria, nunca o número do documento."
+   }
+  ],
+  "abreviacao": "Executiva de Vendas, não Exec. Vendas",
+  "regras": [
+   {
+    "texto": "O registro no Core é para representante comercial autônomo, não para empregado.",
+    "fonte": "[Core-MG](https://www.coremg.org.br/registro/)"
+   }
+  ]
+ },
+ {
+  "slug": "marketing",
+  "nome": "Marketing",
+  "tituloProjetos": "Campanhas em Destaque",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "inclua portfólio e teste o link. Não há conselho profissional para a área.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe canal, verba, período e resultado. Use percentuais quando os valores forem sigilosos.",
+   "projetos": "diga objetivo, sua função e resultado. Só mostre campanhas que o cliente permitiu divulgar.",
+   "formacao": "curso, instituição e situação. Comunicação, Publicidade e Administração também são comuns na área.",
+   "habilidades": "separe canais, análise e ferramentas, com o nome usado na vaga.",
+   "certificacoes": "certificações de ferramentas costumam vencer. Informe o ano e confira a validade.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Analista de Marketing Pleno, não Anal. Mkt. Pl.",
+  "regras": [
+   {
+    "texto": "Não há conselho profissional de marketing. Já a profissão de publicitário tem lei própria, que prevê registro. Se a vaga usa esse título, confira o que é exigido.",
+    "fonte": "[Lei 4.680/1965](https://www.planalto.gov.br/ccivil_03/leis/l4680.htm)"
+   },
+   {
+    "texto": "Uma lei de 2026 regulamenta a profissão de multimídia, de nível superior ou técnico, que inclui criação de conteúdo e gestão de redes sociais. O texto não cria conselho e preserva as atribuições de outras profissões. Só interessa se a vaga usar esse título.",
+    "fonte": "[Lei 15.325/2026](https://www2.camara.leg.br/legin/fed/lei/2026/lei-15325-6-janeiro-2026-798628-publicacaooriginal-177700-pl.html)"
+   }
+  ]
+ },
+ {
+  "slug": "administrativo",
+  "nome": "Administrativo",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "cidade e estado bastam. Não informe endereço completo, CPF ou RG.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "troque \"rotinas administrativas\" por tarefas específicas, com volume e resultado.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "ensino médio e técnico também contam. Se a vaga pedir registro no CRA, informe o seu.",
+   "habilidades": "informe o nível nas ferramentas e cite recursos que domina.",
+   "certificacoes": "cursos curtos ajudam quem está começando.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Assistente Administrativa, não Assist. Adm.",
+  "regras": [
+   {
+    "texto": "Ponto controvertido. A lei inclui a administração financeira no campo do administrador, e uma decisão manteve o registro de uma analista financeira cujo cargo exigia formação em Administração. Outras decisões dispensam o registro quando as atividades não são privativas.",
+    "fonte": "[Lei 4.769/1965](https://documentos.cfa.org.br/arquivos/lei_4769_1965_645.pdf), [decisão a favor do registro](https://cfa.org.br/adm-que-exerce-a-profissao-tem-que-ter-registro-em-cra/) e [decisão contrária, do TRF4](https://www.jusbrasil.com.br/jurisprudencia/trf-4/671536886/inteiro-teor-671536936)"
+   }
+  ]
+ },
+ {
+  "slug": "recursos-humanos",
+  "nome": "Recursos Humanos",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "tem registro no CRA ou no CRP? Informe. A exigência do CRA para analistas de RH é discutida na Justiça.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe vagas por mês, prazo de contratação, rotatividade ou número de pessoas atendidas. Não exponha dados de candidatos ou empregados.",
+   "projetos": "diga o problema, a ação e a mudança no indicador.",
+   "formacao": "Gestão de Recursos Humanos, Administração e Psicologia são comuns na área. Informe a situação.",
+   "habilidades": "só cite testes psicológicos se você for psicólogo: o uso é privativo da profissão.",
+   "certificacoes": "cursos de seleção, legislação trabalhista e análise de dados têm mais peso.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Analista de Recursos Humanos Pleno, não Anal. RH Pl.",
+  "regras": [
+   {
+    "texto": "Ponto controvertido. Há decisões que exigem registro no CRA para atividades de recrutamento e seleção e outras que dispensam o analista de recursos humanos.",
+    "fonte": "[Notícia do CFA a favor do registro](https://cfa.org.br/stj-reafirma-decisao-do-trf-4-rh-e-campo-privativo-do-administrador/) e [decisões nos dois sentidos](https://www.jusbrasil.com.br/jurisprudencia/busca?q=analista+de+recursos+humanos)"
+   },
+   {
+    "texto": "O uso profissional de testes psicológicos é privativo de psicólogos.",
+    "fonte": "[CFP 31/2022](https://site.cfp.org.br/nova-resolucao-do-cfp-destaca-diretrizes-para-a-avaliacao-psicologica/)"
+   }
+  ]
+ },
+ {
+  "slug": "financeiro",
+  "nome": "Financeiro",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "tem registro no CRA? Informe. A exigência para analista financeiro depende das atribuições do cargo, e há decisões judiciais nos dois sentidos.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "cite processo, volume, sistema e resultado. Prefira percentuais a valores sigilosos.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "curso, instituição e situação.",
+   "habilidades": "separe conhecimentos financeiros de sistemas.",
+   "certificacoes": "inclua certificações do setor, com ano e validade.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Analista Financeiro, não Anal. Fin.",
+  "regras": [
+   {
+    "texto": "Ponto controvertido. A lei inclui a administração financeira no campo do administrador, e uma decisão manteve o registro de uma analista financeira cujo cargo exigia formação em Administração. Outras decisões dispensam o registro quando as atividades não são privativas.",
+    "fonte": "[Lei 4.769/1965](https://documentos.cfa.org.br/arquivos/lei_4769_1965_645.pdf), [decisão a favor do registro](https://cfa.org.br/adm-que-exerce-a-profissao-tem-que-ter-registro-em-cra/) e [decisão contrária, do TRF4](https://www.jusbrasil.com.br/jurisprudencia/trf-4/671536886/inteiro-teor-671536936)"
+   }
+  ]
+ },
+ {
+  "slug": "educacao",
+  "nome": "Educação",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": true,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "use no título a disciplina e, se quiser, o nível de ensino. Não há conselho profissional para a docência em Matemática.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe disciplina, anos ou séries, número de turmas e resultados. Não identifique estudantes.",
+   "projetos": "projetos pedagógicos valem muito: diga objetivo, público e resultado.",
+   "formacao": "a lei exige licenciatura para a educação básica, com exceção do magistério de nível médio até o quinto ano. Por isso, a formação ganha destaque.",
+   "habilidades": "inclua metodologias, avaliação e ferramentas digitais.",
+   "certificacoes": "formação continuada, com carga horária e ano.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Professora de Matemática, não Prof. Mat.",
+  "regras": [
+   {
+    "texto": "A educação básica exige licenciatura, com exceção do magistério de nível médio na educação infantil e até o quinto ano.",
+    "fonte": "[LDB, art. 62](https://www.planalto.gov.br/ccivil_03/leis/l9394.htm)"
+   }
+  ]
+ },
+ {
+  "slug": "design",
+  "nome": "Design",
+  "tituloProjetos": "Projetos em Destaque",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "o portfólio é o item mais importante: teste o link. O visual fica no portfólio, e o currículo fica simples. Não há conselho para a ocupação.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "explique o problema, sua participação e o resultado da peça ou campanha.",
+   "projetos": "diga sua função e só mostre trabalhos que o cliente permitiu divulgar.",
+   "formacao": "curso, instituição e situação.",
+   "habilidades": "escreva o nome completo dos programas e não use barras de nível.",
+   "certificacoes": "cursos de programas e de áreas do design, com ano.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Designer Gráfico Pleno, não Des. Gráf. Pl.",
+  "regras": [
+   {
+    "texto": "Não há conselho nem registro obrigatório. Um projeto de lei que define a profissão foi aprovado na Comissão de Trabalho da Câmara em novembro de 2026 e ainda passará por outra comissão.",
+    "fonte": "[PL 3.055/2019, tramitação](https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2204274) e [notícia da aprovação](https://atlaspublico.com.br/camara/noticias/comissao-de-trabalho-aprova-substitutivo-que-regulamenta-a-100723)"
+   },
+   {
+    "texto": "Uma lei de 2026 regulamenta a profissão de multimídia, de nível superior ou técnico, que inclui criação de conteúdo e gestão de redes sociais. O texto não cria conselho e preserva as atribuições de outras profissões. Só interessa se a vaga usar esse título.",
+    "fonte": "[Lei 15.325/2026](https://www2.camara.leg.br/legin/fed/lei/2026/lei-15325-6-janeiro-2026-798628-publicacaooriginal-177700-pl.html)"
+   }
+  ]
+ },
+ {
+  "slug": "arquitetura",
+  "nome": "Arquitetura",
+  "tituloProjetos": "Projetos em Destaque",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "o título de arquiteto e urbanista exige registro no CAU.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe tipo de projeto, área, etapas e o que ficou sob sua responsabilidade.",
+   "projetos": "o Código de Ética do CAU proíbe assumir autoria de trabalho alheio. Diga qual foi a sua parte e dê crédito aos demais autores.",
+   "formacao": "curso, instituição e situação.",
+   "habilidades": "separe programas de etapas de projeto.",
+   "certificacoes": "cursos de programas e de normas técnicas, com ano.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Arquiteta de Projetos Júnior, não Arq. Proj. Jr.",
+  "regras": [
+   {
+    "texto": "O título exige registro no CAU, no padrão A00000-0, e não se pode assumir autoria alheia.",
+    "fonte": "[CAU/SC, padrão do número](https://www.causc.gov.br/noticias/placa-de-obra-saiba-quais-sao-as-informacoes-obrigatorias/), [Lei 12.378/2010](https://www2.camara.leg.br/legin/fed/lei/2010/lei-12378-31-dezembro-2010-609912-publicacaooriginal-131243-pl.html) e [Código de Ética](https://caubr.gov.br/wp-content/uploads/2015/08/Etica_CAUBR_06_2015_WEB.pdf)"
+   }
+  ],
+  "registro": {
+   "formato": "CAU A00000-0",
+   "sigla": "cau"
+  }
+ },
+ {
+  "slug": "logistica",
+  "nome": "Logística",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": true,
+  "dicas": {
+   "topo": "a NR-11 não exige CNH, mas algumas empresas pedem. Informe só a categoria, nunca o número do documento.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "diga o que operava, quanto movimentava, em que turno e com qual cuidado de segurança.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "ensino fundamental ou médio também entra. Informe a situação.",
+   "habilidades": "cite equipamentos, rotinas e sistemas pelo nome usado na vaga.",
+   "certificacoes": "a NR-11 pede treinamento dado pela empresa e cartão de operador, que vale um ano. O treinamento em si não tem prazo fixado na norma.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "turno e início ajudam muito nesse tipo de vaga.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [],
+  "abreviacao": "Operador de Empilhadeira, não Op. Emp.",
+  "regras": [
+   {
+    "texto": "O operador precisa de treinamento dado pela empresa e de cartão de identificação, que vale um ano. A norma não menciona CNH nem prazo para o treinamento e está em processo de revisão.",
+    "fonte": "[NR-11, Ministério do Trabalho](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/arquivos/normas-regulamentadoras/nr-11.pdf) e [consulta pública da revisão](https://www.gov.br/participamaisbrasil/consulta-publica-revisao-da-nr11)"
+   }
+  ]
+ },
+ {
+  "slug": "academia",
+  "nome": "Academia e Pesquisa",
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": true,
+  "disponibilidadeSempre": false,
+  "dicas": {
+   "topo": "em Biologia, o registro no CRBio é indispensável para exercer a profissão. Em outras áreas, confira o seu conselho. Muitos editais pedem o Lattes completo.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "informe projeto, financiamento, métodos e orientações.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "do título mais alto ao mais antigo, com o tema da tese ou dissertação.",
+   "habilidades": "métodos, programas de análise e técnicas de laboratório ou campo.",
+   "certificacoes": "cursos de métodos, programas e segurança em campo ou laboratório.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [
+   {
+    "titulo": "Publicações Selecionadas",
+    "dica": "escolha as mais ligadas à vaga e siga um só padrão de referência."
+   }
+  ],
+  "abreviacao": "Professora Adjunta, não Prof. Adj.",
+  "regras": [
+   {
+    "texto": "Em Biologia, o registro no CRBio é indispensável para exercer a profissão. Outras áreas seguem o próprio conselho.",
+    "fonte": "[CFBio 707/2024](https://cfbio.gov.br/2024/07/29/resolucao-no-707-de-19-de-julho-de-2024/)"
+   }
+  ]
+ }
+]

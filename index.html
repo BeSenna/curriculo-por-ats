@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Currículo por ATS</title>
+    <meta name="description" content="Organize seu currículo para a plataforma da vaga, com sugestões baseadas em documentação pública. Gratuito, e seu currículo não sai do seu aparelho." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Currículo por ATS" />
+    <meta property="og:description" content="Organize seu currículo para a plataforma da vaga, com sugestões baseadas em documentação pública. Gratuito, e seu currículo não sai do seu aparelho." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' rx='3' fill='%231c2430'/%3E%3Cpath d='M10 9h12M10 15h12M10 21h7' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E" />
+    <script>
+      // Aplica o tema e os ajustes de acessibilidade antes da tela aparecer, para não piscar.
+      (function () {
+        var t = null
+        try { t = localStorage.getItem('tema') } catch (e) {}
+        var a = {}
+        try { a = JSON.parse(localStorage.getItem('acessibilidade')) || {} } catch (e) {}
+        var d = document.documentElement.dataset
+        d.texto = a.texto || '100'
+        d.espaco = a.espaco || 'normal'
+        d.contraste = a.contraste || (matchMedia('(prefers-contrast: more)').matches ? 'alto' : 'normal')
+        document.documentElement.dataset.tema = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="raiz">
+      <!-- Some quando o sistema abre. Fica visível sem JavaScript ou em navegador muito antigo. -->
+      <p style="max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1.1rem/1.5 system-ui, sans-serif">Abrindo o Currículo por ATS. Se esta mensagem não sumir, atualize o navegador ou ative o JavaScript.</p>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

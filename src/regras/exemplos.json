@@ -1,0 +1,1801 @@
+{
+"enfermagem": {
+"nome": "Camila Exemplo Rocha",
+"titulo": "Enfermeira Assistencial",
+"cidade": "Niterói, RJ",
+"telefone": "(21) 90000-0000",
+"email": "camila.exemplo@example.com",
+"links": [
+"COREN-RJ-000000-ENF",
+"linkedin.com/in/camila-exemplo"
+],
+"resumo": "Enfermeira com quatro anos de experiência em clínica médica e terapia intensiva adulto. Liderei equipe de seis técnicos por plantão. Busco vaga de Enfermeira Assistencial em Unidade de Terapia Intensiva (UTI).",
+"objetivo": "Enfermeira Assistencial em Unidade de Terapia Intensiva (UTI)",
+"experiencias": [
+{
+"cargo": "Enfermeira Assistencial, Terapia Intensiva Adulto",
+"empresa": "Hospital Fictício Ltda.",
+"inicio": "03/2024",
+"fim": "Atual",
+"local": "Niterói, RJ",
+"itens": [
+"Presto assistência direta em unidade de 10 leitos, com supervisão de seis técnicos de enfermagem.",
+"Participei da implantação de checklist de cateter venoso central, com adesão de 95% da equipe."
+]
+},
+{
+"cargo": "Enfermeira, Clínica Médica",
+"empresa": "Clínica Exemplo S.A.",
+"inicio": "02/2022",
+"fim": "02/2024",
+"local": "Rio de Janeiro, RJ",
+"itens": [
+"Coordenei a escala e a passagem de plantão em unidade de 24 leitos.",
+"Treinei 15 profissionais em administração segura de medicamentos."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Especialização em Terapia Intensiva Adulto",
+"grau": "Especialização",
+"instituicao": "Faculdade Exemplo",
+"inicio": "03/2023",
+"fim": "08/2024",
+"situacao": "Concluído, título registrado no Coren"
+},
+{
+"curso": "Bacharelado em Enfermagem",
+"grau": "Bacharelado",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2017",
+"fim": "12/2021",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Assistência: terapia intensiva, clínica médica, curativos, punção venosa",
+"Gestão: escala, supervisão de equipe, indicadores de qualidade",
+"Sistemas: prontuário eletrônico do paciente"
+],
+"certificacoes": [
+"Suporte Básico de Vida, Escola Exemplo, 2025"
+],
+"idiomas": [
+"Português: nativo",
+"Espanhol: básico"
+],
+"competencias": [
+"Liderança: supervisionei seis técnicos de enfermagem por plantão.",
+"Comunicação: conduzi treinamentos para 15 profissionais."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Escala: 12x36, diurna ou noturna",
+"Contratação: CLT"
+],
+"extras": []
+},
+"tecnico-de-enfermagem": {
+"nome": "Jéssica Exemplo Batista",
+"titulo": "Técnica de Enfermagem",
+"cidade": "Ribeirão Preto, SP",
+"telefone": "(16) 90000-0000",
+"email": "jessica.exemplo@example.com",
+"links": [
+"COREN-SP-000000-TE"
+],
+"resumo": "Técnica de enfermagem com quatro anos de experiência em pronto atendimento e internação. Atendo em média 40 pacientes por plantão. Busco vaga de Técnica de Enfermagem.",
+"objetivo": "Técnica de Enfermagem",
+"experiencias": [
+{
+"cargo": "Técnica de Enfermagem, Pronto Atendimento",
+"empresa": "Hospital Fictício Ltda.",
+"inicio": "06/2024",
+"fim": "Atual",
+"local": "Ribeirão Preto, SP",
+"itens": [
+"Verifico sinais vitais, administro medicamentos prescritos e faço punção venosa, sob supervisão do enfermeiro.",
+"Atendo em média 40 pacientes por plantão na sala de medicação."
+]
+},
+{
+"cargo": "Técnica de Enfermagem, Internação",
+"empresa": "Clínica Exemplo S.A.",
+"inicio": "03/2022",
+"fim": "05/2024",
+"local": "Sertãozinho, SP",
+"itens": [
+"Prestei cuidados de higiene, conforto e mobilização a até oito pacientes por plantão.",
+"Participei de ação de prevenção de quedas em unidade de 30 leitos."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Técnico em Enfermagem",
+"grau": "Técnico",
+"instituicao": "Escola Técnica Exemplo",
+"inicio": "02/2020",
+"fim": "12/2021",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Assistência: sinais vitais, medicação, punção venosa, curativos, coleta de sangue",
+"Rotinas: passagem de plantão, registro de enfermagem, prevenção de infecções",
+"Sistemas: prontuário eletrônico do paciente"
+],
+"certificacoes": [
+"Suporte Básico de Vida, Escola Exemplo, 2025",
+"Curso de Coleta de Sangue, Escola Exemplo, 2024"
+],
+"idiomas": [
+"Português: nativo"
+],
+"competencias": [
+"Atenção: confiro paciente, medicamento, dose, via e horário antes de cada administração.",
+"Acolhimento: oriento pacientes e familiares com linguagem simples."
+],
+"disponibilidade": [
+"Início: imediato",
+"Escala: 12x36, diurna ou noturna",
+"Contratação: CLT"
+],
+"extras": []
+},
+"direito": {
+"nome": "Rafael Exemplo Nunes",
+"titulo": "Advogado Trabalhista Júnior",
+"cidade": "São Paulo, SP",
+"telefone": "(11) 90000-0000",
+"email": "rafael.exemplo@example.com",
+"links": [
+"OAB/SP 000.000",
+"linkedin.com/in/rafael-exemplo"
+],
+"resumo": "Advogado com quase três anos de experiência em contencioso trabalhista empresarial. Acompanho carteira de 120 processos. Busco vaga de Advogado Trabalhista Júnior.",
+"objetivo": "Advogado Trabalhista Júnior",
+"experiencias": [
+{
+"cargo": "Advogado Trabalhista",
+"empresa": "Escritório Exemplo Advogados",
+"inicio": "02/2024",
+"fim": "Atual",
+"local": "São Paulo, SP",
+"itens": [
+"Elaboro defesas, recursos e cálculos preliminares em carteira de 120 processos.",
+"Realizei mais de 80 audiências iniciais e de instrução em dois anos."
+]
+},
+{
+"cargo": "Estagiário de Direito",
+"empresa": "Empresa Fictícia Ltda.",
+"inicio": "01/2022",
+"fim": "12/2023",
+"local": "São Paulo, SP",
+"itens": [
+"Controlei prazos e publicações de 200 processos.",
+"Organizei modelo de contratos usado por três áreas da empresa."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Bacharelado em Direito",
+"grau": "Bacharelado",
+"instituicao": "Faculdade Exemplo",
+"inicio": "02/2019",
+"fim": "12/2023",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Peças processuais, audiências, negociação de acordos",
+"Sistemas: Processo Judicial Eletrônico (PJe), e-SAJ, pacote Office"
+],
+"certificacoes": [
+"Curso de Cálculos Trabalhistas, Escola Exemplo, 2025"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: intermediário"
+],
+"competencias": [
+"Organização: controlei os prazos de 200 processos durante o estágio.",
+"Negociação: conduzo propostas de acordo com orientação do cliente."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido",
+"Contratação: CLT ou associado"
+],
+"extras": [
+{
+"titulo": "Áreas de Atuação",
+"itens": [
+"Direito do Trabalho, contencioso e consultivo",
+"Contratos de prestação de serviços"
+]
+}
+]
+},
+"engenharia-civil": {
+"nome": "Juliana Exemplo Prado",
+"titulo": "Engenheira Civil",
+"cidade": "Belo Horizonte, MG",
+"telefone": "(31) 90000-0000",
+"email": "juliana.exemplo@example.com",
+"links": [
+"CREA-MG 000000",
+"linkedin.com/in/juliana-exemplo"
+],
+"resumo": "Engenheira civil com cinco anos de experiência em obras residenciais e comerciais. Entreguei edifício de 12 pavimentos dentro do prazo. Busco vaga de Engenheira Civil de Obras.",
+"objetivo": "Engenheira Civil de Obras",
+"experiencias": [
+{
+"cargo": "Engenheira Civil de Obras",
+"empresa": "Construtora Fictícia Ltda.",
+"inicio": "06/2023",
+"fim": "Atual",
+"local": "Belo Horizonte, MG",
+"itens": [
+"Coordeno equipe de 45 pessoas em obra residencial de 8.000 metros quadrados.",
+"Reduzi em 12% o desperdício de concreto com novo controle de recebimento."
+]
+},
+{
+"cargo": "Engenheira Civil Júnior",
+"empresa": "Engenharia Exemplo S.A.",
+"inicio": "01/2021",
+"fim": "05/2023",
+"local": "Contagem, MG",
+"itens": [
+"Elaborei orçamentos e cronogramas de seis obras comerciais.",
+"Fiz o controle de medições de 10 empresas contratadas."
+]
+}
+],
+"projetos": [
+{
+"nome": "Edifício Residencial Exemplo",
+"tipo": "Obra de 12 pavimentos",
+"inicio": "06/2023",
+"fim": "10/2025",
+"local": "Belo Horizonte, MG",
+"itens": [
+"Responsável pelo planejamento e pela execução da estrutura, com Anotação de Responsabilidade Técnica (ART) registrada."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Bacharelado em Engenharia Civil",
+"grau": "Bacharelado",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2016",
+"fim": "12/2020",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Softwares: AutoCAD, Revit, MS Project, Excel",
+"Técnicas: planejamento de obra, orçamento, medição, controle de qualidade"
+],
+"certificacoes": [
+"Curso de Gestão de Obras, Escola Exemplo, 2024"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: intermediário"
+],
+"competencias": [
+"Liderança: coordeno equipe de 45 pessoas em obra.",
+"Planejamento: elaborei cronogramas de seis obras comerciais."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: presencial, em obra",
+"Contratação: CLT"
+],
+"extras": []
+},
+"engenharia-de-producao": {
+"nome": "Gustavo Exemplo Teixeira",
+"titulo": "Engenheiro de Produção",
+"cidade": "Joinville, SC",
+"telefone": "(47) 90000-0000",
+"email": "gustavo.exemplo@example.com",
+"links": [
+"CREA-SC 000000",
+"linkedin.com/in/gustavo-exemplo"
+],
+"resumo": "Engenheiro de produção com cinco anos de experiência em melhoria contínua e planejamento industrial. Aumentei em 14% a produtividade de uma linha de montagem. Busco vaga de Engenheiro de Produção.",
+"objetivo": "Engenheiro de Produção",
+"experiencias": [
+{
+"cargo": "Engenheiro de Produção",
+"empresa": "Indústria Fictícia Ltda.",
+"inicio": "03/2023",
+"fim": "Atual",
+"local": "Joinville, SC",
+"itens": [
+"Coordeno a melhoria contínua de três linhas de montagem com 60 operadores.",
+"Aumentei em 14% a produtividade de uma linha com balanceamento de postos de trabalho."
+]
+},
+{
+"cargo": "Engenheiro de Produção Júnior",
+"empresa": "Metalúrgica Exemplo S.A.",
+"inicio": "01/2021",
+"fim": "02/2023",
+"local": "Jaraguá do Sul, SC",
+"itens": [
+"Implantei painel de Eficiência Global dos Equipamentos (OEE) em 12 máquinas.",
+"Reduzi o tempo de troca de ferramentas de 50 para 30 minutos."
+]
+}
+],
+"projetos": [
+{
+"nome": "Redução de Refugo na Usinagem",
+"tipo": "Projeto de melhoria",
+"inicio": "04/2024",
+"fim": "09/2024",
+"local": "Joinville, SC",
+"itens": [
+"Liderei equipe de cinco pessoas e reduzi o refugo de 6% para 3,5% com análise de causa raiz."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Bacharelado em Engenharia de Produção",
+"grau": "Bacharelado",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2016",
+"fim": "12/2020",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Métodos: Lean Manufacturing, Seis Sigma, mapeamento de fluxo de valor, cronoanálise",
+"Planejamento: programação e controle da produção, capacidade, estoques",
+"Ferramentas: Excel avançado, Power BI, SAP, Minitab"
+],
+"certificacoes": [
+"Green Belt em Lean Seis Sigma, Escola Exemplo, 2023"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: avançado"
+],
+"competencias": [
+"Trabalho em equipe: liderei cinco pessoas em projeto de redução de refugo.",
+"Análise de problemas: usei causa raiz para reduzir perdas na usinagem."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: presencial",
+"Contratação: CLT"
+],
+"extras": []
+},
+"engenharia-eletrica": {
+"nome": "Larissa Exemplo Moura",
+"titulo": "Engenheira Eletricista",
+"cidade": "Goiânia, GO",
+"telefone": "(62) 90000-0000",
+"email": "larissa.exemplo@example.com",
+"links": [
+"CREA-GO 000000",
+"linkedin.com/in/larissa-exemplo"
+],
+"resumo": "Engenheira eletricista com cinco anos de experiência em projetos e manutenção de instalações de baixa e média tensão. Reduzi em 30% as paradas elétricas não programadas de uma fábrica. Busco vaga de Engenheira Eletricista.",
+"objetivo": "Engenheira Eletricista",
+"experiencias": [
+{
+"cargo": "Engenheira Eletricista de Manutenção",
+"empresa": "Alimentos Fictícios Ltda.",
+"inicio": "04/2023",
+"fim": "Atual",
+"local": "Goiânia, GO",
+"itens": [
+"Coordeno a manutenção elétrica de fábrica com subestação de 2 MVA e equipe de oito eletricistas.",
+"Reduzi em 30% as paradas elétricas não programadas com plano de manutenção preditiva."
+]
+},
+{
+"cargo": "Engenheira Eletricista Júnior",
+"empresa": "Projetos Exemplo S.A.",
+"inicio": "01/2021",
+"fim": "03/2023",
+"local": "Anápolis, GO",
+"itens": [
+"Elaborei projetos elétricos de baixa tensão para 15 edificações comerciais.",
+"Dimensionei painéis, proteções e sistemas de aterramento."
+]
+}
+],
+"projetos": [
+{
+"nome": "Usina Solar Exemplo",
+"tipo": "Projeto de geração fotovoltaica",
+"inicio": "02/2024",
+"fim": "08/2024",
+"local": "Goiânia, GO",
+"itens": [
+"Responsável pelo projeto elétrico de 300 kWp, com Anotação de Responsabilidade Técnica (ART) registrada."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Bacharelado em Engenharia Elétrica",
+"grau": "Bacharelado",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2016",
+"fim": "12/2020",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Projetos: instalações de baixa e média tensão, aterramento, proteção, energia solar",
+"Manutenção: preditiva, termografia, análise de falhas",
+"Softwares: AutoCAD Electrical, Revit, ETAP, Excel"
+],
+"certificacoes": [
+"Segurança em Instalações e Serviços em Eletricidade (NR-10), reciclagem em 03/2026, Escola Exemplo"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: intermediário"
+],
+"competencias": [
+"Liderança: coordeno equipe de oito eletricistas.",
+"Segurança: conduzo a análise de risco antes de cada serviço em eletricidade."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: presencial",
+"Contratação: CLT"
+],
+"extras": []
+},
+"engenharia-mecanica": {
+"nome": "Eduardo Exemplo Barros",
+"titulo": "Engenheiro Mecânico",
+"cidade": "Caxias do Sul, RS",
+"telefone": "(54) 90000-0000",
+"email": "eduardo.exemplo@example.com",
+"links": [
+"CREA-RS 000000",
+"linkedin.com/in/eduardo-exemplo"
+],
+"resumo": "Engenheiro mecânico com cinco anos de experiência em projeto de máquinas e manutenção industrial. Desenvolvi dispositivo que reduziu em 20% o tempo de montagem. Busco vaga de Engenheiro Mecânico de Projetos.",
+"objetivo": "Engenheiro Mecânico de Projetos",
+"experiencias": [
+{
+"cargo": "Engenheiro Mecânico de Projetos",
+"empresa": "Máquinas Fictícias Ltda.",
+"inicio": "05/2023",
+"fim": "Atual",
+"local": "Caxias do Sul, RS",
+"itens": [
+"Desenvolvo máquinas agrícolas do conceito ao protótipo, com simulação estrutural.",
+"Criei dispositivo de fixação que reduziu em 20% o tempo de montagem."
+]
+},
+{
+"cargo": "Engenheiro Mecânico Júnior",
+"empresa": "Autopeças Exemplo S.A.",
+"inicio": "01/2021",
+"fim": "04/2023",
+"local": "Farroupilha, RS",
+"itens": [
+"Elaborei planos de manutenção para 40 equipamentos.",
+"Reduzi em 25% as falhas de prensas com análise de vibração."
+]
+}
+],
+"projetos": [
+{
+"nome": "Redutor para Colheitadeira",
+"tipo": "Projeto de produto",
+"inicio": "06/2024",
+"fim": "02/2025",
+"local": "Caxias do Sul, RS",
+"itens": [
+"Dimensionei engrenagens e eixos e acompanhei os testes de campo de três protótipos."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Bacharelado em Engenharia Mecânica",
+"grau": "Bacharelado",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2016",
+"fim": "12/2020",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Projeto: dimensionamento de máquinas, tolerâncias, desenho técnico",
+"Simulação: análise por elementos finitos",
+"Softwares: SolidWorks, Ansys, AutoCAD, Excel"
+],
+"certificacoes": [
+"Curso de Análise por Elementos Finitos, Escola Exemplo, 2024"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: avançado"
+],
+"competencias": [
+"Criatividade: desenvolvi dispositivo de fixação adotado na linha de montagem.",
+"Organização: estruturei planos de manutenção para 40 equipamentos."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: presencial ou híbrido",
+"Contratação: CLT"
+],
+"extras": []
+},
+"engenharia-de-software": {
+"nome": "Isabela Exemplo Freitas",
+"titulo": "Engenheira de Software",
+"cidade": "São José dos Campos, SP",
+"telefone": "(12) 90000-0000",
+"email": "isabela.exemplo@example.com",
+"links": [
+"CREA-SP 000000",
+"linkedin.com/in/isabela-exemplo",
+"github.com/isabela-exemplo"
+],
+"resumo": "Engenheira de software com cinco anos de experiência em desenvolvimento e arquitetura de sistemas. Reduzi de 900 para 250 milissegundos o tempo de resposta de um serviço crítico. Busco vaga de Engenheira de Software Pleno.",
+"objetivo": "Engenheira de Software Pleno",
+"experiencias": [
+{
+"cargo": "Engenheira de Software Pleno",
+"empresa": "Tecnologia Fictícia Ltda.",
+"inicio": "03/2023",
+"fim": "Atual",
+"local": "São José dos Campos, SP",
+"itens": [
+"Defino a arquitetura de oito microsserviços em Java e Spring Boot, usados por 200 mil clientes.",
+"Reduzi de 900 para 250 milissegundos o tempo de resposta com cache e revisão de consultas."
+]
+},
+{
+"cargo": "Engenheira de Software Júnior",
+"empresa": "Sistemas Exemplo S.A.",
+"inicio": "01/2021",
+"fim": "02/2023",
+"local": "Taubaté, SP",
+"itens": [
+"Implementei testes automatizados que elevaram a cobertura de 35% para 80%.",
+"Documentei requisitos e contratos de interfaces de programação (APIs) de cinco sistemas."
+]
+}
+],
+"projetos": [
+{
+"nome": "Migração para Microsserviços",
+"tipo": "Projeto de arquitetura",
+"inicio": "05/2024",
+"fim": "12/2024",
+"local": "São José dos Campos, SP",
+"itens": [
+"Planejei a divisão de sistema monolítico em oito serviços, sem interrupção para os clientes."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Bacharelado em Engenharia de Software",
+"grau": "Bacharelado",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2017",
+"fim": "12/2020",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Engenharia: requisitos, arquitetura de software, testes, qualidade, integração contínua",
+"Tecnologias: Java, Spring Boot, PostgreSQL, Docker, Kubernetes, Amazon Web Services (AWS)",
+"Processos: Scrum, Kanban, revisão de código"
+],
+"certificacoes": [
+"AWS Certified Developer - Associate, 2025, válida até 2028"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: avançado"
+],
+"competencias": [
+"Colaboração: conduzo revisões de código com seis pessoas.",
+"Planejamento: organizei a migração de um sistema em oito etapas."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido ou remoto",
+"Contratação: CLT"
+],
+"extras": []
+},
+"desenvolvedor-de-software": {
+"nome": "Marina Exemplo da Silva",
+"titulo": "Desenvolvedora Back-end Júnior",
+"cidade": "Niterói, RJ",
+"telefone": "(21) 90000-0000",
+"email": "marina.exemplo@example.com",
+"links": [
+"linkedin.com/in/marina-exemplo",
+"github.com/marina-exemplo"
+],
+"resumo": "Desenvolvedora back-end com um ano de estágio em Python e interfaces de programação (APIs REST). Reduzi de 3 horas para 20 minutos a geração de um relatório semanal. Busco vaga de Desenvolvedora Back-end Júnior.",
+"objetivo": "Desenvolvedora Back-end Júnior",
+"experiencias": [
+{
+"cargo": "Estagiária de Desenvolvimento de Software",
+"empresa": "Empresa Fictícia Ltda.",
+"inicio": "03/2025",
+"fim": "03/2026",
+"local": "Rio de Janeiro, RJ",
+"itens": [
+"Desenvolvi API REST em Python e Flask para cadastro de clientes, usada por 15 pessoas.",
+"Automatizei o relatório semanal de vendas, reduzindo o tempo de 3 horas para 20 minutos."
+]
+}
+],
+"projetos": [
+{
+"nome": "Agenda de Consultas",
+"tipo": "Projeto acadêmico",
+"inicio": "08/2025",
+"fim": "12/2025",
+"local": "github.com/marina-exemplo/agenda",
+"itens": [
+"Criei o back-end em Node.js e MySQL, com 12 rotas e autenticação de usuários.",
+"Escrevi 30 testes automatizados e a documentação da API."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Tecnólogo em Análise e Desenvolvimento de Sistemas",
+"grau": "Tecnólogo",
+"instituicao": "Faculdade Exemplo",
+"inicio": "02/2024",
+"fim": "07/2026",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Linguagens: Python, JavaScript, SQL",
+"Back-end: Flask, Node.js, APIs REST",
+"Bancos de dados: MySQL, PostgreSQL",
+"Ferramentas: Git, GitHub, Docker, Linux"
+],
+"certificacoes": [
+"Curso de Fundamentos de Banco de Dados, Escola Exemplo, 2025"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: intermediário, leitura técnica"
+],
+"competencias": [
+"Comunicação: apresentei os resultados do projeto a uma banca de três professores.",
+"Organização: mantive o quadro de tarefas de uma equipe de quatro pessoas por um semestre."
+],
+"disponibilidade": [
+"Início: imediato",
+"Modelo de trabalho: híbrido ou remoto",
+"Contratação: CLT"
+],
+"extras": []
+},
+"suporte-de-ti": {
+"nome": "Diego Exemplo Santana",
+"titulo": "Analista de Suporte de TI",
+"cidade": "Aracaju, SE",
+"telefone": "(79) 90000-0000",
+"email": "diego.exemplo@example.com",
+"links": [
+"linkedin.com/in/diego-exemplo"
+],
+"resumo": "Analista de suporte com três anos de experiência em atendimento a usuários, Windows e redes. Resolvo 85% dos chamados no primeiro contato. Busco vaga de Analista de Suporte de Tecnologia da Informação (TI).",
+"objetivo": "Analista de Suporte de Tecnologia da Informação (TI)",
+"experiencias": [
+{
+"cargo": "Analista de Suporte de TI",
+"empresa": "Serviços Fictícios Ltda.",
+"inicio": "06/2024",
+"fim": "Atual",
+"local": "Aracaju, SE",
+"itens": [
+"Atendo em média 25 chamados por dia, presenciais e remotos, para 400 usuários.",
+"Resolvo 85% dos chamados no primeiro contato e mantenho base com 60 artigos de solução."
+]
+},
+{
+"cargo": "Técnico de Suporte",
+"empresa": "Informática Exemplo Ltda.",
+"inicio": "04/2023",
+"fim": "05/2024",
+"local": "São Cristóvão, SE",
+"itens": [
+"Fiz a manutenção e a configuração de 200 computadores e impressoras.",
+"Padronizei a instalação de programas, reduzindo o tempo de 2 horas para 40 minutos por máquina."
+]
+}
+],
+"projetos": [
+{
+"nome": "Inventário de Equipamentos",
+"tipo": "Projeto interno",
+"inicio": "02/2025",
+"fim": "04/2025",
+"local": "Aracaju, SE",
+"itens": [
+"Cadastrei 450 equipamentos no sistema de chamados e reduzi perdas de patrimônio."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Técnico em Informática",
+"grau": "Técnico",
+"instituicao": "Escola Técnica Exemplo",
+"inicio": "02/2021",
+"fim": "12/2022",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Sistemas: Windows 10 e 11, Windows Server, Linux básico",
+"Suporte: Active Directory, Microsoft 365, acesso remoto, impressoras",
+"Atendimento: sistema de chamados GLPI, acordo de nível de serviço (SLA)",
+"Redes: cabeamento, Wi-Fi, endereçamento IP"
+],
+"certificacoes": [
+"CompTIA A+, 2025, válida até 2028",
+"ITIL 4 Foundation, 2024, válida até 2027"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: leitura técnica"
+],
+"competencias": [
+"Atendimento: atendo 25 chamados por dia com linguagem simples.",
+"Organização: mantenho base de conhecimento com 60 artigos."
+],
+"disponibilidade": [
+"Início: imediato",
+"Modelo de trabalho: presencial ou híbrido",
+"Contratação: CLT"
+],
+"extras": []
+},
+"infraestrutura-de-ti": {
+"nome": "Vanessa Exemplo Cardoso",
+"titulo": "Analista de Infraestrutura de TI",
+"cidade": "Brasília, DF",
+"telefone": "(61) 90000-0000",
+"email": "vanessa.exemplo@example.com",
+"links": [
+"linkedin.com/in/vanessa-exemplo",
+"github.com/vanessa-exemplo"
+],
+"resumo": "Analista de infraestrutura com cinco anos de experiência em servidores, redes e nuvem. Mantive 99,9% de disponibilidade em ambiente com 120 servidores. Busco vaga de Analista de Infraestrutura de Tecnologia da Informação (TI).",
+"objetivo": "Analista de Infraestrutura de Tecnologia da Informação (TI)",
+"experiencias": [
+{
+"cargo": "Analista de Infraestrutura de TI",
+"empresa": "Data Center Fictício Ltda.",
+"inicio": "02/2024",
+"fim": "Atual",
+"local": "Brasília, DF",
+"itens": [
+"Administro 120 servidores Linux e Windows, com disponibilidade de 99,9%.",
+"Automatizei a criação de servidores com Ansible e Terraform, reduzindo o prazo de dois dias para uma hora."
+]
+},
+{
+"cargo": "Administradora de Redes",
+"empresa": "Telecom Exemplo S.A.",
+"inicio": "03/2021",
+"fim": "01/2024",
+"local": "Taguatinga, DF",
+"itens": [
+"Configurei roteadores, switches e firewalls em 18 filiais.",
+"Implantei monitoramento com Zabbix e reduzi em 40% o tempo de resposta a falhas."
+]
+}
+],
+"projetos": [
+{
+"nome": "Migração para a Nuvem",
+"tipo": "Projeto de infraestrutura",
+"inicio": "05/2025",
+"fim": "11/2025",
+"local": "Brasília, DF",
+"itens": [
+"Migrei 35 servidores para a Amazon Web Services (AWS), com redução de 22% no custo mensal."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Tecnólogo em Redes de Computadores",
+"grau": "Tecnólogo",
+"instituicao": "Faculdade Exemplo",
+"inicio": "02/2018",
+"fim": "12/2020",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Servidores: Linux, Windows Server, VMware, Active Directory",
+"Redes: roteamento, switches, firewall, rede privada virtual (VPN)",
+"Nuvem e automação: AWS, Docker, Terraform, Ansible",
+"Monitoramento e cópias de segurança: Zabbix, Grafana, Veeam"
+],
+"certificacoes": [
+"Cisco Certified Network Associate (CCNA), 2025, válida até 2028"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: avançado"
+],
+"competencias": [
+"Calma sob pressão: coordeno a resposta a incidentes em regime de plantão.",
+"Documentação: registro procedimentos de recuperação de 30 serviços."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido, com plantão",
+"Contratação: CLT"
+],
+"extras": []
+},
+"ciberseguranca": {
+"nome": "André Exemplo Lacerda",
+"titulo": "Analista de Segurança da Informação",
+"cidade": "São Paulo, SP",
+"telefone": "(11) 90000-0000",
+"email": "andre.exemplo@example.com",
+"links": [
+"linkedin.com/in/andre-exemplo",
+"github.com/andre-exemplo"
+],
+"resumo": "Analista de segurança da informação com três anos de experiência em gestão de vulnerabilidades, monitoramento e resposta a incidentes. Reduzi de 4 horas para 50 minutos o tempo médio de resposta. Busco vaga de Analista de Segurança da Informação.",
+"objetivo": "Analista de Segurança da Informação",
+"experiencias": [
+{
+"cargo": "Analista de Segurança da Informação",
+"empresa": "Segurança Fictícia Ltda.",
+"inicio": "05/2024",
+"fim": "Atual",
+"local": "São Paulo, SP",
+"itens": [
+"Monitoro alertas de 2 mil dispositivos em Centro de Operações de Segurança (SOC).",
+"Reduzi de 4 horas para 50 minutos o tempo médio de resposta com roteiros padronizados."
+]
+},
+{
+"cargo": "Assistente de Segurança da Informação",
+"empresa": "Banco Exemplo S.A.",
+"inicio": "03/2023",
+"fim": "04/2024",
+"local": "São Paulo, SP",
+"itens": [
+"Acompanhei a correção de 300 vulnerabilidades com cinco equipes técnicas.",
+"Organizei campanha de conscientização que reduziu cliques em mensagens falsas de 18% para 6%."
+]
+}
+],
+"projetos": [
+{
+"nome": "Laboratório de Detecção de Ameaças",
+"tipo": "Projeto pessoal",
+"inicio": "02/2025",
+"fim": "06/2025",
+"local": "github.com/andre-exemplo/laboratorio",
+"itens": [
+"Montei ambiente próprio com Wazuh e escrevi 20 regras de detecção documentadas."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Tecnólogo em Segurança da Informação",
+"grau": "Tecnólogo",
+"instituicao": "Faculdade Exemplo",
+"inicio": "02/2020",
+"fim": "12/2022",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Operação: monitoramento, resposta a incidentes, gestão de vulnerabilidades",
+"Ferramentas: Wazuh, Splunk, Nessus, Wireshark, Burp Suite",
+"Normas e referências: ISO 27001, NIST, OWASP, Lei Geral de Proteção de Dados (LGPD)",
+"Linguagens: Python, Bash, PowerShell"
+],
+"certificacoes": [
+"CompTIA Security+, 2025, válida até 2028"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: avançado"
+],
+"competencias": [
+"Comunicação: traduzi riscos técnicos para 200 pessoas em campanha interna.",
+"Colaboração: acompanhei correções com cinco equipes."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido, com plantão",
+"Contratação: CLT"
+],
+"extras": []
+},
+"contabilidade": {
+"nome": "Marcos Exemplo Vieira",
+"titulo": "Analista Contábil Pleno",
+"cidade": "Curitiba, PR",
+"telefone": "(41) 90000-0000",
+"email": "marcos.exemplo@example.com",
+"links": [
+"Contador, CRC-PR 000000/O-0",
+"linkedin.com/in/marcos-exemplo"
+],
+"resumo": "Contador com cinco anos de experiência em fechamento contábil e conciliações. Reduzi o fechamento mensal de 10 para 6 dias úteis. Busco vaga de Analista Contábil Pleno.",
+"objetivo": "Analista Contábil Pleno",
+"experiencias": [
+{
+"cargo": "Analista Contábil",
+"empresa": "Indústria Fictícia Ltda.",
+"inicio": "04/2023",
+"fim": "Atual",
+"local": "Curitiba, PR",
+"itens": [
+"Realizo fechamento mensal, balancetes e conciliação de 150 contas.",
+"Reduzi o prazo de fechamento de 10 para 6 dias úteis com novo calendário de entregas."
+]
+},
+{
+"cargo": "Assistente Contábil",
+"empresa": "Contabilidade Exemplo Ltda.",
+"inicio": "02/2021",
+"fim": "03/2023",
+"local": "Curitiba, PR",
+"itens": [
+"Fiz a escrituração de 30 empresas do Simples Nacional e do Lucro Presumido.",
+"Preparei documentos para duas auditorias externas."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Bacharelado em Ciências Contábeis",
+"grau": "Bacharelado",
+"instituicao": "Faculdade Exemplo",
+"inicio": "02/2017",
+"fim": "12/2020",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Contábil: fechamento, conciliação, balancete, demonstrações contábeis",
+"Fiscal: Escrituração Contábil Digital (ECD), Escrituração Contábil Fiscal (ECF), SPED Fiscal",
+"Sistemas: TOTVS Protheus, Excel avançado"
+],
+"certificacoes": [
+"Curso de Atualização Tributária, Escola Exemplo, 2026"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: leitura técnica"
+],
+"competencias": [
+"Organização: criei calendário de entregas que encurtou o fechamento em quatro dias.",
+"Atenção a detalhes: concilio 150 contas por mês."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido",
+"Contratação: CLT"
+],
+"extras": []
+},
+"vendas": {
+"nome": "Patrícia Exemplo Lima",
+"titulo": "Executiva de Vendas",
+"cidade": "Recife, PE",
+"telefone": "(81) 90000-0000",
+"email": "patricia.exemplo@example.com",
+"links": [
+"linkedin.com/in/patricia-exemplo"
+],
+"resumo": "Executiva de vendas com seis anos de experiência em vendas entre empresas (B2B). Superei a meta anual, com 115% de atingimento. Busco vaga de Executiva de Vendas.",
+"objetivo": "Executiva de Vendas",
+"experiencias": [
+{
+"cargo": "Executiva de Vendas",
+"empresa": "Distribuidora Fictícia Ltda.",
+"inicio": "01/2024",
+"fim": "Atual",
+"local": "Recife, PE",
+"itens": [
+"Atingi 115% da meta anual, com carteira de 80 clientes ativos.",
+"Conquistei 22 novos clientes por prospecção ativa em 12 meses."
+]
+},
+{
+"cargo": "Vendedora Interna",
+"empresa": "Comércio Exemplo S.A.",
+"inicio": "03/2020",
+"fim": "12/2023",
+"local": "Olinda, PE",
+"itens": [
+"Mantive média de 104% da meta por três anos seguidos.",
+"Treinei quatro novos vendedores no processo de atendimento."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Tecnólogo em Gestão Comercial",
+"grau": "Tecnólogo",
+"instituicao": "Faculdade Exemplo",
+"inicio": "02/2018",
+"fim": "06/2020",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Vendas: prospecção, negociação, pós-venda, gestão de carteira",
+"Ferramentas: sistema de gestão de clientes (CRM), Excel, WhatsApp Business"
+],
+"certificacoes": [
+"Curso de Negociação, Escola Exemplo, 2025"
+],
+"idiomas": [
+"Português: nativo",
+"Espanhol: intermediário"
+],
+"competencias": [
+"Persistência: conquistei 22 clientes por prospecção ativa.",
+"Ensino: treinei quatro novos vendedores."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: externo ou híbrido",
+"Contratação: CLT"
+],
+"extras": [
+{
+"titulo": "Informações Adicionais",
+"itens": [
+"CNH categoria B | Disponibilidade para viagens"
+]
+}
+]
+},
+"marketing": {
+"nome": "Bruno Exemplo Azevedo",
+"titulo": "Analista de Marketing",
+"cidade": "São Paulo, SP",
+"telefone": "(11) 90000-0000",
+"email": "bruno.exemplo@example.com",
+"links": [
+"linkedin.com/in/bruno-exemplo",
+"Portfólio: portfolio.example.com/bruno"
+],
+"resumo": "Analista de marketing com quatro anos de experiência em campanhas digitais e análise de resultados. Reduzi em 28% o custo por contato comercial. Busco vaga de Analista de Marketing.",
+"objetivo": "Analista de Marketing",
+"experiencias": [
+{
+"cargo": "Analista de Marketing",
+"empresa": "Varejo Fictício Ltda.",
+"inicio": "04/2024",
+"fim": "Atual",
+"local": "São Paulo, SP",
+"itens": [
+"Planejo campanhas em Google Ads e Meta Ads, com verba mensal de R$ 40 mil.",
+"Reduzi em 28% o custo por contato comercial em 10 meses, com testes de anúncios e públicos."
+]
+},
+{
+"cargo": "Assistente de Marketing",
+"empresa": "Agência Exemplo S.A.",
+"inicio": "02/2022",
+"fim": "03/2024",
+"local": "São Paulo, SP",
+"itens": [
+"Produzi calendário de conteúdo para seis clientes, com 60 publicações por mês.",
+"Aumentei a taxa de abertura de e-mails de 17% para 26% com segmentação da base."
+]
+}
+],
+"projetos": [
+{
+"nome": "Lançamento de Loja Virtual",
+"tipo": "Campanha digital",
+"inicio": "08/2025",
+"fim": "11/2025",
+"local": "portfolio.example.com/loja",
+"itens": [
+"Coordenei anúncios, e-mail e redes sociais: 1.200 pedidos no primeiro mês."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Tecnólogo em Marketing",
+"grau": "Tecnólogo",
+"instituicao": "Faculdade Exemplo",
+"inicio": "02/2020",
+"fim": "12/2021",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Canais: mídia paga, redes sociais, e-mail, otimização para buscadores (SEO)",
+"Análise: Google Analytics 4, Looker Studio, Excel, testes A/B",
+"Ferramentas: Google Ads, Meta Ads, RD Station, Canva"
+],
+"certificacoes": [
+"Certificação de Pesquisa do Google Ads, 2026"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: avançado"
+],
+"competencias": [
+"Análise: uso testes de anúncios para decidir onde investir a verba.",
+"Colaboração: coordenei campanha com as equipes de design e vendas."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido ou remoto",
+"Contratação: CLT"
+],
+"extras": []
+},
+"administrativo": {
+"nome": "Luciana Exemplo Dias",
+"titulo": "Assistente Administrativa",
+"cidade": "Salvador, BA",
+"telefone": "(71) 90000-0000",
+"email": "luciana.exemplo@example.com",
+"links": [
+"linkedin.com/in/luciana-exemplo"
+],
+"resumo": "Assistente administrativa com três anos de experiência em rotinas de escritório, compras e atendimento. Organizei o arquivo digital de 5 mil documentos. Busco vaga de Assistente Administrativa.",
+"objetivo": "Assistente Administrativa",
+"experiencias": [
+{
+"cargo": "Assistente Administrativa",
+"empresa": "Serviços Fictícios Ltda.",
+"inicio": "05/2024",
+"fim": "Atual",
+"local": "Salvador, BA",
+"itens": [
+"Controlo contratos, notas fiscais e pagamentos de 40 fornecedores.",
+"Digitalizei 5 mil documentos, reduzindo o tempo de busca de 15 para 2 minutos."
+]
+},
+{
+"cargo": "Auxiliar Administrativa",
+"empresa": "Comércio Exemplo Ltda.",
+"inicio": "03/2023",
+"fim": "04/2024",
+"local": "Salvador, BA",
+"itens": [
+"Atendi em média 30 clientes por dia, por telefone e e-mail.",
+"Atualizei planilhas de estoque e de compras."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Técnico em Administração",
+"grau": "Técnico",
+"instituicao": "Escola Técnica Exemplo",
+"inicio": "02/2021",
+"fim": "12/2022",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Rotinas: contas a pagar, contratos, compras, agenda, atendimento",
+"Ferramentas: Excel intermediário (PROCV, tabela dinâmica), Word, Outlook"
+],
+"certificacoes": [
+"Curso de Excel Intermediário, Escola Exemplo, 2024"
+],
+"idiomas": [
+"Português: nativo"
+],
+"competencias": [
+"Organização: estruturei arquivo digital de 5 mil documentos.",
+"Atendimento: atendi 30 clientes por dia por telefone e e-mail."
+],
+"disponibilidade": [
+"Início: imediato",
+"Modelo de trabalho: presencial ou híbrido",
+"Contratação: CLT"
+],
+"extras": []
+},
+"recursos-humanos": {
+"nome": "Fernanda Exemplo Pires",
+"titulo": "Analista de Recursos Humanos",
+"cidade": "Curitiba, PR",
+"telefone": "(41) 90000-0000",
+"email": "fernanda.exemplo@example.com",
+"links": [
+"linkedin.com/in/fernanda-exemplo"
+],
+"resumo": "Analista de Recursos Humanos (RH) com quatro anos de experiência em seleção, integração e rotinas de pessoal. Reduzi de 45 para 28 dias o prazo médio de contratação. Busco vaga de Analista de Recursos Humanos.",
+"objetivo": "Analista de Recursos Humanos",
+"experiencias": [
+{
+"cargo": "Analista de Recursos Humanos",
+"empresa": "Indústria Fictícia Ltda.",
+"inicio": "03/2024",
+"fim": "Atual",
+"local": "Curitiba, PR",
+"itens": [
+"Conduzo em média 12 processos seletivos por mês, do alinhamento da vaga à admissão.",
+"Reduzi de 45 para 28 dias o prazo médio de contratação com triagem padronizada."
+]
+},
+{
+"cargo": "Assistente de Recursos Humanos",
+"empresa": "Serviços Exemplo S.A.",
+"inicio": "01/2022",
+"fim": "02/2024",
+"local": "São José dos Pinhais, PR",
+"itens": [
+"Organizei a integração de 150 novos empregados.",
+"Controlei benefícios, férias e documentos de 320 pessoas."
+]
+}
+],
+"projetos": [
+{
+"nome": "Programa de Integração",
+"tipo": "Projeto interno",
+"inicio": "05/2025",
+"fim": "09/2025",
+"local": "Curitiba, PR",
+"itens": [
+"Criei roteiro de 30 dias para novos empregados e reduzi as saídas no período de experiência de 18% para 11%."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Tecnólogo em Gestão de Recursos Humanos",
+"grau": "Tecnólogo",
+"instituicao": "Faculdade Exemplo",
+"inicio": "02/2020",
+"fim": "12/2021",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Seleção: divulgação de vagas, triagem, entrevista por competências",
+"Desenvolvimento: treinamento, integração, pesquisa de clima, avaliação de desempenho",
+"Rotinas: benefícios, admissão, folha de ponto, eSocial",
+"Ferramentas: Gupy, TOTVS RM, Excel, Power BI"
+],
+"certificacoes": [
+"Curso de Entrevista por Competências, Escola Exemplo, 2025"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: intermediário"
+],
+"competencias": [
+"Escuta: conduzo entrevistas e devolutivas com candidatos.",
+"Organização: acompanho 12 processos seletivos por mês sem perder prazos."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido",
+"Contratação: CLT"
+],
+"extras": []
+},
+"financeiro": {
+"nome": "Thiago Exemplo Moraes",
+"titulo": "Analista Financeiro",
+"cidade": "Campinas, SP",
+"telefone": "(19) 90000-0000",
+"email": "thiago.exemplo@example.com",
+"links": [
+"CRA-SP 00.000",
+"linkedin.com/in/thiago-exemplo"
+],
+"resumo": "Analista financeiro com quatro anos de experiência em fluxo de caixa, contas a pagar e indicadores. Reduzi a inadimplência de 8% para 5% em um ano. Busco vaga de Analista Financeiro.",
+"objetivo": "Analista Financeiro",
+"experiencias": [
+{
+"cargo": "Analista Financeiro",
+"empresa": "Indústria Fictícia Ltda.",
+"inicio": "02/2024",
+"fim": "Atual",
+"local": "Campinas, SP",
+"itens": [
+"Elaboro o fluxo de caixa diário e a previsão de 12 meses.",
+"Reduzi a inadimplência de 8% para 5% em um ano com nova régua de cobrança."
+]
+},
+{
+"cargo": "Assistente Financeiro",
+"empresa": "Comércio Exemplo S.A.",
+"inicio": "01/2022",
+"fim": "01/2024",
+"local": "Campinas, SP",
+"itens": [
+"Processei cerca de 600 pagamentos por mês, com conciliação bancária diária.",
+"Automatizei relatório semanal em Excel, economizando quatro horas por semana."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Bacharelado em Administração",
+"grau": "Bacharelado",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2018",
+"fim": "12/2021",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Finanças: fluxo de caixa, conciliação bancária, contas a pagar e a receber, orçamento",
+"Sistemas: SAP, Excel avançado, Power BI"
+],
+"certificacoes": [
+"Curso de Análise Financeira, Escola Exemplo, 2025"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: avançado"
+],
+"competencias": [
+"Análise: criei régua de cobrança que reduziu a inadimplência.",
+"Iniciativa: automatizei relatório e economizei quatro horas por semana."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido",
+"Contratação: CLT"
+],
+"extras": []
+},
+"educacao": {
+"nome": "Beatriz Exemplo Souza",
+"titulo": "Professora de Matemática",
+"cidade": "Fortaleza, CE",
+"telefone": "(85) 90000-0000",
+"email": "beatriz.exemplo@example.com",
+"links": [
+"linkedin.com/in/beatriz-exemplo"
+],
+"resumo": "Professora de Matemática com cinco anos de experiência nos anos finais do Ensino Fundamental. Coordenei projeto de reforço com 60 estudantes. Busco vaga de Professora de Matemática.",
+"objetivo": "Professora de Matemática",
+"experiencias": [
+{
+"cargo": "Professora de Matemática",
+"empresa": "Colégio Fictício Ltda.",
+"inicio": "02/2023",
+"fim": "Atual",
+"local": "Fortaleza, CE",
+"itens": [
+"Leciono para seis turmas do sexto ao nono ano, com cerca de 180 estudantes.",
+"Planejo avaliações e reuniões com as famílias a cada bimestre."
+]
+},
+{
+"cargo": "Professora de Matemática",
+"empresa": "Escola Exemplo Ltda.",
+"inicio": "02/2021",
+"fim": "12/2022",
+"local": "Caucaia, CE",
+"itens": [
+"Planejei aulas alinhadas à Base Nacional Comum Curricular (BNCC).",
+"Adaptei atividades para estudantes com necessidades específicas."
+]
+}
+],
+"projetos": [
+{
+"nome": "Reforço em Matemática",
+"tipo": "Projeto pedagógico",
+"inicio": "03/2025",
+"fim": "06/2025",
+"local": "Fortaleza, CE",
+"itens": [
+"Coordenei aulas para 60 estudantes: 70% melhoraram a nota até o fim do projeto."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Especialização em Educação Matemática",
+"grau": "Especialização",
+"instituicao": "Universidade Exemplo",
+"inicio": "03/2022",
+"fim": "08/2023",
+"situacao": "Concluído"
+},
+{
+"curso": "Licenciatura em Matemática",
+"grau": "Licenciatura",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2016",
+"fim": "06/2020",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Ensino: planejamento, avaliação, educação inclusiva, metodologias ativas",
+"Ferramentas: Google Sala de Aula, GeoGebra, Canva"
+],
+"certificacoes": [
+"Curso de Educação Inclusiva, 60 horas, Escola Exemplo, 2025"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: básico"
+],
+"competencias": [
+"Planejamento: organizo o conteúdo de seis turmas por bimestre.",
+"Empatia: adaptei atividades para estudantes com necessidades específicas."
+],
+"disponibilidade": [
+"Início: próximo período letivo",
+"Turnos: manhã e tarde",
+"Contratação: CLT"
+],
+"extras": []
+},
+"design": {
+"nome": "Felipe Exemplo Castro",
+"titulo": "Designer Gráfico",
+"cidade": "Porto Alegre, RS",
+"telefone": "(51) 90000-0000",
+"email": "felipe.exemplo@example.com",
+"links": [
+"Portfólio: portfolio.example.com/felipe",
+"linkedin.com/in/felipe-exemplo"
+],
+"resumo": "Designer gráfico com quatro anos de experiência em identidade visual e redes sociais. Criei a identidade de 15 marcas. Busco vaga de Designer Gráfico.",
+"objetivo": "Designer Gráfico",
+"experiencias": [
+{
+"cargo": "Designer Gráfico",
+"empresa": "Agência Fictícia Ltda.",
+"inicio": "03/2024",
+"fim": "Atual",
+"local": "Porto Alegre, RS",
+"itens": [
+"Crio peças para redes sociais, impressos e campanhas de oito clientes.",
+"Padronizei os modelos de publicação, reduzindo o prazo de entrega de três dias para um."
+]
+},
+{
+"cargo": "Assistente de Design",
+"empresa": "Estúdio Exemplo Ltda.",
+"inicio": "01/2022",
+"fim": "02/2024",
+"local": "Porto Alegre, RS",
+"itens": [
+"Desenvolvi identidade visual e manual de marca para 15 pequenas empresas.",
+"Preparei arquivos para impressão, com revisão de cor e corte."
+]
+}
+],
+"projetos": [
+{
+"nome": "Identidade Visual, Café Exemplo",
+"tipo": "Projeto freelancer",
+"inicio": "05/2025",
+"fim": "07/2025",
+"local": "portfolio.example.com/cafe",
+"itens": [
+"Criei logotipo, embalagem e cardápio, usados em três lojas."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Tecnólogo em Design Gráfico",
+"grau": "Tecnólogo",
+"instituicao": "Faculdade Exemplo",
+"inicio": "02/2019",
+"fim": "12/2021",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Programas: Adobe Illustrator, Adobe Photoshop, Adobe InDesign, Figma",
+"Áreas: identidade visual, embalagem, redes sociais, editorial"
+],
+"certificacoes": [
+"Curso de Design de Embalagem, Escola Exemplo, 2024"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: intermediário"
+],
+"competencias": [
+"Escuta: conduzo reuniões de levantamento com clientes antes de cada projeto.",
+"Organização: padronizei modelos que reduziram o prazo de entrega."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido ou remoto",
+"Contratação: CLT"
+],
+"extras": []
+},
+"arquitetura": {
+"nome": "Renata Exemplo Farias",
+"titulo": "Arquiteta e Urbanista",
+"cidade": "Florianópolis, SC",
+"telefone": "(48) 90000-0000",
+"email": "renata.exemplo@example.com",
+"links": [
+"CAU A00000-0",
+"Portfólio: portfolio.example.com/renata"
+],
+"resumo": "Arquiteta e urbanista com quatro anos de experiência em projetos residenciais e de interiores. Participei de 20 projetos, do estudo preliminar ao executivo. Busco vaga de Arquiteta de Projetos.",
+"objetivo": "Arquiteta de Projetos",
+"experiencias": [
+{
+"cargo": "Arquiteta de Projetos",
+"empresa": "Escritório Fictício Ltda.",
+"inicio": "04/2024",
+"fim": "Atual",
+"local": "Florianópolis, SC",
+"itens": [
+"Desenvolvo projetos executivos de residências de 150 a 400 metros quadrados.",
+"Compatibilizei projetos com Modelagem da Informação da Construção (BIM), reduzindo as revisões em obra de oito para três por projeto."
+]
+},
+{
+"cargo": "Arquiteta Júnior",
+"empresa": "Arquitetura Exemplo Ltda.",
+"inicio": "02/2022",
+"fim": "03/2024",
+"local": "São José, SC",
+"itens": [
+"Elaborei estudos preliminares, detalhamentos e imagens 3D de 12 projetos.",
+"Acompanhei cinco obras com visitas semanais."
+]
+}
+],
+"projetos": [
+{
+"nome": "Residência Exemplo",
+"tipo": "Projeto de 280 metros quadrados",
+"inicio": "03/2025",
+"fim": "09/2025",
+"local": "portfolio.example.com/residencia",
+"itens": [
+"Coautora: projeto executivo e detalhamento de interiores."
+]
+}
+],
+"formacoes": [
+{
+"curso": "Bacharelado em Arquitetura e Urbanismo",
+"grau": "Bacharelado",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2017",
+"fim": "12/2021",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Programas: AutoCAD, Revit, SketchUp, Adobe Photoshop",
+"Projeto: estudo preliminar, projeto legal, projeto executivo, compatibilização"
+],
+"certificacoes": [
+"Curso de Revit Avançado, Escola Exemplo, 2024"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: intermediário"
+],
+"competencias": [
+"Colaboração: compatibilizo projetos com equipes de estrutura e instalações.",
+"Comunicação: apresento propostas e revisões aos clientes."
+],
+"disponibilidade": [
+"Início: 30 dias",
+"Modelo de trabalho: híbrido",
+"Contratação: CLT"
+],
+"extras": []
+},
+"logistica": {
+"nome": "Anderson Exemplo Ribeiro",
+"titulo": "Operador de Empilhadeira",
+"cidade": "Betim, MG",
+"telefone": "(31) 90000-0000",
+"email": "anderson.exemplo@example.com",
+"links": [
+"CNH categoria B"
+],
+"resumo": "Operador de empilhadeira com dois anos na função, sem acidentes, e quatro anos de experiência em logística. Busco vaga de Operador de Empilhadeira.",
+"objetivo": "Operador de Empilhadeira",
+"experiencias": [
+{
+"cargo": "Operador de Empilhadeira",
+"empresa": "Distribuidora Fictícia Ltda.",
+"inicio": "08/2024",
+"fim": "Atual",
+"local": "Betim, MG",
+"itens": [
+"Opero empilhadeira elétrica e retrátil, movimentando cerca de 150 paletes por turno.",
+"Completei dois anos sem acidentes na função."
+]
+},
+{
+"cargo": "Auxiliar de Logística",
+"empresa": "Transportes Exemplo S.A.",
+"inicio": "05/2022",
+"fim": "07/2024",
+"local": "Contagem, MG",
+"itens": [
+"Separei e conferi em média 200 pedidos por dia com coletor de dados.",
+"Participei do inventário mensal, com 98% de precisão."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Ensino Médio",
+"grau": "Ensino Médio",
+"instituicao": "Escola Estadual Exemplo",
+"inicio": "02/2017",
+"fim": "12/2019",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Equipamentos: empilhadeira elétrica, retrátil, paleteira, coletor de dados",
+"Rotinas: recebimento, separação, conferência, expedição, inventário"
+],
+"certificacoes": [
+"Treinamento de Operador de Empilhadeira (NR-11), Distribuidora Fictícia Ltda., 2024",
+"Cartão de operador revalidado em 08/2026",
+"Curso de Segurança no Trabalho, Escola Exemplo, 2025"
+],
+"idiomas": [
+"Português: nativo"
+],
+"competencias": [
+"Segurança: completei dois anos sem acidentes na função.",
+"Atenção: participei de inventários com 98% de precisão."
+],
+"disponibilidade": [
+"Início: imediato",
+"Turnos: manhã, tarde ou noite",
+"Contratação: CLT"
+],
+"extras": []
+},
+"academia": {
+"nome": "Helena Exemplo Martins",
+"titulo": "Pesquisadora em Ecologia",
+"cidade": "São Carlos, SP",
+"telefone": "(16) 90000-0000",
+"email": "helena.exemplo@example.com",
+"links": [
+"CRBio 000000/01-D",
+"Lattes: lattes.cnpq.br/0000000000000000",
+"ORCID: 0000-0000-0000-0000"
+],
+"resumo": "Bióloga e doutora em Ecologia, com seis anos de pesquisa entre mestrado e doutorado e três artigos publicados. Busco posição de Pesquisadora em Ecologia.",
+"objetivo": "Pesquisadora em Ecologia",
+"experiencias": [
+{
+"cargo": "Pesquisadora de Pós-doutorado",
+"empresa": "Instituto Fictício de Pesquisa",
+"inicio": "03/2025",
+"fim": "Atual",
+"local": "São Carlos, SP",
+"itens": [
+"Coordeno coleta e análise de dados em 12 áreas de estudo.",
+"Oriento dois estudantes de iniciação científica."
+]
+},
+{
+"cargo": "Professora Substituta",
+"empresa": "Universidade Exemplo",
+"inicio": "02/2023",
+"fim": "12/2024",
+"local": "São Carlos, SP",
+"itens": [
+"Lecionei Ecologia Geral para quatro turmas de graduação."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Doutorado em Ecologia",
+"grau": "Doutorado",
+"instituicao": "Universidade Exemplo",
+"inicio": "03/2021",
+"fim": "02/2025",
+"situacao": "Concluído, tese sobre polinizadores em áreas urbanas"
+},
+{
+"curso": "Mestrado em Ecologia",
+"grau": "Mestrado",
+"instituicao": "Universidade Exemplo",
+"inicio": "03/2019",
+"fim": "02/2021",
+"situacao": "Concluído"
+},
+{
+"curso": "Bacharelado em Ciências Biológicas",
+"grau": "Bacharelado",
+"instituicao": "Universidade Exemplo",
+"inicio": "02/2015",
+"fim": "12/2018",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Métodos: estatística multivariada, trabalho de campo, redação científica",
+"Programas: R, QGIS, Excel"
+],
+"certificacoes": [
+"Curso de Análise de Dados em R, Escola Exemplo, 2024"
+],
+"idiomas": [
+"Português: nativo",
+"Inglês: avançado"
+],
+"competencias": [
+"Orientação: acompanho dois estudantes de iniciação científica.",
+"Planejamento: coordeno coletas em 12 áreas de estudo."
+],
+"disponibilidade": [
+"Início: a combinar",
+"Regime: integral",
+"Vínculo: CLT, bolsa ou concurso"
+],
+"extras": [
+{
+"titulo": "Publicações Selecionadas",
+"itens": [
+"MARTINS, H. E. Título fictício do artigo. Revista Exemplo, v. 1, n. 2, 2025.",
+"MARTINS, H. E.; AUTOR, F. Outro título fictício. Revista Exemplo, v. 3, n. 1, 2024."
+]
+}
+]
+}
+}

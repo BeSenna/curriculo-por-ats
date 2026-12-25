@@ -1,0 +1,390 @@
+{
+ "promocoes": {
+  "nome": "Marcos Teste Vieira",
+  "experiencias": [
+   [
+    "Gerente de Loja",
+    "Magazine Aurora Azul",
+    "03/2021",
+    "Atual"
+   ],
+   [
+    "Vendedor",
+    "Magazine Aurora Azul",
+    "01/2018",
+    "02/2021"
+   ],
+   [
+    "Repositor",
+    "Casa do Norte",
+    "02/2016",
+    "12/2017"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Ensino Médio",
+    "Colégio Teste"
+   ]
+  ]
+ },
+ "naempresa": {
+  "nome": "Lívia Teste Rocha",
+  "experiencias": [
+   [
+    "Analista de Marketing",
+    "Vento Sul",
+    "05/2022",
+    "Atual"
+   ],
+   [
+    "Estagiária de Comunicação",
+    "Rádio Mandacaru",
+    "02/2020",
+    "04/2022"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Bacharelado em Publicidade e Propaganda",
+    "Universidade Teste do Recife"
+   ]
+  ]
+ },
+ "anos": {
+  "nome": "João Teste Barbosa",
+  "experiencias": [
+   [
+    "Eletricista de Manutenção",
+    "Metalúrgica Pinheiro",
+    "2019",
+    "2024"
+   ],
+   [
+    "Auxiliar de Manutenção",
+    "Têxtil Cachoeira",
+    "2014",
+    "2019"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Técnico em Eletrotécnica",
+    "SENAI"
+   ]
+  ],
+  "cursos": 2
+ },
+ "longo": {
+  "nome": "Helena Teste Duarte",
+  "experiencias": [
+   [
+    "Analista de Projetos Júnior",
+    "Companhia Horizonte A",
+    "01/2023",
+    "Atual"
+   ],
+   [
+    "Assistente de Projetos Pleno",
+    "Companhia Horizonte B",
+    "02/2021",
+    "02/2023"
+   ],
+   [
+    "Coordenadora de Projetos Sênior",
+    "Companhia Horizonte C",
+    "03/2019",
+    "03/2021"
+   ],
+   [
+    "Analista de Projetos Júnior",
+    "Companhia Horizonte D",
+    "04/2017",
+    "04/2019"
+   ],
+   [
+    "Assistente de Projetos Pleno",
+    "Companhia Horizonte E",
+    "05/2015",
+    "05/2017"
+   ],
+   [
+    "Coordenadora de Projetos Sênior",
+    "Companhia Horizonte F",
+    "06/2013",
+    "06/2015"
+   ],
+   [
+    "Analista de Projetos Júnior",
+    "Companhia Horizonte G",
+    "07/2011",
+    "07/2013"
+   ],
+   [
+    "Assistente de Projetos Pleno",
+    "Companhia Horizonte H",
+    "08/2009",
+    "08/2011"
+   ],
+   [
+    "Coordenadora de Projetos Sênior",
+    "Companhia Horizonte I",
+    "09/2007",
+    "09/2009"
+   ]
+  ],
+  "formacoes": [
+   [
+    "MBA em Gestão de Projetos",
+    "Fundação Teste"
+   ],
+   [
+    "Bacharelado em Administração",
+    "Universidade Teste"
+   ]
+  ]
+ },
+ "duplo": {
+  "nome": "Bruna Teste Lopes",
+  "experiencias": [
+   [
+    "Designer de Produto",
+    "Estúdio Lagoa",
+    "06/2021",
+    "Atual"
+   ],
+   [
+    "Designer Gráfica",
+    "Gráfica Beija-Flor",
+    "02/2018",
+    "05/2021"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Bacharelado em Design",
+    "Universidade Teste"
+   ]
+  ]
+ },
+ "minimo": {
+  "nome": "Otávio Teste Reis",
+  "experiencias": [
+   [
+    "Backend Developer",
+    "Nuvem Clara",
+    "01/2023",
+    "Atual"
+   ],
+   [
+    "Junior Developer",
+    "Pixel Verde",
+    "03/2020",
+    "12/2022"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Bachelor of Computer Science",
+    "Test University"
+   ]
+  ]
+ },
+ "tabela": {
+  "nome": "Sérgio Teste Amaral",
+  "experiencias": [
+   [
+    "Motorista Carreteiro",
+    "Transportes Rio Claro",
+    "08/2020",
+    "Atual"
+   ],
+   [
+    "Motorista de Caminhão",
+    "Atacado Cerrado",
+    "05/2015",
+    "07/2020"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Ensino Médio",
+    "Escola Teste"
+   ]
+  ],
+  "cursos": 2
+ },
+ "umalinha": {
+  "nome": "Paloma Teste Braga",
+  "experiencias": [
+   [
+    "Psicóloga Organizacional",
+    "Rede Dunas",
+    "04/2019",
+    "Atual"
+   ],
+   [
+    "Estagiária de Psicologia",
+    "Clínica Teste",
+    "01/2018",
+    "12/2018"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Bacharelado em Psicologia",
+    "Universidade Teste"
+   ]
+  ]
+ },
+ "escura": {
+  "nome": "Igor Teste Prado",
+  "experiencias": [
+   [
+    "Cozinheiro",
+    "Restaurante Jangada",
+    "07/2021",
+    "Atual"
+   ],
+   [
+    "Auxiliar de Cozinha",
+    "Hotel Farol",
+    "08/2018",
+    "06/2021"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Técnico em Gastronomia",
+    "Senac"
+   ]
+  ]
+ },
+ "lista": {
+  "nome": "Tânia Teste Moura",
+  "experiencias": [
+   [
+    "Recepcionista",
+    "Hotel Guamá",
+    "02/2022",
+    "10/2025"
+   ],
+   [
+    "Atendente",
+    "Farmácia Ver-o-Rio",
+    "06/2019",
+    "01/2022"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Ensino Médio",
+    "Escola Teste"
+   ]
+  ],
+  "cursos": 2
+ },
+ "trescol": {
+  "nome": "Diego Teste Pires",
+  "experiencias": [
+   [
+    "Analista de Logística",
+    "Navegação Encontro das Águas",
+    "10/2022",
+    "Atual"
+   ],
+   [
+    "Assistente de Logística",
+    "Polo Norte Peças",
+    "03/2019",
+    "09/2022"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Tecnólogo em Logística",
+    "Faculdade Teste"
+   ]
+  ]
+ },
+ "virgula": {
+  "nome": "Camila Exemplo Rocha",
+  "experiencias": [
+   [
+    "Enfermeira Assistencial, Terapia Intensiva Adulto",
+    "Hospital Fictício Ltda.",
+    "03/2024",
+    "Atual"
+   ],
+   [
+    "Enfermeira, Clínica Médica",
+    "Clínica Exemplo S.A.",
+    "02/2022",
+    "02/2024"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Especialização em Terapia Intensiva Adulto",
+    "Faculdade Exemplo"
+   ],
+   [
+    "Bacharelado em Enfermagem",
+    "Universidade Exemplo"
+   ]
+  ],
+  "cursos": 1
+ },
+ "estreita": {
+  "nome": "Fernanda Exemplo Pires",
+  "experiencias": [
+   [
+    "Analista de Recursos Humanos",
+    "Indústria Fictícia Ltda.",
+    "03/2024",
+    "Atual"
+   ],
+   [
+    "Assistente de Recursos Humanos",
+    "Serviços Exemplo S.A.",
+    "01/2022",
+    "02/2024"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Tecnólogo em Gestão de Recursos Humanos",
+    "Faculdade Exemplo"
+   ]
+  ],
+  "cursos": 1
+ },
+ "empresacidade": {
+  "nome": "Camila Exemplo Rocha",
+  "experiencias": [
+   [
+    "Enfermeira Assistencial, Terapia Intensiva Adulto",
+    "Hospital Fictício Ltda.",
+    "03/2024",
+    "Atual"
+   ],
+   [
+    "Enfermeira, Clínica Médica",
+    "Clínica Exemplo S.A.",
+    "02/2022",
+    "02/2024"
+   ]
+  ],
+  "formacoes": [
+   [
+    "Especialização em Terapia Intensiva Adulto",
+    "Faculdade Exemplo"
+   ],
+   [
+    "Bacharelado em Enfermagem",
+    "Universidade Exemplo"
+   ]
+  ],
+  "cursos": 1
+ }
+}

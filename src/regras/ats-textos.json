@@ -1,0 +1,159 @@
+[
+ {
+  "id": "gupy",
+  "nome": "Gupy",
+  "avisos": [
+   "A empresa lê o cadastro, não o arquivo. O envio do arquivo só aparece no primeiro preenchimento: prefira DOCX e confira campo a campo. Já tem cadastro? Copie deste currículo para \"Meu currículo\", bloco por bloco.",
+   "Na ordenação padrão contam experiência, formação, cursos e certificados, distância, indicação e candidatura interna."
+  ],
+  "dicas": {
+   "experiencia": "coloque mês e ano ao lado do cargo e não use datas no resumo nem nas descrições.",
+   "formacao": "conta na ordenação padrão. Preencha nível, curso, instituição e datas no perfil.",
+   "certificacoes": "conta na ordenação padrão. Cadastre no perfil os cursos ligados à vaga.",
+   "habilidades": "cadastre uma a uma no site, até 30. Contam quando a empresa personaliza a ordenação.",
+   "idiomas": "conta quando a empresa personaliza a ordenação."
+  },
+  "dicaProjetosNaExperiencia": "Projetos também entram aqui, identificados como projeto, com a instituição, a cidade ou o link na linha de baixo. Durou menos de um mês? Repita o mês no início e no fim."
+ },
+ {
+  "id": "greenhouse",
+  "nome": "Greenhouse",
+  "avisos": [
+   "O leitor não processa arquivos acima de 2,5 MB.",
+   "Evite colunas, tabelas e imagens."
+  ],
+  "dicas": {
+   "topo": "nome e contatos ficam no corpo da página, nunca em cabeçalho, rodapé ou caixa de texto.",
+   "experiencia": "escreva o cargo por extenso ({abrev}) e a empresa com identificador, como Ltda. ou S.A., quando existir.",
+   "formacao": "mantenha o mesmo padrão de data e de título em todas as seções."
+  }
+ },
+ {
+  "id": "lever",
+  "nome": "Lever",
+  "avisos": [
+   "Lê Word e PDF, mas não imagens. Documentos escaneados podem não ser lidos.",
+   "Teste: se der para selecionar o texto do PDF, ele pode ser lido."
+  ],
+  "dicas": {
+   "topo": "o sistema extrai nome, empresa e contatos. Confira esses dados depois do envio.",
+   "experiencia": "aqui a empresa fica sozinha na primeira linha, e o cargo, na linha de baixo. Assim, um nome longo não quebra no meio do cargo."
+  }
+ },
+ {
+  "id": "workday",
+  "nome": "Workday",
+  "avisos": [
+   "Imagens pioram a leitura.",
+   "Um dado por linha facilita conferir o formulário."
+  ],
+  "dicas": {
+   "experiencia": "o preenchimento automático varia com o formato e a ordem das palavras. Confira cada campo e mantenha um só padrão de data.",
+   "habilidades": "este campo não é preenchido automaticamente. Copie daqui para o formulário.",
+   "idiomas": "este campo não é preenchido automaticamente. Informe no formulário."
+  }
+ },
+ {
+  "id": "bullhorn",
+  "nome": "Bullhorn",
+  "avisos": [
+   "Usado por consultorias de recrutamento. Aceita PDF, DOC e DOCX.",
+   "Formatação leve: sem imagens, colunas, tabelas, cabeçalho ou rodapé."
+  ],
+  "dicas": {
+   "disponibilidade": "ajuda a consultoria a saber para quais vagas indicar você."
+  }
+ },
+ {
+  "id": "smartrecruiters",
+  "nome": "SmartRecruiters",
+  "avisos": [
+   "Prefira DOCX, com até 2 MB e seu nome no nome do arquivo.",
+   "Use títulos de seção simples e cargos comuns."
+  ],
+  "dicas": {
+   "experiencia": "a plataforma recomenda datas completas, com dia, mês e ano. Consulte sua carteira de trabalho e mantenha a ordem cronológica, da mais recente à mais antiga.",
+   "formacao": "use datas completas também aqui. Consulte seu diploma ou histórico escolar.",
+   "habilidades": "use só abreviações conhecidas. Escreva as demais por extenso na primeira vez."
+  }
+ },
+ {
+  "id": "quickin",
+  "nome": "Quickin",
+  "avisos": [
+   "Envie PDF ou Word com texto real, nunca imagem ou digitalização.",
+   "A leitura depende da estrutura: mantenha os títulos das seções."
+  ],
+  "dicas": {}
+ },
+ {
+  "id": "solides",
+  "nome": "Sólides",
+  "avisos": [
+   "A Candidatura Rápida aceita currículo em PDF ou importado do LinkedIn. Editou no Word? Salve como PDF.",
+   "O teste Profiler faz parte do processo: responda com sinceridade."
+  ],
+  "dicas": {
+   "competencias": "apoia a conversa sobre o Profiler, o teste comportamental da plataforma.",
+   "habilidades": "pode ser pedido depois da inscrição. Acompanhe o e-mail.",
+   "formacao": "pode ser pedido depois da inscrição. Acompanhe o e-mail.",
+   "idiomas": "pode ser pedido depois da inscrição. Acompanhe o e-mail."
+  }
+ },
+ {
+  "id": "vagas-com",
+  "nome": "Vagas.com",
+  "avisos": [
+   "Roteiro na ordem do formulário do site, para copiar campo a campo.",
+   "O site também pede áreas de interesse, pretensão salarial, região e último salário."
+  ],
+  "dicas": {
+   "objetivo": "use o cargo igual ao do anúncio, para bater com a busca do recrutador.",
+   "resumo": "inclua as palavras-chave da função.",
+   "formacao": "o site reúne aqui a formação acadêmica e a complementar.",
+   "experiencia": "para cada cargo, descreva atribuições e resultados, com as palavras-chave da função.",
+   "projetos": "sem campo próprio na lista do site. Leve este conteúdo para o resumo ou o histórico.",
+   "habilidades": "sem campo próprio na lista do site. Distribua estas palavras no resumo e no histórico.",
+   "extras": "sem campo próprio na lista do site. Leve este conteúdo para o resumo ou o histórico.",
+   "certificacoes": "certificados e trabalho voluntário vão neste campo."
+  }
+ },
+ {
+  "id": "inhire",
+  "nome": "InHire",
+  "avisos": [
+   "A triagem pode avaliar currículo, respostas do formulário, pretensão salarial e distância.",
+   "Responda ao formulário com o mesmo cuidado do currículo."
+  ],
+  "dicas": {
+   "topo": "informe cidade e estado: a empresa pode incluir a distância entre os critérios.",
+   "experiencia": "a empresa é orientada a usar critérios objetivos, como anos de experiência. Deixe claros o período, as ferramentas e os resultados."
+  }
+ },
+ {
+  "id": "recrutei",
+  "nome": "Recrutei",
+  "avisos": [
+   "O sistema extrai experiências, formações, cursos, habilidades e idiomas.",
+   "Perguntas da vaga podem ser eliminatórias: leia com atenção antes de responder."
+  ],
+  "dicas": {
+   "experiencia": "mantenha uma seção só para experiências.",
+   "formacao": "mantenha uma seção só para formação.",
+   "habilidades": "o sistema separa habilidades técnicas e comportamentais.",
+   "idiomas": "mantenha uma seção só para idiomas."
+  }
+ },
+ {
+  "id": "abler",
+  "nome": "Abler",
+  "avisos": [
+   "O cadastro pode ser preenchido a partir de um arquivo de currículo ou do LinkedIn: revise os campos.",
+   "O texto \"Sobre mim\" é gerado por IA: corrija antes de salvar."
+  ],
+  "dicas": {
+   "topo": "e-mail, telefone e localização são obrigatórios no cadastro, que também pede área de interesse, pretensão salarial e nível de interesse.",
+   "experiencia": "escreva datas, empresa e cargo sempre no mesmo padrão."
+  }
+ }
+]

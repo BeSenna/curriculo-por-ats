@@ -1,0 +1,364 @@
+import { curriculoVazio, type Curriculo, type Experiencia, type Extra, type Formacao, type Projeto, type Secao } from '../dominio/curriculo'
+import { limparTexto } from '../dominio/texto'
+import { DATA_SOLTA, lerPeriodo, padronizar } from './datas'
+import { unir, type Documento, type LinhaLida } from './linha'
+import { EMAIL, LINK, REGISTRO, TELEFONE, TITULOS_LIDOS, grauDe, lerCidade, ehEmpresaCerta, normal, pareceCargo, pareceCurso, pareceEmpresa, pareceInstituicao, situacaoDe } from './vocabulario'
+
+const pontas = (s: string) => s.replace(/^[\s|,;:·–—•-]+|[\s|,;:·–—-]+$/g, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim()
+const partes = (s: string) => s.split(/\s*\|\s*|\s+[–—-]\s+/).map(pontas).filter(Boolean)
+
+/** Nome da seção, se a linha for um título. */
+function secaoDaLinha(l: LinhaLida, corpo: number): { secao: Secao; titulo: string } | undefined {
+  if (l.marcador || l.texto.length > 48) return undefined
+  const n = normal(l.texto)
+  if (!n) return undefined
+  const exata = TITULOS_LIDOS.find(([, ts]) => ts.includes(n))
+  const destaque = l.negrito || l.titulo || l.tamanho > corpo * 1.08 || l.texto === l.texto.toUpperCase()
+  if (exata) {
+    // Palavras comuns soltas no meio do texto só valem como título se tiverem destaque.
+    if (destaque || l.salto > 1.6 || n.includes(' ')) return { secao: exata[0], titulo: pontas(l.texto) }
+    return undefined
+  }
+  if (l.tamanho > corpo * 1.08 || l.titulo) {
+    const comeca = TITULOS_LIDOS.find(([, ts]) => ts.some((t) => t.length > 5 && n.startsWith(`${t} `) && n.split(' ').length <= 6))
+    if (comeca && !pareceEmpresa(l.texto) && !lerPeriodo(l.texto) && !l.texto.includes('|')) return { secao: comeca[0], titulo: pontas(l.texto) }
+  }
+  return undefined
+}
+
+const ANO_NO_FIM = /\b(19|20)\d{2}\)?$/
+/** Linha que termina no meio da frase: "Bacharelado em Arquitetura e". */
+const INCOMPLETA = /\s(e|de|da|do|das|dos|em|com|para|por|na|no|a|o|ao|à|ou|and|of|in|for|the)$/ // só minúsculas: "CNH categoria E" está completa
+
+/** Junta linhas quebradas pela largura da página. */
+function juntarQuebras(ls: LinhaLida[], secao: Secao | 'topo'): LinhaLida[] {
+  const corrido = secao === 'resumo' || secao === 'objetivo'
+  const r: LinhaLida[] = []
+  // Lista em que quase todo item termina com o ano: sem ano, a linha é só o começo do item.
+  const comAno = ls.filter((l) => ANO_NO_FIM.test(l.texto)).length
+  const listaComAno = !corrido && comAno >= 1 && comAno >= ls.length * 0.4
+  for (const l of ls) {
+    const a = r.at(-1)
+    const mesmoEstilo = a && a.negrito === l.negrito && Math.abs(a.tamanho - l.tamanho) < 0.6
+    const cortada = a && /\p{L}-$/u.test(a.texto) && /^\p{Ll}/u.test(l.texto)
+    const outroItem = a && !corrido && ANO_NO_FIM.test(a.texto) && /^\p{Lu}/u.test(l.texto)
+    const continua =
+      a && !outroItem && !l.marcador && !l.titulo && !a.titulo && mesmoEstilo && l.salto < 1.75 &&
+      (cortada ||
+        (INCOMPLETA.test(a.texto) && !lerPeriodo(l.texto)) ||
+        // Nome do curso em negrito que não coube na coluna estreita.
+        (secao === 'formacao' && a.negrito && a.ocupa > 0.6 && !!grauDe(a.texto) && !grauDe(l.texto) && !pareceInstituicao(l.texto) && !situacaoDe(l.texto) && !/\d/.test(l.texto) && l.texto.split(' ').length <= 3) ||
+        (listaComAno && a.ocupa > 0.7 && !ANO_NO_FIM.test(a.texto) && ANO_NO_FIM.test(l.texto) && !lerPeriodo(l.texto) && l.texto.split(' ').length <= 5) ||
+        (a.marcador && l.x >= a.x - 2 && l.x > 3) ||
+        (a.ocupa > 0.8 && !lerPeriodo(a.texto) && !lerPeriodo(l.texto) && (/^[\p{Ll}(\d]/u.test(l.texto) || (!a.negrito && a.texto.length > 45 && !/[.;:!?]$/.test(a.texto)))))
+    if (continua || (cortada && !l.marcador)) {
+      a!.texto = unir(a!.texto, l.texto)
+      a!.ocupa = l.ocupa
+    } else r.push({ ...l })
+  }
+  return r
+}
+
+const fraseLonga = (l: LinhaLida) => !l.negrito && !l.titulo && !lerPeriodo(l.texto) && (l.texto.length > 70 || (/[.;]$/.test(l.texto) && !/\b(ltda|s\.a|inc|cia|jr|sr)\.$/i.test(l.texto) && l.texto.split(' ').length > 2))
+
+type Registro = { cabeca: LinhaLida[]; itens: string[] }
+
+/** Separa uma seção em registros: linhas de cabeçalho seguidas de descrições. */
+function registros(ls: LinhaLida[], porDestaque: boolean): Registro[] {
+  const r: Registro[] = []
+  let atual: Registro | undefined
+  const novo = () => { atual = { cabeca: [], itens: [] }; r.push(atual) }
+  ls.forEach((l, i) => {
+    if (/^(principais )?(atividades|atribui[cç][oõ]es|responsabilidades|realiza[cç][oõ]es)( realizadas| principais)?:?$/i.test(l.texto)) return
+    if (l.marcador || fraseLonga(l)) {
+      if (!atual) novo()
+      // Cargo escrito com marcador: "• Analista | Empresa | 01/2020 - 02/2022"
+      if (l.marcador && lerPeriodo(l.texto) && l.texto.length < 130 && (pareceCargo(l.texto) || pareceEmpresa(l.texto))) { if (atual!.itens.length || atual!.cabeca.some((c) => lerPeriodo(c.texto))) novo(); atual!.cabeca.push(l) }
+      else atual!.itens.push(l.texto)
+      return
+    }
+    const temData = atual?.cabeca.some((c) => lerPeriodo(c.texto) || DATA_SOLTA.test(c.texto))
+    const minhaData = !!lerPeriodo(l.texto)
+    const proximaTemData = ls.slice(i + 1, i + 3).some((p) => !p.marcador && lerPeriodo(p.texto))
+    const abre = !atual || atual.itens.length > 0 ||
+      (temData && (minhaData || ((l.negrito || l.titulo) && atual.cabeca.length > 1) || (proximaTemData && (l.negrito || l.salto > 1.7)))) ||
+      (porDestaque && (l.negrito || l.titulo) && atual.cabeca.length > 0 && !minhaData && l.salto > 1.5)
+    if (abre) novo()
+    atual!.cabeca.push(l)
+  })
+  return r
+}
+
+/** Formulários escritos campo a campo: "Cargo: X", "Empresa: Y". */
+function campos(ls: LinhaLida[]): { campos: Record<string, string>; itens: string[] }[] | undefined {
+  if (ls.filter((l) => /^(cargo|empresa|institui[cç][aã]o|curso|grau|per[ií]odo|in[ií]cio)\s*:/i.test(l.texto)).length < 2) return undefined
+  const r: { campos: Record<string, string>; itens: string[] }[] = []
+  let primeiro = '' // o rótulo que abre a primeira ficha abre todas
+  for (const l of ls) {
+    const m = l.texto.match(/^([\p{L} ]{3,18}):\s*(.*)$/u)
+    if (m && !l.marcador) {
+      const rotulo = normal(m[1])
+      primeiro ||= rotulo
+      if (rotulo === primeiro) r.push({ campos: {}, itens: [] })
+      if (/^(atividades|atribuicoes|responsabilidades|descricao)/.test(rotulo)) { if (m[2]) r.at(-1)!.itens.push(m[2]) }
+      else if (m[2]) r.at(-1)!.campos[rotulo] = m[2]
+    } else if (r.length) r.at(-1)!.itens.push(l.texto)
+  }
+  return r
+}
+
+type Cabeca = { inicio: string; fim: string; local: string; pedacos: { texto: string; forte: boolean }[] }
+function abrirCabeca(ls: LinhaLida[]): Cabeca {
+  const c: Cabeca = { inicio: '', fim: '', local: '', pedacos: [] }
+  for (const l of ls) {
+    let t = l.texto
+    const p = c.inicio ? undefined : lerPeriodo(t)
+    if (p) { c.inicio = p.inicio; c.fim = p.fim; t = t.replace(p.bruto, ' | ').replace(/\(\s*\|\s*\)?/g, ' | ') }
+    t = t.replace(/\((\d{4})\)/g, ' | $1').replace(/\(\s*\d+\s*(anos?|m[eê]s(es)?)[^)]*\)/gi, '')
+    const cidade = c.local ? undefined : lerCidade(t.split('|').findLast((x) => lerCidade(x)) ?? '')
+    if (cidade) {
+      const resto = pontas(t.replace(cidade.bruto, ' | '))
+      // Evita engolir parte do nome da empresa: só aceita quando a cidade está separada.
+      if (t.split('|').some((x) => pontas(x) === pontas(cidade.bruto)) || !resto) { c.local = cidade.texto; t = t.replace(cidade.bruto, ' | ') }
+    }
+    for (const x of partes(t)) c.pedacos.push({ texto: x, forte: l.negrito || !!l.titulo })
+  }
+  return c
+}
+
+const EMPRESA_E_CIDADE = /^(.+?),\s*(\p{Lu}[\p{L}' ]+),\s*([A-Z]{2})$/u
+
+/** "Analista, Empresa Ltda." ou "Analista na Empresa Ltda." em uma linha só. */
+function cargoEEmpresa(p: Cabeca['pedacos'][number]): Cabeca['pedacos'] {
+  // Se o fim é claramente uma empresa, vale a última vírgula: "Enfermeira, Clínica Médica, Hospital X Ltda."
+  const ultima = p.texto.match(/^(.+),\s+(\p{Lu}[^,]*)$/u)
+  const virgula = ultima && ehEmpresaCerta(ultima[2]) ? ultima : p.texto.match(/^([^,]+),\s+(\p{Lu}.*)$/u)
+  const em = p.texto.match(/^(.+?)\s+(?:na|no|at)\s+(?!(?:Área|Setor|Departamento|Brasil|Exterior|Rio de Janeiro)(?![\p{L}]))(\p{Lu}.*)$/u)
+  const m = virgula && (pareceCargo(virgula[1]) || pareceCargo(virgula[2]) || pareceEmpresa(virgula[2])) ? virgula : em && pareceCargo(em[1]) ? em : undefined
+  return m ? [{ ...p, texto: m[1] }, { ...p, texto: m[2] }] : [p]
+}
+
+function lerExperiencias(ls: LinhaLida[]): { experiencias: Experiencia[]; projetos: Projeto[]; avisos: string[] } {
+  const projetos: Projeto[] = []
+  const avisos: string[] = []
+  let empresaAcima = '' // empresa escrita em linha própria, antes do cargo
+  const ficha = campos(ls)
+  if (ficha) return { projetos, avisos, experiencias: ficha.map(({ campos: c, itens }) => ({ cargo: c.cargo ?? c.funcao ?? '', empresa: c.empresa ?? '', local: c.local ?? c.cidade ?? '', inicio: lerPeriodo(c.periodo ?? '')?.inicio ?? padronizar(c.inicio ?? c.admissao ?? ''), fim: lerPeriodo(c.periodo ?? '')?.fim ?? padronizar(c.termino ?? c.fim ?? c.saida ?? ''), itens })) }
+  const experiencias: Experiencia[] = []
+  for (const r of registros(ls, false)) {
+    const c = abrirCabeca(r.cabeca)
+    const proj = r.cabeca[0]?.texto.match(/^(projeto[^:|]{0,30}):\s*/i)
+    if (proj) {
+      const [primeiro, ...resto] = c.pedacos.map((p) => p.texto)
+      const generico = normal(proj[1]) === 'projeto'
+      projetos.push({ nome: (primeiro ?? '').replace(proj[0], ''), tipo: generico ? (resto.shift() ?? 'Projeto') : proj[1], inicio: c.inicio, fim: c.fim, local: c.local || resto.join(', '), itens: r.itens })
+      continue
+    }
+    const levouEmpresa = pareceEmpresa(c.local.match(EMPRESA_E_CIDADE)?.[1] ?? '')
+    const ps = c.pedacos.length === 1 && !levouEmpresa ? cargoEEmpresa(c.pedacos[0]) : [...c.pedacos]
+    if (!ps.length && !c.inicio) {
+      if (experiencias.length) experiencias.at(-1)!.itens.push(...r.itens)
+      else experiencias.push({ cargo: '', empresa: '', inicio: '', fim: '', local: c.local, itens: r.itens })
+      continue
+    }
+    const tira = (f: (t: string) => boolean) => { const i = ps.findIndex((p) => f(p.texto)); return i < 0 ? '' : ps.splice(i, 1)[0].texto }
+    let empresa = tira(ehEmpresaCerta) || tira((t) => pareceEmpresa(t) && !pareceCargo(t))
+    let cargo = tira(pareceCargo)
+    if (!empresa) empresa = tira(pareceEmpresa)
+    if (!cargo) cargo = ps.shift()?.texto ?? ''
+    if (!empresa) empresa = ps.shift()?.texto ?? ''
+    // "Empresa Ltda., Campinas, SP": a leitura da cidade levou a empresa junto.
+    const junto = (empresa || c.local).match(EMPRESA_E_CIDADE)
+    if (junto && (empresa ? !c.local : true)) { empresa = junto[1]; c.local = `${junto[2]}, ${junto[3]}` }
+    // Promoção: o segundo cargo vem logo abaixo, sem repetir a empresa.
+    if (empresa) empresaAcima = c.pedacos.length > 1 && c.pedacos[0].texto === empresa ? empresa : ''
+    else if (empresaAcima && cargo && c.inicio) {
+      empresa = empresaAcima
+      avisos.push(`Em "${cargo}", o arquivo não repete a empresa. Usei a do cargo anterior, "${empresa}". Confira se está certo.`)
+    }
+    const local = c.local || (ps.length && ps.at(-1)!.texto.length < 30 ? ps.pop()!.texto : '')
+    experiencias.push({ cargo, empresa, inicio: c.inicio, fim: c.fim, local, itens: [...ps.map((p) => p.texto), ...r.itens] })
+  }
+  return { experiencias, projetos, avisos }
+}
+
+function lerProjetos(ls: LinhaLida[]): Projeto[] {
+  return registros(ls, true).filter((r) => r.cabeca.length || r.itens.length).map((r) => {
+    const c = abrirCabeca(r.cabeca)
+    const ts = c.pedacos.map((p) => p.texto)
+    let nome = ts.shift() ?? ''
+    let tipo = ''
+    const par = nome.match(/^(.*?)\s*\(([^)]{2,40})\)$/)
+    if (par) { nome = par[1]; tipo = par[2] }
+    const i = ts.findIndex((t) => /\.(com|br|io|dev|app|net|org)\b/i.test(t))
+    const link = i >= 0 ? ts.splice(i, 1)[0] : ''
+    if (!tipo) tipo = ts.shift() ?? ''
+    return { nome, tipo, inicio: c.inicio, fim: c.fim, local: c.local || link, itens: [...ts, ...r.itens] }
+  })
+}
+
+function lerFormacoes(ls: LinhaLida[]): Formacao[] {
+  const ficha = campos(ls)
+  if (ficha) return ficha.map(({ campos: c }) => {
+    const grau = c.grau ?? ''
+    const curso = !c.curso ? grau : grau && !normal(c.curso).startsWith(normal(grau)) ? `${grau} em ${c.curso}` : c.curso
+    return { curso, grau, instituicao: c.instituicao ?? '', inicio: padronizar(c.inicio ?? ''), fim: padronizar(c.conclusao ?? c.termino ?? ''), situacao: c.situacao ?? (c.conclusao ? 'Concluído' : '') }
+  })
+  const f: Formacao[] = []
+  // Aqui marcadores costumam ser só enfeite: cada curso é um registro.
+  const soltas = ls.map((l) => ({ ...l, marcador: false }))
+  let grupo: LinhaLida[] = []
+  const fecha = () => {
+    if (!grupo.length) return
+    const c = abrirCabeca(grupo)
+    const ps = c.pedacos.map((p) => p.texto).flatMap((t) => t.split(/,\s+(?=(?:19|20)\d{2}$)/)).flatMap((t) => (t.split(/,\s+/).slice(1).some(pareceInstituicao) ? t.split(/,\s+(?=\p{Lu})/u) : pareceCurso(t) || situacaoDe(t) ? [t] : t.split(/,\s+(?=\p{Lu})/u)))
+    const tira = (g: (t: string) => boolean) => { const i = ps.findIndex(g); return i < 0 ? '' : ps.splice(i, 1)[0] }
+    const curso = tira((t) => !!grauDe(t)) || tira((t) => pareceCurso(t) && !pareceInstituicao(t))
+    const nivel = curso.match(/^(ensino (?:m[eé]dio|fundamental|superior))\s*[(-]?\s*(completo|conclu[ií]do|incompleto|cursando)\)?$/i)
+    const instituicao = tira(pareceInstituicao) || tira((t) => !situacaoDe(t) && !DATA_SOLTA.test(t))
+    const situacao = tira(situacaoDe) || (nivel ? (/^inc|curs/i.test(nivel[2]) ? nivel[2] : 'Concluído') : '')
+    let { inicio, fim } = c
+    if (!inicio) { const i = ps.findIndex((t) => DATA_SOLTA.test(t)); if (i >= 0) { fim = padronizar(ps[i].match(DATA_SOLTA)![1]); ps.splice(i, 1) } }
+    f.push({ curso: (nivel?.[1] ?? curso.replace(/^(Tecn[oó]log[oa]|Bacharel(?:ado)?|Licenciatura|T[eé]cnic[oa]|Mestrado|Doutorado|Especializa[cç][aã]o),\s+/i, '$1 em ')) || ps.shift() || '', grau: grauDe(curso), instituicao, inicio, fim, situacao })
+    grupo = []
+  }
+  for (const l of soltas) {
+    const novoCurso = !!grauDe(l.texto) && grupo.some((g) => !!grauDe(g.texto))
+    const depoisDaData = grupo.some((g) => lerPeriodo(g.texto)) && (l.negrito || l.titulo || lerPeriodo(l.texto)) && !situacaoDe(l.texto)
+    if (novoCurso || depoisDaData) fecha()
+    grupo.push(l)
+  }
+  fecha()
+  return f
+}
+
+/** "Linguagens" seguido de "Python | Flask" vira "Linguagens: Python, Flask". */
+function lerHabilidades(ls: LinhaLida[]): string[] {
+  const r: string[] = []
+  let grupo = ''
+  let itens: string[] = []
+  const fecha = () => { if (itens.length) r.push(grupo ? `${grupo}: ${itens.join(', ')}` : itens.join(', ')); itens = [] }
+  const temGrupos = ls.some((l) => !l.marcador) && ls.some((l) => l.marcador)
+  for (const l of ls) {
+    const t = l.texto.replace(/\s*[|•]\s*/g, ', ').replace(/[;.]$/, '')
+    if (!l.marcador && (l.negrito || temGrupos) && l.texto.length < 48 && !l.texto.includes(':') && !/[,|•]/.test(l.texto)) { fecha(); grupo = pontas(l.texto) }
+    else if (/^[^:]{2,40}:\s*\S/.test(t)) { fecha(); grupo = ''; r.push(t) }
+    else if (grupo || !l.marcador) itens.push(t)
+    else { fecha(); r.push(t) }
+  }
+  fecha()
+  return r
+}
+
+const emParagrafo = (ls: LinhaLida[]) => ls.map((l) => l.texto).reduce((a, b) => (a ? unir(a, b) : b), '')
+const idioma = (t: string) => { const m = t.match(/^(\p{L}+)\s*(?:[–—:(-]|\|)\s*(.+?)\)?$/u); return m ? `${m[1]}: ${m[2].charAt(0).toLowerCase()}${m[2].slice(1)}` : t }
+
+const CONTATO = /^(contatos?|contact|dados pessoais|informacoes pessoais|dados de contato|informacoes de contato)$/
+
+const ROTULO_NOME = /^nome( completo)?\s*:\s*/i
+
+function lerTopo(lidas: LinhaLida[], d: Documento, c: Curriculo, corpo: number) {
+  const ls = lidas.map((l) => ({ ...l }))
+  const tudo = d.linhas.map((l) => l.texto).join('\n')
+  c.email = (tudo.match(EMAIL) ?? d.links.find((l) => l.startsWith('mailto:'))?.slice(7).match(EMAIL) ?? [''])[0]
+  c.telefone = (ls.map((l) => l.texto).join('\n').match(TELEFONE) ?? tudo.match(TELEFONE) ?? [''])[0].trim()
+  const maior = Math.max(...ls.map((l) => l.tamanho), 0)
+  const serveDeNome = (l: LinhaLida) => !EMAIL.test(l.texto) && !/\d/.test(l.texto) && !lerCidade(l.texto) && !/curr[ií]cul/i.test(l.texto) && !CONTATO.test(normal(l.texto)) && l.texto.split(' ').length <= 8
+  const nome = ls.find((l) => ROTULO_NOME.test(l.texto)) ?? ls.find((l) => l.tamanho >= maior - 0.3 && serveDeNome(l)) ?? ls.find(serveDeNome)
+  c.nome = nome?.texto.replace(ROTULO_NOME, '') ?? ''
+  // Nome em letra grande, dividido em duas ou três linhas.
+  if (nome && nome.tamanho > corpo * 1.3) {
+    for (let k = ls.indexOf(nome) + 1; k < ls.length && Math.abs(ls[k].tamanho - nome.tamanho) < 0.3 && serveDeNome(ls[k]) && c.nome.split(' ').length < 6; ) c.nome += ` ${ls.splice(k, 1)[0].texto}`
+  }
+  if (c.nome && c.nome === c.nome.toUpperCase()) c.nome = c.nome.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/\s(D[aeo]s?|E)\s/g, (x) => x.toLowerCase())
+  const links: string[] = []
+  const chave = (u: string) => u.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+  const guarda = (u: string) => { const x = u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, ''); if (x && !links.some((l) => chave(l).endsWith(chave(x)))) links.push(x) }
+  // O cargo costuma vir logo depois do nome, mesmo quando os contatos ficam ao lado.
+  const i = nome ? ls.indexOf(nome) : 0
+  for (const l of [...ls.slice(i), ...ls.slice(0, i)]) {
+    if (l === nome || CONTATO.test(normal(l.texto)) || /^curr[ií]cul/i.test(l.texto)) continue
+    let resto = l.texto.replace(/\((linkedin|github|portf[oó]lio|celular|mobile|whatsapp)\)/gi, '')
+    const reg = resto.match(REGISTRO)
+    if (reg) {
+      const peca = resto.split('|').find((p) => p.includes(reg[0].trim().slice(0, 8)))!
+      links.push(pontas(peca)); resto = resto.replace(peca, '')
+    }
+    const cidade = !c.cidade && lerCidade(resto)
+    if (cidade) { c.cidade = cidade.texto; resto = resto.replace(cidade.bruto, '') }
+    resto = resto.replace(EMAIL, '').replace(TELEFONE, '')
+    for (const p of resto.split('|').map(pontas).filter(Boolean)) {
+      const u = p.match(LINK)
+      if (u && /^(portf[oó]lio|lattes|site|blog|orcid)\s*:/i.test(p)) links.push(p)
+      else if (u) u.forEach(guarda)
+      else if (/^(orcid|lattes|cnh)\b/i.test(p)) links.push(p)
+      else if (!c.titulo && p.length > 3 && p.length < 80 && /\p{L}{3}/u.test(p) && !/^(github|linkedin|portf[oó]lio|e-?mail|nome|cidade|localidade|bairro|cep|idade|nascimento|data de nascimento|estado civil|nacionalidade|naturalidade|fone|tel|cel|telefone|celular|whatsapp|endere[cç]o|brasileir[oa]|solteir[oa]|casad[oa]|\d+ anos)/i.test(p)) c.titulo = p
+    }
+  }
+  d.links.filter((u) => /linkedin\.com|github\.com|gitlab\.com|lattes\.cnpq|orcid\.org|behance|dribbble/i.test(u) && !/github\.com\/[^/]+\/[^/]+/i.test(u)).forEach(guarda)
+  c.links = links
+}
+
+/** Linhas do arquivo cujas palavras não aparecem em nenhum campo. */
+function acharSobras(linhas: LinhaLida[], c: Curriculo, corpo: number): string[] {
+  const palavras = (s: string) => normal(s).split(' ').filter((p) => p.length > 2)
+  const usadas = new Set(palavras(JSON.stringify(c).replace(/["\\]/g, ' ')))
+  return linhas
+    // Se a linha anterior terminou em hífen, a primeira palavra é só um pedaço.
+    .map((l, i) => (i && /\p{L}-$/u.test(linhas[i - 1].texto) ? { ...l, texto: l.texto.replace(/^\S+\s*/, '') } : l))
+    .filter((l) => l.texto && !secaoDaLinha(l, corpo) && !/^curr[ií]cul/i.test(l.texto) && !CONTATO.test(normal(l.texto)) && !lerPeriodo(l.texto) && !/\p{L}-$/u.test(l.texto))
+    .filter((l) => { const p = palavras(l.texto); return p.length > 0 && p.filter((x) => !usadas.has(x)).length / p.length > 0.5 })
+    .map((l) => l.texto)
+}
+
+/** Converte as linhas lidas em currículo. O que não couber em nenhum campo volta em `sobras`. */
+export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: string[]; sobras: string[] } {
+  const d = { ...lido, linhas: lido.linhas.map((l) => ({ ...l, texto: limparTexto(l.texto).trim() })).filter((l) => l.texto) }
+  const c = curriculoVazio()
+  const contagem = new Map<number, number>()
+  d.linhas.forEach((l) => contagem.set(Math.round(l.tamanho), (contagem.get(Math.round(l.tamanho)) ?? 0) + l.texto.length))
+  const corpo = [...contagem].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 10
+
+  // Em currículos com barra lateral, o nome pode aparecer depois de outras seções.
+  const maior = Math.max(...d.linhas.map((l) => l.tamanho))
+  let achouNome = false
+  const blocos: { secao: Secao | 'topo'; titulo: string; linhas: LinhaLida[] }[] = [{ secao: 'topo', titulo: '', linhas: [] }]
+  // Título de seção quebrado em duas linhas: "Principais" + "competências".
+  const todas: LinhaLida[] = []
+  for (const l of d.linhas) {
+    const a = todas.at(-1)
+    const junto = a && !a.marcador && !l.marcador && l.tamanho > corpo * 1.08 && Math.abs(a.tamanho - l.tamanho) < 0.3 && { ...a, texto: `${a.texto} ${l.texto}` }
+    if (junto && !secaoDaLinha(a, corpo) && secaoDaLinha(junto, corpo)) todas[todas.length - 1] = junto
+    else todas.push(l)
+  }
+  for (const l of todas) {
+    const s = secaoDaLinha(l, corpo)
+    if (!s && (CONTATO.test(normal(l.texto)) || (!achouNome && l.tamanho > corpo * 1.3 && l.tamanho >= maior - 0.3))) {
+      achouNome ||= !CONTATO.test(normal(l.texto))
+      if (blocos.at(-1)!.secao !== 'topo') blocos.push({ secao: 'topo', titulo: '', linhas: [] })
+    }
+    // Antes do nome da pessoa não há seção: é título do documento.
+    if (s && blocos[0].linhas.length) blocos.push({ ...s, linhas: [] })
+    else blocos.at(-1)!.linhas.push(l)
+  }
+  const avisos = [...d.avisos]
+  lerTopo(blocos.filter((b) => b.secao === 'topo').flatMap((b) => b.linhas), d, c, corpo)
+
+  for (const b of blocos.filter((b) => b.secao !== 'topo')) {
+    const ls = juntarQuebras(b.linhas, b.secao)
+    if (!ls.length) continue
+    if (b.secao === 'resumo') c.resumo = [c.resumo, emParagrafo(ls)].filter(Boolean).join(' ')
+    else if (b.secao === 'objetivo') c.objetivo = emParagrafo(ls)
+    else if (b.secao === 'experiencia') { const r = lerExperiencias(ls); c.experiencias.push(...r.experiencias); c.projetos.push(...r.projetos); avisos.push(...r.avisos) }
+    else if (b.secao === 'projetos') c.projetos.push(...lerProjetos(ls))
+    else if (b.secao === 'formacao') c.formacoes.push(...lerFormacoes(ls))
+    else if (b.secao === 'habilidades') c.habilidades.push(...lerHabilidades(ls))
+    else if (b.secao === 'idiomas') c.idiomas.push(...ls.flatMap((l) => l.texto.split(/\s*[|;]\s*(?=\p{Lu})/u)).map(idioma))
+    else if (b.secao === 'extras') c.extras.push({ titulo: b.titulo === b.titulo.toUpperCase() ? b.titulo.charAt(0) + b.titulo.slice(1).toLowerCase() : b.titulo, itens: ls.map((l) => l.texto) } satisfies Extra)
+    else if (b.secao !== 'topo') c[b.secao].push(...ls.map((l) => l.texto))
+  }
+
+  if (!c.experiencias.length) avisos.push('Não encontrei a seção de experiência. Se ela existe no seu currículo, preencha à mão.')
+  if (!c.formacoes.length) avisos.push('Não encontrei a seção de formação. Se ela existe no seu currículo, preencha à mão.')
+  return { curriculo: c, avisos, sobras: acharSobras(todas, c, corpo) }
+}

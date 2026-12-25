@@ -1,0 +1,38 @@
+%PDF-1.4
+1 0 obj
+<</Type/Catalog/Pages 2 0 R/OpenAction 6 0 R>>
+endobj
+2 0 obj
+<</Type/Pages/Kids[3 0 R]/Count 1>>
+endobj
+3 0 obj
+<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>/Annots[7 0 R]>>
+endobj
+4 0 obj
+<</Length 396>>stream
+BT /F1 20 Tf 50 780 Td (<img src=x onerror=alert(1)>) Tj ET BT /F1 11 Tf 50 750 Td (ana@example.com | \(11\) 90000-0000 | Campinas, SP | <script>alert(2)</script>) Tj ET BT /F1 14 Tf 50 720 Td (Experiencia) Tj ET BT /F1 11 Tf 50 700 Td (Analista | <svg onload=alert(3)> Ltda. | 01/2020 - 02/2021) Tj ET BT /F1 11 Tf 50 680 Td (Texto comum para passar do minimo de letras exigido na leitura) Tj ET
+endstream
+endobj
+5 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>
+endobj
+6 0 obj
+<</S/JavaScript/JS(app.alert\(5\);)>>
+endobj
+7 0 obj
+<</Type/Annot/Subtype/Link/Rect[50 740 300 760]/A<</S/URI/URI(javascript:alert\(6\)//linkedin.com/in/x)>>>>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000071 00000 n 
+0000000122 00000 n 
+0000000248 00000 n 
+0000000692 00000 n 
+0000000755 00000 n 
+0000000808 00000 n 
+trailer<</Size 8/Root 1 0 R>>
+startxref
+931
+%%EOF

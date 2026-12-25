@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+/* Azul = dica da área; verde = dica da plataforma. As mesmas cores dos modelos em PDF. */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --color-tinta: #1c2430;
+  --color-suave: #566172;
+  --color-mesa: #e6eaef;
+  --color-linha: #c5ccd6;
+  --color-borda: #76828f;
+  --color-area: #2546a3;
+  --color-area-claro: #eaeffb;
+  --color-ats: #17643f;
+  --color-ats-claro: #e4f2ea;
+  --color-falta: #9c3412;
+  --color-falta-claro: #fdeee6;
+  --color-painel: #ffffff;
+  --color-topo: #1c2430;
+  --color-forte: #1c2430;
+  --color-forte-foco: #000000;
+  --color-sobre-forte: #ffffff;
+}
+
+:root { color-scheme: light; }
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --color-tinta: #e8ecf1;
+  --color-suave: #adb7c5;
+  --color-mesa: #12161c;
+  --color-linha: #566274;
+  --color-borda: #8491a5;
+  --color-area: #a3bcff;
+  --color-area-claro: #1e2b4d;
+  --color-ats: #84d6aa;
+  --color-ats-claro: #15362a;
+  --color-falta: #ffb491;
+  --color-falta-claro: #45261a;
+  --color-painel: #1e252f;
+  --color-topo: #090c10;
+  --color-forte: #dde4ee;
+  --color-forte-foco: #ffffff;
+  --color-sobre-forte: #12161c;
+}
+:root[data-contraste='alto'] {
+  --color-tinta: #000000; --color-suave: #1a1a1a; --color-mesa: #ffffff; --color-painel: #ffffff;
+  --color-linha: #000000; --color-borda: #000000; --color-topo: #000000;
+  --color-area: #00257f; --color-area-claro: #ffffff; --color-ats: #00391d; --color-ats-claro: #ffffff; --color-falta: #7a1400; --color-falta-claro: #ffffff;
+  --color-forte: #000000; --color-forte-foco: #333333; --color-sobre-forte: #ffffff;
+}
+:root[data-contraste='alto'][data-tema='escuro'] {
+  --color-tinta: #ffffff; --color-suave: #f2f2f2; --color-mesa: #000000; --color-painel: #000000;
+  --color-linha: #ffffff; --color-borda: #ffffff; --color-topo: #000000;
+  --color-area: #bcd2ff; --color-area-claro: #000000; --color-ats: #9dffca; --color-ats-claro: #000000; --color-falta: #ffc9ab; --color-falta-claro: #000000;
+  --color-forte: #ffffff; --color-forte-foco: #ffe500; --color-sobre-forte: #000000;
+}
+/* Sem fundos diferentes, quem separa os blocos é a borda. */
+[data-contraste='alto'] :is(.bg-painel, .bg-area-claro, .bg-ats-claro, .bg-falta-claro) { border: 1px solid currentColor; }
+[data-contraste='alto'] .topo { border-bottom: 1px solid #fff; }
+
+[data-texto='115'] { font-size: 115%; }
+[data-texto='130'] { font-size: 130%; }
+[data-texto='150'] { font-size: 150%; }
+[data-espaco='amplo'] body { letter-spacing: 0.08em; word-spacing: 0.16em; }
+[data-espaco='amplo'] body * { line-height: 1.8; }
+
+/* Com texto grande, em tela pequena, o topo fixo cobriria o conteúdo: ele passa a rolar e os botões podem quebrar linha. */
+:root:is([data-texto='130'], [data-texto='150'], [data-espaco='amplo']) {
+  @media (max-width: 79.99rem) {
+    .botao-forte, .botao-leve { white-space: normal; padding-block: 0.4rem; }
+    .topo { position: static; height: auto; }
+    .topo > div, .topo nav { flex-wrap: wrap; }
+    .barra { position: static; }
+    .abas { top: 0; }
+    scroll-padding-top: 5rem;
+  }
+}
+
+/* Alto contraste do Windows: o botão ativo não pode depender da cor de fundo. */
+@media (forced-colors: active) { [aria-pressed='true'], [aria-current='page'] { outline: 3px solid Highlight; outline-offset: -3px; } }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
+  @media (min-width: 64rem) { html { scroll-padding-top: 9.5rem; } }
+  body { @apply bg-mesa text-tinta font-sans antialiased; }
+  :focus-visible { outline: 3px solid var(--color-area); outline-offset: 2px; }
+  button, summary, select, label[for] { cursor: pointer; }
+}
+
+@layer components {
+  .campo { @apply w-full rounded-md border border-borda bg-painel px-3 py-2 text-base placeholder:text-suave aria-invalid:border-2 aria-invalid:border-falta; }
+  .botao-forte, .botao-leve { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 font-bold whitespace-nowrap; }
+  .botao-forte { @apply bg-forte text-sobre-forte hover:bg-forte-foco; }
+  .botao-leve { @apply border border-borda bg-painel hover:border-tinta; }
+}
+
+/* A folha imita o Word gerado: Calibri, ou a Carlito, que tem as mesmas medidas. Fica branca nos dois temas, como o arquivo. */
+.folha, .folha * { letter-spacing: normal !important; word-spacing: normal !important; line-height: 1.22 !important; }
+[data-texto='115'] .folha { zoom: 1.15; }
+[data-texto='130'] .folha { zoom: 1.3; }
+[data-texto='150'] .folha { zoom: 1.5; }
+.folha { color-scheme: light; background: #fff; font-family: Calibri, Carlito, 'Segoe UI', sans-serif; font-size: 14.67px; line-height: 1.22; color: #000; }
+.folha .nome { font-size: 24px; font-weight: 700; }
+.folha .secao { font-size: 17.3px; font-weight: 700; margin: 9px 0 4px; }
+.folha .com-fio { border-bottom: 1px solid #000; }
+.folha .cargo { font-weight: 700; margin-top: 4px; }
+.folha .item { padding-left: 18px; position: relative; margin-bottom: 1px; }
+.folha .item::before { content: '•'; position: absolute; left: 4px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
