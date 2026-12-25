@@ -284,13 +284,15 @@ test('a política de segurança impede enviar dados e carregar código de fora',
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar PDF' }).click()])
   expect(avisos, 'o uso normal não esbarra na política').toEqual([])
   const r = await page.evaluate(async () => {
+    const barrados: string[] = Object.assign(window, { barrados: [] }).barrados
+    document.addEventListener('securitypolicyviolation', (e) => barrados.push(e.effectiveDirective.replace('-elem', '')))
     const deu = async (f: () => Promise<unknown>) => { try { await f(); return true } catch { return false } }
     const carrega = (tag: 'img' | 'script') => deu(() => new Promise((ok, falha) => { const e = document.createElement(tag); e.onload = ok; e.onerror = falha; e.src = 'https://example.com/x?d=1'; document.body.append(e) }))
     return { fetch: await deu(() => fetch('https://example.com/x')), imagem: await carrega('img'), script: await carrega('script') }
   })
   expect(r).toEqual({ fetch: false, imagem: false, script: false })
-  // Prova que quem barrou foi a política, e não a falta de internet.
-  expect(avisos.filter((a) => /content.security.policy/i.test(a)).length).toBeGreaterThanOrEqual(3)
+  // Prova que quem barrou foi a política, e não a falta de internet. O evento é padrão; o texto do console muda em cada navegador.
+  await expect.poll(() => page.evaluate(() => [...new Set((window as unknown as { barrados: string[] }).barrados)].sort())).toEqual(['connect-src', 'img-src', 'script-src'])
 })
 
 test('rodapé com aviso de LGPD em todas as páginas e preferências que se apagam', async ({ page, request }) => {
@@ -319,7 +321,8 @@ test('rodapé com aviso de LGPD em todas as páginas e preferências que se apag
 test('ações ao mesmo tempo ou por engano não estragam o currículo', async ({ page }) => {
   await page.goto('/')
   // Soltar o arquivo fora da área não pode tirar a pessoa da página.
-  expect(await page.evaluate(() => { const e = new DragEvent('drop', { bubbles: true, cancelable: true }); document.body.dispatchEvent(e); return e.defaultPrevented })).toBe(true)
+  // Repete até a página terminar de montar: em alguns navegadores, o teste chega antes dela.
+  await expect.poll(() => page.evaluate(() => { const e = new DragEvent('drop', { bubbles: true, cancelable: true }); document.body.dispatchEvent(e); return e.defaultPrevented })).toBe(true)
   // Durante a leitura, não dá para começar do zero.
   await page.route('**/assets/pdf*', async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue() })
   await page.locator('#area').selectOption('vendas')
