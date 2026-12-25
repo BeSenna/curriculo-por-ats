@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Curriculo } from '../src/dominio/curriculo'
 import { ATS, atsPeloEndereco, buscarArea } from '../src/regras/dados'
+import { protegerPdf } from '../protecao-pdf'
 import { limparTexto, semEmoji } from '../src/dominio/texto'
 import { avisos } from '../src/regras/avisos'
 import { exemploDaArea } from '../src/regras/exemplos'
@@ -120,4 +121,10 @@ it('aponta data que não existe e período invertido', () => {
   expect(com('05/2021', '02/2020')).toContain('o fim vem antes do início')
   expect(com('05/2020', 'Atual')).not.toMatch(/não existe|antes do início/)
   for (const m of modelos) for (const c of [m.curriculo, m.comDias]) expect(avisos(c, ATS[0]).map((a) => a.texto).join(' ')).not.toMatch(/não existe|antes do início/)
+})
+
+describe('limite dentro do pdf.js', () => {
+  const codigo = readFileSync('node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs', 'utf8')
+  it('encaixa na versão instalada', () => { expect(protegerPdf(codigo).split('medidaPdf').length - 1).toBe(7) })
+  it('para a montagem se a biblioteca mudar', () => { expect(() => protegerPdf(codigo.replace('const buffer2', 'const outro'))).toThrow('O pdf.js mudou') })
 })

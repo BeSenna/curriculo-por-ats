@@ -71,6 +71,7 @@
     .topo > div, .topo nav { flex-wrap: wrap; }
     .barra { position: static; }
     .abas { top: 0; }
+    h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; } /* "Administrativo" não cabe em 320 px */
     scroll-padding-top: 5rem;
   }
 }

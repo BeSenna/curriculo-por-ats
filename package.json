@@ -1,7 +1,7 @@
 {
   "name": "curriculo-por-ats",
   "private": true,
-  "version": "0.6.4",
+  "version": "0.6.9",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -16,6 +16,7 @@
     "docx": "^9.20.0",
     "jszip": "^3.10.2",
     "mammoth": "^1.13.1",
+    "pako": "^3.0.3",
     "pdfjs-dist": "^6.5.438",
     "pdfmake": "^0.3.16",
     "react": "^19.3.1",

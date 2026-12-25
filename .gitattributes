@@ -1,0 +1,4 @@
+# Mesma quebra de linha em todo sistema, e nada de converter os arquivos de teste.
+* text=auto eol=lf
+*.pdf binary
+*.docx binary

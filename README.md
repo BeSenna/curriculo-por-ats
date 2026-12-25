@@ -40,9 +40,12 @@ npm run build && npm run test:e2e   # fluxo completo, usa o Chrome instalado
 
 - O aviso do rodapé e a página "Privacidade e LGPD" ficam em `src/tela/Rodape.tsx` e `src/tela/Privacidade.tsx`. Antes de publicar, preencha o endereço do repositório em `src/config.ts`.
 - O currículo é lido no navegador. A política de segurança do site (`vite.config.ts`) proíbe conexões externas e código de fora, então nem uma biblioteca com falha conseguiria enviar os dados.
+- Word e PDF são medidos antes de abrir, para recusar arquivos pequenos que escondem conteúdo gigante (`src/leitura/arquivo.ts` e `src/leitura/medir-pdf.ts`).
+- Durante a leitura do PDF, outro limite vale para qualquer tipo de compactação e para PDF com senha de permissão (`protecao-pdf.ts`). Se uma versão nova do `pdfjs-dist` for incompatível, a montagem do site para com uma mensagem explicando.
+- O PDF é lido em segundo plano, com limite de 30 segundos (`src/leitura/segundo-plano.ts`). O processo herda a mesma política de segurança.
 - Se um dia for preciso conectar algo de fora, como um contador de visitas, libere o endereço nessa política e avise as pessoas no texto de privacidade.
 - O Dependabot abre pedidos de atualização. Dê prioridade a `pdfjs-dist` e `mammoth`, que abrem os arquivos recebidos.
-- Os arquivos em `testes/fixtures/ataques` têm código inofensivo e servem para provar que nada é executado.
+- Os arquivos em `testes/fixtures/arquivos-maliciosos-de-teste` imitam ataques, sem causar dano, e servem para provar que o sistema se defende. O LEIA-ME da pasta explica cada um. Eles não vão para o site publicado.
 
 ## Navegadores
 

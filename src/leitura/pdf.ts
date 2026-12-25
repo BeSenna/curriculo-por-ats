@@ -1,5 +1,6 @@
 import type * as PdfJs from 'pdfjs-dist'
 import { separarMarcador, type Documento, type LinhaLida } from './linha'
+import { pararDeVigiar, pdfPassaDoLimite, vigiarPdf } from './medir-pdf'
 import { ehTitulo } from './vocabulario'
 
 type Trecho = { x0: number; x1: number; y: number; tam: number; negrito: boolean; texto: string }
@@ -109,8 +110,23 @@ function emLinhas(bloco: Trecho[]): LinhaLida[] {
   })
 }
 
+const GRANDE = 'Este PDF é grande demais depois de aberto. Abra o arquivo, salve de novo em PDF ou Word e envie outra vez.'
+
+/** Lê o PDF com dois limites de tamanho: um antes de abrir, que é rápido, e outro durante, que vale para qualquer formato. */
 export async function lerPdf(dados: ArrayBuffer, pdfjs: Pick<typeof PdfJs, 'getDocument'>, extras: Record<string, unknown> = {}): Promise<Documento> {
-  const pdf = await pdfjs.getDocument({ data: new Uint8Array(dados), fontExtraProperties: true, ...extras }).promise
+  if (pdfPassaDoLimite(dados)) throw new Error(GRANDE)
+  const medida = vigiarPdf()
+  try {
+    const documento = await abrirPdf(dados, pdfjs, extras)
+    if (medida.passou) throw new Error(GRANDE) // o pdf.js tolera erros e devolveria um texto pela metade
+    return documento
+  } catch (e) {
+    throw medida.passou ? new Error(GRANDE) : e
+  } finally { pararDeVigiar() }
+}
+
+async function abrirPdf(dados: ArrayBuffer, pdfjs: Pick<typeof PdfJs, 'getDocument'>, extras: Record<string, unknown>): Promise<Documento> {
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(dados), fontExtraProperties: true, maxImageSize: 0, ...extras }).promise
   if (pdf.numPages > 30) throw new Error(`Este PDF tem ${pdf.numPages} páginas. Envie só o currículo, com até 30.`)
   const linhas: LinhaLida[] = []
   const links = new Set<string>()

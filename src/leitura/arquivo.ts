@@ -1,10 +1,16 @@
 import { interpretar } from './interpretar'
+import type { Documento } from './linha'
 import { lerPdf } from './pdf'
 import { lerWord } from './word'
 
 const LIMITE = 10 * 1024 * 1024
 
-const LIMITE_ABERTO = 60 * 1024 * 1024
+const LIMITE_ABERTO = 60 * 1024 * 1024 // com imagens
+const LIMITE_XML = 6 * 1024 * 1024 // só texto e formatação: um currículo longo não chega a 1 MB
+
+/** O que não for imagem nem fonte conta como texto. O nome não basta: vale também o primeiro byte, que em XML é "<", espaço ou marca de codificação. */
+const IMAGEM = /^word\/(media|fonts|embeddings)\//
+const INICIO_DE_TEXTO = [0x3c, 0xef, 9, 10, 13, 32]
 
 /** Leitura em partes do JSZip, que a biblioteca não descreve nos tipos. */
 type Fluxo = { on: (evento: string, f: (d: Uint8Array) => void) => Fluxo; pause: () => void; resume: () => void }
@@ -13,16 +19,18 @@ type Fluxo = { on: (evento: string, f: (d: Uint8Array) => void) => Fluxo; pause:
  * Descompacta em partes, só para medir, e para ao passar do limite. Não confia no tamanho que o arquivo declara:
  * um .docx de 1 MB pode esconder gigabytes e mentir sobre isso.
  */
-export async function passaDoLimite(dados: ArrayBuffer, limite = LIMITE_ABERTO): Promise<boolean> {
+export async function passaDoLimite(dados: ArrayBuffer): Promise<boolean> {
   const { default: JSZip } = await import('jszip')
   const zip = await JSZip.loadAsync(dados)
   let total = 0
+  let xml = 0
   for (const parte of Object.values(zip.files)) {
     if (parte.dir) continue
+    let texto: boolean | undefined
     const passou = await new Promise<boolean>((ok) => {
       const fluxo = (parte as unknown as { internalStream: (t: 'uint8array') => Fluxo }).internalStream('uint8array')
       fluxo
-        .on('data', (d) => { total += d.length; if (total > limite) { fluxo.pause(); ok(true) } })
+        .on('data', (d) => { if (d.length) texto ??= !IMAGEM.test(parte.name) || INICIO_DE_TEXTO.includes(d[0]); total += d.length; if (texto) xml += d.length; if (total > LIMITE_ABERTO || xml > LIMITE_XML) { fluxo.pause(); ok(true) } })
         .on('end', () => ok(false))
         .on('error', () => ok(false)) // danificado: quem explica é a leitura
         .resume()
@@ -30,6 +38,12 @@ export async function passaDoLimite(dados: ArrayBuffer, limite = LIMITE_ABERTO):
     if (passou) return true
   }
   return false
+}
+
+/** Dez páginas cheias têm uns 30 mil caracteres. Muito acima disso não é currículo, e a tela ficaria lenta. */
+export function semExagero(d: Documento): Documento {
+  if (d.linhas.length > 5000 || d.linhas.reduce((s, l) => s + l.texto.length, 0) > 150_000) throw new Error('O arquivo tem texto demais para um currículo. Confira se escolheu o arquivo certo.')
+  return d
 }
 
 /** Lê o arquivo escolhido. Tudo acontece no navegador: nada é enviado. */
@@ -44,13 +58,17 @@ export async function lerArquivo(arquivo: File) {
   if (aceito && comeco.startsWith('PK')) {
     if (await passaDoLimite(dados)) throw new Error('O arquivo é grande demais depois de aberto. Tire as imagens, salve de novo e envie outra vez.')
     const { default: mammoth } = await import('mammoth')
-    return interpretar(await lerWord(dados, mammoth as never, DOMParser))
+    return interpretar(semExagero(await lerWord(dados, mammoth as never, DOMParser)))
   }
   if (aceito && comeco.includes('%PDF')) {
+    const { lerEmSegundoPlano } = await import('./segundo-plano')
+    const documento = await lerEmSegundoPlano(dados)
+    if (documento) return interpretar(semExagero(documento))
+    // Navegador sem segundo plano: lê junto com a tela.
     const [pdfjs, trabalhador] = await Promise.all([import('pdfjs-dist/legacy/build/pdf.mjs'), // @ts-expect-error o módulo não publica tipos
       import('pdfjs-dist/legacy/build/pdf.worker.mjs')])
     ;(globalThis as Record<string, unknown>).pdfjsWorker = trabalhador
-    return interpretar(await lerPdf(dados, pdfjs as never, { verbosity: 0 }))
+    return interpretar(semExagero(await lerPdf(dados, pdfjs as never, { verbosity: 0 })))
   }
   if (aceito) throw new Error('Este arquivo está vazio ou danificado. Abra o original, salve de novo e envie outra vez.')
   throw new Error('Formato não aceito. Envie um arquivo PDF ou Word (.docx).')

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
+import { deflateSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 
 const layout = (n: string) => `testes/fixtures/layouts/${n}`
@@ -195,9 +196,16 @@ for (const width of [1300, 1024, 390, 320]) {
     await page.getByLabel('Máximo').check()
     await page.getByLabel('Mais espaço no texto').check()
     await page.getByRole('button', { name: 'Pronto' }).click()
+    await page.evaluate(() => document.fonts.ready)
     const cabe = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
     await cabe()
-    for (const p of ['Como usar', 'Estrutura por área']) { await page.getByRole('link', { name: p, exact: true }).click(); await cabe() }
+    for (const p of ['Como usar', 'Privacidade e LGPD', 'Estrutura por área']) {
+      await page.getByRole('link', { name: p, exact: true }).click()
+      await expect(page.getByRole('heading', { level: 1, name: p })).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await cabe()
+    }
+    for (const a of await page.locator('#d-area option').evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value))) { await page.locator('#d-area').selectOption(a); await cabe() }
     await comecar(page, layout('lateral.pdf'))
     expect(await page.evaluate(() => document.documentElement.dataset.texto)).toBe('150')
     await cabe()
@@ -258,7 +266,7 @@ for (const arq of ['codigo.pdf', 'codigo.docx']) {
   test(`arquivo malicioso não executa nada: ${arq}`, async ({ page }) => {
     const alertas: string[] = []
     page.on('dialog', (d) => { alertas.push(d.message()); void d.dismiss() })
-    await comecar(page, `testes/fixtures/ataques/${arq}`)
+    await comecar(page, `testes/fixtures/arquivos-maliciosos-de-teste/${arq}`)
     await expect(page.locator('#e-ats')).toBeVisible()
     // O código aparece como texto comum, e nenhum elemento é criado a partir dele.
     await expect(page.getByRole('article', { name: 'Prévia do currículo' })).toContainText('alert(1)')
@@ -331,3 +339,75 @@ test('ações ao mesmo tempo ou por engano não estragam o currículo', async ({
   await expect(page.locator('#experiencias-0-itens')).toHaveValue(`${itens}\nItem novo`)
   await expect(page.getByRole('button', { name: 'Desfazer remoção' })).toHaveCount(0)
 })
+
+test('PDF pesado não congela a tela', async ({ page }) => {
+  // 285 KB que viram 300 MB: gerado aqui para não pesar no repositório.
+  const comprimido = deflateSync(Buffer.alloc(300_000_000, ' '))
+  const partes = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R>>'].map((t, i) => Buffer.from(`${i + 1} 0 obj${t}endobj\n`))
+  const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), ...partes, Buffer.from(`4 0 obj<</Length ${comprimido.length}/Filter/FlateDecode>>stream\n`), comprimido, Buffer.from('\nendstream endobj\ntrailer<</Root 1 0 R>>')])
+  await page.goto('/')
+  await page.locator('#area').selectOption('vendas')
+  await page.locator('#ats').selectOption('gupy')
+  await page.evaluate(() => { let antes = performance.now(); const w = window as unknown as { parada: number }; w.parada = 0; setInterval(() => { const n = performance.now(); w.parada = Math.max(w.parada, n - antes); antes = n }, 20) })
+  await page.locator('#arquivo').setInputFiles({ name: 'pesado.pdf', mimeType: 'application/pdf', buffer: pdf })
+  await expect(page.locator('#erro-inicio')).toContainText('grande demais depois de aberto', { timeout: 40_000 })
+  expect(await page.evaluate(() => (window as unknown as { parada: number }).parada)).toBeLessThan(700)
+})
+
+test('o processo em segundo plano também não consegue enviar dados', async ({ page }) => {
+  await page.goto('/')
+  const tentar = (politica: 'blob' | 'direto') => page.evaluate((p) => new Promise<string>((ok) => {
+    const codigo = "fetch('https://example.com/x').then(() => postMessage('enviou'), () => postMessage('barrado')); addEventListener('securitypolicyviolation', (e) => postMessage('politica: ' + e.effectiveDirective))"
+    try {
+      const w = new Worker(p === 'blob' ? URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' })) : `${location.origin}/licencas.txt`, { type: 'module' })
+      const r: string[] = []
+      w.onmessage = (e) => { r.push(String(e.data)); if (r.length === 2) ok(r.sort().join(', ')) }
+      w.onerror = () => ok('recusado')
+      setTimeout(() => ok(r.join(', ') || 'sem resposta'), 4000)
+    } catch { ok('recusado') }
+  }), politica)
+  expect(await tentar('blob')).toBe('barrado, politica: connect-src')
+  // Um processo criado direto de um endereço não herdaria a política, então nem pode nascer.
+  expect(await tentar('direto')).toBe('recusado')
+})
+
+test('o PDF é lido em segundo plano, e o processo termina depois', async ({ page }) => {
+  const arquivos: string[] = []
+  page.on('request', (r) => arquivos.push(r.url()))
+  await comecar(page, layout('lateral.pdf'))
+  await expect(page.locator('#nome')).toHaveValue('Paula Teste Ramos')
+  expect(arquivos.some((u) => u.includes('/leitor-'))).toBe(true)
+  expect(arquivos.some((u) => u.includes('/pdf.worker-')), 'não caiu no jeito comum').toBe(false)
+  await expect.poll(() => page.workers().length).toBe(0)
+})
+
+test('sem segundo plano, o PDF é lido do jeito comum', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(window, 'Worker', { value: class { constructor() { throw new Error('bloqueado') } } }) })
+  await comecar(page, layout('lateral.pdf'))
+  await expect(page.locator('#nome')).toHaveValue('Paula Teste Ramos')
+})
+
+// Cada arquivo tem de 2 a 23 KB e esconde de 250 MB a 3 GB, em formatos que não dá para medir antes de abrir.
+for (const tipo of ['senha', 'ascii85', 'lzw', 'runlength', 'brotli']) {
+  test(`recusa PDF-bomba: ${tipo}`, async ({ page }) => {
+    await page.goto('/')
+    await page.locator('#area').selectOption('vendas')
+    await page.locator('#ats').selectOption('gupy')
+    const inicio = Date.now()
+    await page.locator('#arquivo').setInputFiles(`testes/fixtures/arquivos-maliciosos-de-teste/bomba-${tipo}.pdf`)
+    // Brotli é recusado sem ser aberto.
+    await expect(page.locator('#erro-inicio')).toContainText(tipo === 'brotli' ? 'Não consegui ler este arquivo' : 'grande demais depois de aberto', { timeout: 28_000 })
+    expect(Date.now() - inicio, 'parou pelo tamanho, e não pelo tempo').toBeLessThan(25_000)
+    // A aba continua viva e aceita outro arquivo.
+    await page.locator('#arquivo').setInputFiles(layout('lateral.pdf'))
+    await expect(page.locator('#nome')).toHaveValue('Paula Teste Ramos')
+  })
+}
+
+for (const arq of ['foto.pdf', 'foto-protegida.pdf']) {
+  test(`currículo legítimo continua sendo lido: ${arq}`, async ({ page }) => {
+    await comecar(page, layout(arq))
+    await expect(page.locator('#nome')).toHaveValue('Rita Teste Campos')
+    await expect(page.locator('#experiencias-0-empresa')).toHaveValue('Clínica Ipê Ltda.')
+  })
+}

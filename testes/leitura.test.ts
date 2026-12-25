@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs'
+import { deflateSync } from 'node:zlib'
 import { JSDOM } from 'jsdom'
 import mammoth from 'mammoth'
 import { Packer } from 'docx'
@@ -6,7 +7,8 @@ import JSZip from 'jszip'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
 import type { Curriculo } from '../src/dominio/curriculo'
-import { lerArquivo, passaDoLimite } from '../src/leitura/arquivo'
+import { lerArquivo, passaDoLimite, semExagero } from '../src/leitura/arquivo'
+import { pdfPassaDoLimite } from '../src/leitura/medir-pdf'
 import { padronizar } from '../src/leitura/datas'
 import { interpretar } from '../src/leitura/interpretar'
 import { lerPdf } from '../src/leitura/pdf'
@@ -129,6 +131,25 @@ describe('arquivos com problema', () => {
     }
     await expect(abrir('bomba.docx', new Uint8Array(b))).rejects.toThrow('grande demais depois de aberto')
   })
+  it('recusa um .docx pequeno com texto repetido, que congelaria a tela', async () => {
+    const z = new JSZip()
+    z.file('word/document.xml', '<w:t>palavra</w:t>'.repeat(500_000))
+    await expect(abrir('repetido.docx', await z.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }) as Uint8Array<ArrayBuffer>)).rejects.toThrow('grande demais depois de aberto')
+  })
+  it('imagem grande no Word não conta como texto', async () => {
+    const z = new JSZip()
+    z.file('word/document.xml', '<w:t>x</w:t>')
+    z.file('word/media/foto.bmp', new Uint8Array(20 * 1024 * 1024))
+    expect(await passaDoLimite(await z.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' }))).toBe(false)
+    z.file('word/media/disfarce.png', '<w:t>palavra</w:t>'.repeat(500_000))
+    expect(await passaDoLimite(await z.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' })), 'texto com nome de imagem').toBe(true)
+  })
+  it('recusa texto demais para um currículo, e aceita um longo', () => {
+    const doc = (n: number, texto: string) => ({ linhas: Array.from({ length: n }, () => ({ texto, negrito: false, tamanho: 11, marcador: false, x: 0, ocupa: 1, salto: 1 })), links: [], avisos: [] })
+    expect(() => semExagero(doc(6000, 'x'))).toThrow('texto demais')
+    expect(() => semExagero(doc(10, 'x'.repeat(20_000)))).toThrow('texto demais')
+    expect(semExagero(doc(700, 'uma linha comum de currículo com oitenta caracteres')).linhas).toHaveLength(700)
+  })
   it('aceita um .docx comum', async () => {
     expect(await passaDoLimite(buf(readFileSync('testes/fixtures/layouts/tabela.docx')))).toBe(false)
   })
@@ -142,5 +163,39 @@ describe('arquivos com problema', () => {
     await expect(abrir('foto.png', 'x')).rejects.toThrow('Formato não aceito')
     await expect(abrir('velho.doc', 'x')).rejects.toThrow('formato antigo')
     await expect(abrir('grande.pdf', new Uint8Array(11 * 1024 * 1024))).rejects.toThrow('10 MB')
+  })
+})
+
+describe('PDF que esconde conteúdo gigante', () => {
+  const MB = 1024 * 1024
+  const pdf = (bloco: Buffer, antes = '\n') => buf(Buffer.concat([Buffer.from(`%PDF-1.4\n4 0 obj<</Length 10>>stream${antes}`), bloco, Buffer.from('\nendstream endobj')]))
+  const gigante = deflateSync(Buffer.alloc(250 * MB))
+  it('recusa um bloco gigante, mesmo com o tamanho declarado errado', async () => {
+    for (const antes of ['\n', '\r\n', '\r', ' qualquer coisa\n']) expect(pdfPassaDoLimite(pdf(gigante, antes))).toBe(true)
+  })
+  it('recusa compactação dentro de compactação', async () => {
+    const dupla = deflateSync(gigante)
+    expect(dupla.length).toBeLessThan(5000)
+    expect(pdfPassaDoLimite(pdf(dupla))).toBe(true)
+    expect(pdfPassaDoLimite(pdf(deflateSync(dupla)))).toBe(true)
+  })
+  it('soma muitos blocos pequenos, cada um dentro do normal', () => {
+    const um = Buffer.concat([Buffer.from('stream\n'), deflateSync(Buffer.alloc(5 * MB)), Buffer.from('\nendstream\n')])
+    expect(um.length).toBeLessThan(6000)
+    expect(pdfPassaDoLimite(buf(Buffer.concat(Array(30).fill(um))))).toBe(false)
+    expect(pdfPassaDoLimite(buf(Buffer.concat(Array(45).fill(um))))).toBe(true)
+  })
+  it('soma blocos médios que juntos passam do limite', async () => {
+    const um = Buffer.concat([Buffer.from('stream\n'), deflateSync(Buffer.alloc(30 * MB)), Buffer.from('\nendstream\n')])
+    expect(pdfPassaDoLimite(buf(Buffer.concat(Array(3).fill(um))))).toBe(false)
+    expect(pdfPassaDoLimite(buf(Buffer.concat(Array(8).fill(um))))).toBe(true)
+  })
+  it('aceita todos os PDFs comuns, inclusive com imagem grande', async () => {
+    for (const p of ['testes/fixtures/layouts/', 'testes/fixtures/novos/']) for (const f of readdirSync(p).filter((x) => x.endsWith('.pdf'))) expect(pdfPassaDoLimite(buf(readFileSync(p + f))), f).toBe(false)
+    const foto = Buffer.from(Uint8Array.from({ length: 36 * MB }, (_, i) => (i * 31 + (i >> 7)) & 255)) // 12 megapixels
+    expect(pdfPassaDoLimite(pdf(deflateSync(foto)))).toBe(false)
+  })
+  it('não se perde com bloco cortado ou lixo', async () => {
+    for (const x of [gigante.subarray(0, 3), Buffer.from([0x78, 0x9c]), Buffer.from([0x78, 0x9c, 1, 2, 3, 4]), Buffer.alloc(0)]) expect(pdfPassaDoLimite(pdf(x))).toBe(false)
   })
 })
