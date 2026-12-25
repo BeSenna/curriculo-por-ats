@@ -105,7 +105,7 @@ export const TITULOS: Record<Secao, string> = {
 export const AREAS = (areasJson as Area[]).toSorted((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 export const ATS = (textosJson as Omit<Ats, keyof Estrutura | 'enderecos'>[]).map(
   (t) => ({ ...t, ...ESTRUTURAS[t.id] }) as Ats,
-)
+).toSorted((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 
 export const buscarArea = (slug: string) => AREAS.find((a) => a.slug === slug)
 export const buscarAts = (id: string) => ATS.find((a) => a.id === id)

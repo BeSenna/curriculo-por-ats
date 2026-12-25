@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Curriculo } from '../src/dominio/curriculo'
-import { ATS, atsPeloEndereco, buscarArea } from '../src/regras/dados'
+import { AREAS, ATS, atsPeloEndereco, buscarArea, buscarAts } from '../src/regras/dados'
 import { protegerPdf } from '../protecao-pdf'
 import { limparTexto, semEmoji } from '../src/dominio/texto'
 import { avisos } from '../src/regras/avisos'
@@ -108,7 +108,7 @@ describe('limpeza de texto', () => {
 })
 
 it('comando do LaTeX escrito no currículo vira texto comum', () => {
-  const t = gerarLatex([{ tipo: 'item', texto: 'x}\\input{arquivo}\\csname ^^5c', secao: 'habilidades' }], ATS[0], 'Ana}\\input{arquivo}')
+  const t = gerarLatex([{ tipo: 'item', texto: 'x}\\input{arquivo}\\csname ^^5c', secao: 'habilidades' }], buscarAts('gupy')!, 'Ana}\\input{arquivo}')
   const corpo = t.slice(t.indexOf('\\hypersetup'))
   expect(corpo).not.toMatch(/\\(input|csname)|\^\^/)
   expect(corpo).toContain('\\textbackslash{}input\\{arquivo\\}')
@@ -116,15 +116,21 @@ it('comando do LaTeX escrito no currículo vira texto comum', () => {
 
 it('aponta data que não existe e período invertido', () => {
   const base = modelos[0].curriculo
-  const com = (inicio: string, fim: string) => avisos({ ...base, experiencias: [{ ...base.experiencias[0], inicio, fim }] }, ATS[0]).map((a) => a.texto).join(' ')
+  const com = (inicio: string, fim: string) => avisos({ ...base, experiencias: [{ ...base.experiencias[0], inicio, fim }] }, buscarAts('gupy')!).map((a) => a.texto).join(' ')
   expect(com('13/2020', '02/2021')).toContain('não existe')
   expect(com('05/2021', '02/2020')).toContain('o fim vem antes do início')
   expect(com('05/2020', 'Atual')).not.toMatch(/não existe|antes do início/)
-  for (const m of modelos) for (const c of [m.curriculo, m.comDias]) expect(avisos(c, ATS[0]).map((a) => a.texto).join(' ')).not.toMatch(/não existe|antes do início/)
+  for (const m of modelos) for (const c of [m.curriculo, m.comDias]) expect(avisos(c, buscarAts('gupy')!).map((a) => a.texto).join(' ')).not.toMatch(/não existe|antes do início/)
 })
 
 describe('limite dentro do pdf.js', () => {
   const codigo = readFileSync('node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs', 'utf8')
   it('encaixa na versão instalada', () => { expect(protegerPdf(codigo).split('medidaPdf').length - 1).toBe(7) })
   it('para a montagem se a biblioteca mudar', () => { expect(() => protegerPdf(codigo.replace('const buffer2', 'const outro'))).toThrow('O pdf.js mudou') })
+})
+
+it('áreas e plataformas aparecem em ordem alfabética', () => {
+  expect(ATS.map((a) => a.nome)).toEqual(['Abler', 'Bullhorn', 'Greenhouse', 'Gupy', 'InHire', 'Lever', 'Quickin', 'Recrutei', 'SmartRecruiters', 'Sólides', 'Vagas.com', 'Workday'])
+  const areas = AREAS.map((a) => a.nome)
+  expect(areas).toEqual([...areas].sort((a, b) => a.localeCompare(b, 'pt-BR')))
 })
