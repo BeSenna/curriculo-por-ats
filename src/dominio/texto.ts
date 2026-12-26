@@ -15,3 +15,16 @@ export const limparTexto = (t: string) =>
 const EMOJI = /(?![©®™])\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\ufe0e\ufe0f\u20e3]/gu
 export const temEmoji = (t: string) => t.search(EMOJI) >= 0
 export const semEmoji = (t: string) => t.replace(EMOJI, '').replace(/ {2,}/g, ' ').trim()
+
+/** Sem acentos, sinais nem maiúsculas, para comparar. */
+export const normal = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim()
+
+/** No máximo uma letra trocada, a mais, a menos ou fora de lugar. */
+export function quaseIgual(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  const [x, y] = [a.slice(i), b.slice(i)]
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2))
+}

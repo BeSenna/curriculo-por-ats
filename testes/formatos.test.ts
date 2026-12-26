@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { interpretar } from '../src/leitura/interpretar'
+import { avisos } from '../src/regras/avisos'
+import { buscarAts } from '../src/regras/dados'
 
 /** Combina aparências de título, cabeçalhos de emprego e de curso comuns em currículos reais. Dados fictícios. */
 type L = { texto: string; negrito?: boolean; tamanho?: number; salto?: number; marcador?: boolean }
@@ -29,14 +31,14 @@ const CURSOS: Record<string, (c: string, i: string, p: string) => L[]> = {
   'faculdade, curso | data': (c, i, p) => [{ texto: i, negrito: true, salto: 1.9 }, { texto: `${c} | ${p}` }],
 }
 
-function curriculo(titulo: (t: string) => L, emprego: (typeof EMPREGOS)[string], curso: (typeof CURSOS)[string], extra: string) {
+function curriculo(titulo: (t: string) => L, emprego: (typeof EMPREGOS)[string], curso: (typeof CURSOS)[string], extra: string, datas = ['Nov 2024 – Atual', 'Jun 2023 – Nov 2024']) {
   const t = (x: string) => titulo(x)
   return interpretar({ links: [], avisos: [], linhas: [
     { texto: 'Ana Teste Ramos', tamanho: 20, negrito: true, salto: 9 }, { texto: 'Campinas, SP | (11) 91234-5678 | ana@example.com' },
     t('Resumo'), { texto: 'Profissional com experiência em atendimento e organização de rotinas de trabalho.' },
     t('Experiência'),
-    ...emprego('Analista de Vendas', 'Loja Horizonte', 'Nov 2024 – Atual'), { texto: 'Atendi clientes e organizei o estoque da loja.', marcador: true }, { texto: 'Preparei relatórios de vendas.', marcador: true, salto: 1.5 },
-    ...emprego('Assistente Administrativo', 'Casa Aurora', 'Jun 2023 – Nov 2024'), { texto: 'Organizei documentos e agendas.', marcador: true }, { texto: 'Conferi notas fiscais.', marcador: true, salto: 1.5 },
+    ...emprego('Analista de Vendas', 'Loja Horizonte', datas[0]), { texto: 'Atendi clientes e organizei o estoque da loja.', marcador: true }, { texto: 'Preparei relatórios de vendas.', marcador: true, salto: 1.5 },
+    ...emprego('Assistente Administrativo', 'Casa Aurora', datas[1]), { texto: 'Organizei documentos e agendas.', marcador: true }, { texto: 'Conferi notas fiscais.', marcador: true, salto: 1.5 },
     t('Educação'), ...curso('Bacharelado em Administração', 'Unicesumar', '2020 - 2024'), ...curso('Técnico em Logística', 'ETEC Teste', '2017 - 2019'),
     t('Idiomas'), { texto: 'Português: Nativo' }, { texto: 'Inglês: Intermediário' },
     t(extra), { texto: 'Terceiro lugar em uma competição regional.', marcador: true }, { texto: 'Voluntária em um abrigo.', marcador: true },
@@ -54,6 +56,12 @@ for (const [nt, titulo] of Object.entries(TITULOS)) describe(`títulos: ${nt}`, 
       expect(c.idiomas).toEqual(['Português: nativo', 'Inglês: intermediário'])
       expect(c.extras.map((e) => [e.titulo.toLowerCase(), e.itens.length])).toEqual([[extra.toLowerCase(), 2]])
     }
+  })
+  for (const [ne, emprego] of Object.entries(EMPREGOS)) it(`datas com erro: ${ne}`, () => {
+    const { curriculo: c, avisos: lidos } = curriculo(titulo, emprego, CURSOS['curso, faculdade | data'], 'Outros', ['Novenbro 2024 – Atul', '06/20223 – 11/24'])
+    expect(c.experiencias.map((e) => [e.cargo, e.empresa, e.inicio, e.fim, e.itens.length])).toEqual([['Analista de Vendas', 'Loja Horizonte', '11/2024', 'Atual', 2], ['Assistente Administrativo', 'Casa Aurora', '06/20223', '11/2024', 2]])
+    expect(lidos.filter((a) => a.startsWith('Li '))).toEqual(['Li "Novenbro 2024" como 11/2024. Confira.', 'Li "Atul" como Atual. Confira.', 'Li "11/24" como 11/2024. Confira.'])
+    expect(avisos(c, buscarAts('gupy')!).filter((a) => a.grave).map((a) => [a.texto, a.campo])).toEqual([['A data "06/20223" em "Assistente Administrativo" não existe. Corrija.', 'experiencias-1-inicio']])
   })
 })
 

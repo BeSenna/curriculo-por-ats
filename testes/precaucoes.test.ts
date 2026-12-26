@@ -1,0 +1,53 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { curriculoVazio, type Curriculo } from '../src/dominio/curriculo'
+import { consertarDatas, dataImpossivel, lerPeriodo } from '../src/leitura/datas'
+import { avisos } from '../src/regras/avisos'
+import { ATS, buscarArea } from '../src/regras/dados'
+import { suspeitas } from '../src/regras/suspeitas'
+
+const modelos = JSON.parse(readFileSync('testes/fixtures/modelos.json', 'utf8')) as { area: string; curriculo: Curriculo; comDias: Curriculo }[]
+const com = (p: Partial<Curriculo>) => suspeitas({ ...curriculoVazio(), ...p }).map((s) => s.campo)
+
+describe('datas com erro de digitação', () => {
+  it.each([
+    ['Setembo 2023 - Atual', '09/2023', 'Atual'], ['Nov 2024 - Atul', '11/2024', 'Atual'], ['dezenbro de 2019 a março de 2021', '12/2019', '03/2021'],
+    ['Outubo/2020 – Fevreiro/2022', '10/2020', '02/2022'], ['03/22 - 05/24', '03/2022', '05/2024'], ['jan/19 - dez/21', '01/2019', '12/2021'], ['06/98 - 07/2003', '06/1998', '07/2003'], ['01/2020 - presemte', '01/2020', 'Atual'],
+  ])('entende "%s"', (t, inicio, fim) => {
+    const { texto, mudou } = consertarDatas(t)
+    expect(lerPeriodo(texto)).toMatchObject({ inicio, fim })
+    expect(mudou.length).toBeGreaterThan(0)
+  })
+  it.each(['Juho 2023 - Atual', 'Marca 2020 - 2021', 'Maia 2020 - 2022', 'Colégio Augusto 2019 - 2021', 'Plano 2020 - Anual', 'Nov 2024 - Atual', '03/10 - 05/12', 'Janeiro 2020 - Fevereiro 2021', 'Em setembo 2023 mudei de área'])('não mexe em "%s"', (t) => {
+    expect(consertarDatas(t)).toEqual({ texto: t, mudou: [] })
+  })
+  it('data sem leitura certa fica como está, para a pessoa corrigir', () => {
+    expect(lerPeriodo('11/20224 - Atual')).toMatchObject({ inicio: '11/20224', fim: 'Atual' })
+    expect(lerPeriodo('01/2020 - 13/202')).toMatchObject({ inicio: '01/2020', fim: '13/202' })
+  })
+  it.each(['Nota 9/10 - 10/10', 'Telefone 9999-8888', 'Escala 12/36 - 6/1', 'Aumentei de 10/20 para 15/20'])('"%s" não é período', (t) => { expect(lerPeriodo(t)).toBeUndefined() })
+  it('separa data impossível de data aceitável', () => {
+    for (const d of ['11/20224', '13/2024', '00/2020', '32/01/2020', '05/2204', '3/202']) expect(dataImpossivel(d), d).toBe(true)
+    for (const d of ['', 'Atual', '2020', '01/2020', '31/12/2024', 'dez 2024', 'Previsão: 12/2027', '2º semestre de 2024']) expect(dataImpossivel(d), d).toBe(false)
+  })
+})
+
+describe('conteúdo na seção errada', () => {
+  it('aponta', () => {
+    expect(com({ idiomas: ['Português: nativo', 'EXPERIÊCIAS', 'Loja Teste'] })).toEqual(['idiomas'])
+    expect(com({ idiomas: ['Inglês: básico', 'OUTROS', 'Portfólio pessoal'] })).toEqual(['idiomas'])
+    expect(com({ idiomas: ['Inglês', 'Loja Teste 01/2020 - 02/2021'] })).toEqual(['idiomas'])
+    expect(com({ habilidades: ['Excel', 'Analista 01/2020 - 02/2021'] })).toEqual(['habilidades'])
+    expect(com({ competencias: ['Comunicação', 'FORMAÇÃO ACADÊMICA'] })).toEqual(['competencias'])
+    expect(com({ experiencias: [{ cargo: 'Vendedora', empresa: 'Loja', inicio: '01/2022', fim: 'Atual', local: '', itens: ['Atendi clientes.', 'Caixa | Mercado Teste | 01/2020 - 12/2021'] }] })).toEqual(['experiencias-0-itens'])
+  })
+  it('não aponta o que é normal', () => {
+    expect(com({ idiomas: ['Inglês', 'Avançado', 'Espanhol', 'Básico'] })).toEqual([])
+    expect(com({ idiomas: ['Inglês: intermediário — leitura técnica e comunicação profissional no dia a dia.', 'Libras', 'Francês: fluente (intercâmbio 2018 - 2019)'] })).toEqual([])
+    expect(com({ certificacoes: ['Curso de Vendas, Escola Teste, 01/2020 - 03/2020'], habilidades: ['INFORMÁTICA', 'Excel'] })).toEqual([])
+    expect(com({ experiencias: [{ cargo: 'Gerente', empresa: 'Loja', inicio: '01/2022', fim: 'Atual', local: '', itens: ['Coordenei a reforma da loja entre 01/2022 e 06/2022.', 'Conduzi, como líder, o projeto de 01/2023 a 03/2023.'] }] })).toEqual([])
+  })
+  it('nenhum dos 276 modelos gera aviso grave', () => {
+    for (const m of modelos) for (const ats of ATS) expect(avisos(ats.datasCompletas ? m.comDias : m.curriculo, ats, buscarArea(m.area)).filter((a) => a.grave), `${m.area} ${ats.nome}`).toEqual([])
+  })
+})

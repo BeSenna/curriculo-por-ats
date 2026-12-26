@@ -2,33 +2,44 @@ import type { Curriculo } from '../dominio/curriculo'
 import { temEmoji } from '../dominio/texto'
 import { TITULOS, type Area, type Ats } from './dados'
 import { foraDoModelo, temTexto } from './montar'
+import { suspeitas } from './suspeitas'
+import { dataImpossivel } from '../leitura/datas'
 
 /** `fora`: conteúdo que não vai para o arquivo nesta plataforma. */
-export type Aviso = { nivel: 'corrigir' | 'melhorar' | 'fora'; texto: string }
+export type Aviso = {
+  nivel: 'corrigir' | 'melhorar' | 'fora'
+  texto: string
+  /** Id do campo na tela, para ir direto a ele. */
+  campo?: string
+  /** A tela pergunta antes de baixar. */
+  grave?: boolean
+}
 
 const soAno = (d: string) => /^\d{4}$/.test(d.trim())
 /** Número que cresce com o tempo, para comparar datas. Sem mês válido, devolve NaN. */
 const ordem = (d: string) => { const m = d.trim().match(/^(?:(\d{2})\/)?(\d{2})\/(\d{4})$/); return m && +m[2] >= 1 && +m[2] <= 12 && (!m[1] || (+m[1] >= 1 && +m[1] <= 31)) ? +m[3] * 372 + +m[2] * 31 + +(m[1] ?? 0) : NaN }
-const pareceData = (d: string) => /^(\d{2}\/)?\d{2}\/\d{4}$/.test(d.trim())
 const semDia = (d: string) => /^\d{2}\/\d{4}$/.test(d.trim())
 
 /** Aponta o que falta. O sistema nunca preenche por conta própria. */
 export function avisos(c: Curriculo, ats: Ats, area?: Area): Aviso[] {
   const r: Aviso[] = []
-  const corrigir = (texto: string) => r.push({ nivel: 'corrigir', texto })
+  const corrigir = (texto: string, campo?: string) => r.push({ nivel: 'corrigir', texto, campo })
+  const grave = (texto: string, campo?: string) => r.push({ nivel: 'corrigir', texto, campo, grave: true })
   const melhorar = (texto: string) => r.push({ nivel: 'melhorar', texto })
 
   for (const s of foraDoModelo(c, ats, area)) r.push({ nivel: 'fora', texto: `O modelo da ${ats.nome} não tem a seção "${TITULOS[s]}". O que está nela continua aqui, mas não vai para o arquivo. Se for importante para a vaga, leve para o resumo ou para a experiência.` })
 
-  if (!c.nome.trim()) corrigir('Falta o seu nome.')
-  if (!c.email.trim()) corrigir('Falta o e-mail.')
-  if (!c.telefone.trim()) corrigir('Falta o telefone.')
-  if (!c.cidade.trim()) corrigir('Falta a cidade com o estado.')
-  if (!c.titulo.trim()) corrigir('Falta o título do currículo. Use o nome do cargo que está no anúncio.')
-  if (!c.resumo.trim()) corrigir('Falta o resumo profissional.')
+  if (!c.nome.trim()) grave('Falta o seu nome.', 'nome')
+  if (!c.email.trim()) corrigir('Falta o e-mail.', 'email')
+  if (!c.telefone.trim()) corrigir('Falta o telefone.', 'telefone')
+  if (!c.cidade.trim()) corrigir('Falta a cidade com o estado.', 'cidade')
+  if (!c.titulo.trim()) corrigir('Falta o título do currículo. Use o nome do cargo que está no anúncio.', 'titulo')
+  if (!c.resumo.trim()) corrigir('Falta o resumo profissional.', 'resumo')
+
+  for (const s of suspeitas(c)) grave(s.texto, s.campo)
 
   const tudo = JSON.stringify(c)
-  if (/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/.test(tudo)) corrigir('Há um CPF no texto. Retire: ele não deve ir no currículo.')
+  if (/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/.test(tudo)) grave('Há um CPF no texto. Retire: ele não deve ir no currículo.')
   if (/[²³º°ª]/.test(tudo)) melhorar('Há símbolos como ² ou º, que alguns leitores trocam. Escreva por extenso, como "metros quadrados" ou "sexto".')
 
   if (temEmoji(tudo)) melhorar('Há emoji no texto. Retire: algumas plataformas não leem, e ele não aparece no PDF nem no LaTeX.')
@@ -36,26 +47,28 @@ export function avisos(c: Curriculo, ats: Ats, area?: Area): Aviso[] {
   c.experiencias.forEach((e, i) => {
     if (!temTexto(e)) return
     const nome = e.cargo || e.empresa || `experiência ${i + 1}`
-    if (!e.cargo.trim()) corrigir(`Falta o cargo em "${nome}".`)
-    if (!e.empresa.trim()) corrigir(`Falta a empresa em "${nome}".`)
-    if (!e.inicio.trim() || !e.fim.trim()) corrigir(`Falta o período em "${nome}".`)
-    else if (soAno(e.inicio) || soAno(e.fim)) corrigir(`Coloque o mês nas datas de "${nome}", no formato MM/AAAA.`)
+    if (!e.cargo.trim()) grave(`Falta o cargo em "${nome}".`, `experiencias-${i}-cargo`)
+    if (!e.empresa.trim()) grave(`Falta a empresa em "${nome}".`, `experiencias-${i}-empresa`)
+    if (!e.inicio.trim() || !e.fim.trim()) corrigir(`Falta o período em "${nome}".`, `experiencias-${i}-${e.inicio.trim() ? 'fim' : 'inicio'}`)
+    else if (soAno(e.inicio) || soAno(e.fim)) corrigir(`Coloque o mês nas datas de "${nome}", no formato MM/AAAA.`, `experiencias-${i}-${soAno(e.inicio) ? 'inicio' : 'fim'}`)
     if (!e.itens.some((x) => x.trim())) melhorar(`Descreva o que você fez em "${nome}".`)
     if (ats.formato === 'padrao' && `${e.cargo} | ${e.empresa}`.length > 88) melhorar(`Cargo e empresa de "${nome}" não cabem em uma linha. Se puder, encurte um deles.`)
   })
   c.projetos.forEach((p, i) => {
-    if (temTexto(p) && !p.nome.trim()) corrigir(`Falta o nome do projeto ${i + 1}.`)
+    if (temTexto(p) && !p.nome.trim()) corrigir(`Falta o nome do projeto ${i + 1}.`, `projetos-${i}-nome`)
     if (p.nome && (!p.inicio || !p.fim)) melhorar(`O projeto "${p.nome}" está sem período. Se durou menos de um mês, repita o mês no início e no fim.`)
   })
-  c.formacoes.forEach((f) => {
+  c.formacoes.forEach((f, i) => {
+    if (temTexto(f) && !f.curso.trim()) grave(`Falta o nome do curso em "${f.instituicao.trim() || `curso ${i + 1}`}".`, `formacoes-${i}-curso`)
+    if (f.curso.trim() && !f.instituicao.trim()) corrigir(`Falta a instituição em "${f.curso}".`, `formacoes-${i}-instituicao`)
     if (f.curso && (soAno(f.inicio) || soAno(f.fim))) melhorar(`Coloque o mês nas datas de "${f.curso}".`)
     if (f.curso && !f.situacao) melhorar(`Informe a situação de "${f.curso}": concluído, em andamento ou trancado.`)
   })
-  for (const x of [...c.experiencias, ...c.projetos, ...c.formacoes]) {
+  for (const lista of ['experiencias', 'projetos', 'formacoes'] as const) for (const [i, x] of c[lista].entries()) {
     const nome = ('cargo' in x && (x.cargo || x.empresa)) || ('nome' in x && x.nome) || ('curso' in x && x.curso) || 'um item sem nome'
-    const errada = [x.inicio, x.fim].find((d) => pareceData(d) && Number.isNaN(ordem(d)))
-    if (errada) corrigir(`A data "${errada.trim()}" em "${nome}" não existe.`)
-    else if (ordem(x.fim) < ordem(x.inicio)) corrigir(`Em "${nome}", o fim vem antes do início.`)
+    const errada = (['inicio', 'fim'] as const).find((k) => dataImpossivel(x[k]))
+    if (errada) grave(`A data "${x[errada].trim()}" em "${nome}" não existe. Corrija.`, `${lista}-${i}-${errada}`)
+    else if (ordem(x.fim) < ordem(x.inicio)) grave(`Em "${nome}", o fim vem antes do início.`, `${lista}-${i}-fim`)
   }
   if (c.experiencias.length && !c.experiencias.some((e) => e.itens.some((i) => /\d/.test(i)))) melhorar('Nenhuma experiência tem número. Se você tiver um dado real, como volume, prazo ou resultado, inclua.')
 

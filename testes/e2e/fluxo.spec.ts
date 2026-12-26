@@ -271,7 +271,14 @@ for (const arq of ['codigo.pdf', 'codigo.docx']) {
     // O código aparece como texto comum, e nenhum elemento é criado a partir dele.
     await expect(page.getByRole('article', { name: 'Prévia do currículo' })).toContainText('alert(1)')
     expect(await page.locator('article img, article script, article svg, article iframe, a[href^="javascript"]').count()).toBe(0)
-    for (const f of ['Word (.docx)', 'PDF', 'LaTeX (.tex)']) await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: `Baixar ${f}` }).click()])
+    for (const f of ['Word (.docx)', 'PDF', 'LaTeX (.tex)']) {
+      const pronto = page.waitForEvent('download')
+      await page.getByRole('button', { name: `Baixar ${f}` }).click()
+      // Um dos arquivos tem itens a corrigir, e a página pergunta antes.
+      const mesmo = page.getByRole('button', { name: 'Baixar assim mesmo' })
+      if (await mesmo.isVisible()) await mesmo.click()
+      await pronto
+    }
     await page.waitForTimeout(300)
     expect(alertas).toEqual([])
   })
@@ -421,4 +428,47 @@ test('acentos do nome e da plataforma viram letras comuns no nome do arquivo', a
   await page.locator('#e-ats').selectOption('solides')
   const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar PDF' }).click()])
   expect(d.suggestedFilename()).toBe('Curriculo-Jose-Conceicao-Solides.pdf')
+})
+
+test('mostra o que encontrou, leva ao campo com erro e pergunta antes de baixar', async ({ page }) => {
+  await comecar(page, layout('lateral.pdf'))
+  await expect(page.getByRole('region', { name: 'Sobre a leitura do arquivo' })).toContainText(/Encontrei 2 empregos.*Está certo\?/)
+  const inicio = page.locator('#experiencias-1-inicio')
+  await inicio.fill('01/20204')
+  await expect(inicio).toHaveAttribute('aria-invalid', 'true')
+  const baixou: string[] = []
+  page.on('download', (d) => baixou.push(d.suggestedFilename()))
+  await page.getByRole('button', { name: 'Baixar PDF' }).click()
+  const janela = page.getByRole('dialog', { name: 'Ainda há 1 item importante para corrigir' })
+  await expect(janela).toContainText('A data "01/20204" em "Assistente Financeira" não existe. Corrija.')
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([])
+  await janela.getByRole('button', { name: 'Corrigir agora' }).click()
+  await expect(janela).toBeHidden()
+  await expect(inicio).toBeFocused()
+  expect(baixou).toEqual([])
+  // Baixar assim mesmo.
+  await page.getByRole('button', { name: 'Baixar PDF' }).click()
+  await Promise.all([page.waitForEvent('download'), janela.getByRole('button', { name: 'Baixar assim mesmo' }).click()])
+  await expect(janela).toBeHidden()
+  // O aviso da lista também leva ao campo, mesmo com a parte fechada.
+  await inicio.locator('xpath=ancestor::details/summary').click()
+  await expect(inicio).toBeHidden()
+  await page.getByRole('button', { name: /01\/20204/ }).click()
+  await expect(inicio).toBeFocused()
+  // Corrigido, baixa direto.
+  await inicio.fill('01/2020')
+  await expect(inicio).toHaveAttribute('aria-invalid', 'false')
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar PDF' }).click()])
+  await expect(janela).toBeHidden()
+})
+
+test('no celular, "Corrigir agora" volta para a aba de edição', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await comecar(page, layout('lateral.pdf'))
+  await page.locator('#experiencias-0-empresa').fill('')
+  await page.getByRole('button', { name: 'Ver currículo' }).click()
+  await page.getByRole('button', { name: 'Baixar PDF' }).click()
+  await page.getByRole('button', { name: 'Corrigir agora' }).click()
+  await expect(page.locator('#experiencias-0-empresa')).toBeFocused()
+  await expect(page.locator('#experiencias-0-empresa')).toBeInViewport()
 })

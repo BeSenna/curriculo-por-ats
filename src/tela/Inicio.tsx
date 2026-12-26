@@ -3,7 +3,8 @@ import { curriculoVazio, type Curriculo } from '../dominio/curriculo'
 import { lerArquivo } from '../leitura/arquivo'
 import { AREAS, ATS, atsPeloEndereco } from '../regras/dados'
 
-export type Lido = { curriculo: Curriculo; avisos: string[]; sobras: string[] }
+/** `arquivo`: veio de um envio, e não de um currículo em branco. */
+export type Lido = { curriculo: Curriculo; avisos: string[]; sobras: string[]; arquivo?: boolean }
 type Props = { area: string; ats: string; mudarArea: (v: string) => void; mudarAts: (v: string) => void; pronto: (l: Lido) => void }
 
 export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
@@ -19,7 +20,7 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
     if (!arquivo || lendo) return // um arquivo por vez
     if (!escolheu) { pedirEscolha('Escolha a área e a plataforma antes de enviar o arquivo.'); return }
     setErro(''); setLendo(arquivo.name)
-    try { pronto(await lerArquivo(arquivo)) }
+    try { pronto({ ...(await lerArquivo(arquivo)), arquivo: true }) }
     catch (e) { setErro(e instanceof Error && /^(Este|O arquivo|Formato|Não encontrei)/.test(e.message) ? e.message : 'Não consegui ler este arquivo. Ele pode estar protegido por senha ou danificado. Tente em Word ou preencha à mão.') }
     finally { setLendo('') }
   }

@@ -1,7 +1,7 @@
 import { curriculoVazio, type Curriculo, type Experiencia, type Extra, type Formacao, type Projeto, type Secao } from '../dominio/curriculo'
 import { limparTexto } from '../dominio/texto'
 import { TITULOS } from '../regras/dados'
-import { DATA_SOLTA, lerPeriodo, padronizar } from './datas'
+import { DATA_SOLTA, consertarDatas, lerPeriodo, padronizar } from './datas'
 import { unir, type Documento, type LinhaLida } from './linha'
 import { EMAIL, LINK, REGISTRO, TELEFONE, TITULOS_LIDOS, grauDe, lerCidade, ehEmpresaCerta, normal, pareceCargo, pareceCurso, pareceEmpresa, pareceInstituicao, situacaoDe, tituloComErro } from './vocabulario'
 
@@ -382,6 +382,14 @@ function linksEscondidos(d: Documento, c: Curriculo): string[] {
 /** Converte as linhas lidas em currículo. O que não couber em nenhum campo volta em `sobras`. */
 export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: string[]; sobras: string[] } {
   const d = { ...lido, linhas: lido.linhas.map((l) => ({ ...l, texto: limparTexto(l.texto).trim() })).filter((l) => l.texto) }
+  const datasLidas: string[] = []
+  // Só em cabeçalhos: o texto das descrições nunca muda.
+  d.linhas = d.linhas.map((l) => {
+    if (l.texto.length > 130 || (l.marcador && !pareceCargo(l.texto))) return l
+    const { texto, mudou } = consertarDatas(l.texto)
+    for (const m of mudou) datasLidas.push(`Li "${m.de}" como ${m.para}. Confira.`)
+    return { ...l, texto }
+  })
   const c = curriculoVazio()
   const contagem = new Map<number, number>()
   d.linhas.forEach((l) => contagem.set(Math.round(l.tamanho), (contagem.get(Math.round(l.tamanho)) ?? 0) + l.texto.length))
@@ -411,7 +419,7 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     if (s && blocos[0].linhas.length) blocos.push({ ...s, linhas: [] })
     else blocos.at(-1)!.linhas.push(l)
   }
-  const avisos = [...d.avisos]
+  const avisos = [...d.avisos, ...new Set(datasLidas)]
   for (const b of blocos) if (b.erro) avisos.push(`O título "${b.titulo}" parece ter um erro de digitação. Li como a seção "${TITULOS[b.secao as Secao]}". Confira, e corrija também no seu arquivo original.`)
     else if (b.desconhecido) avisos.push(`Não conheço a seção "${b.titulo}". Ela virou uma seção extra, com o mesmo nome. Se o conteúdo for de outra parte, mova.`)
   lerTopo(blocos.filter((b) => b.secao === 'topo').flatMap((b) => b.linhas), d, c, corpo)
