@@ -59,7 +59,8 @@ export async function lerArquivo(arquivo: File) {
   if (aceito && comeco.startsWith('PK')) {
     if (await passaDoLimite(dados)) throw new Error('O arquivo é grande demais depois de aberto. Tire as imagens, salve de novo e envie outra vez.')
     const { default: mammoth } = await carregar(() => import('mammoth'))
-    return interpretar(semExagero(await lerWord(dados, mammoth as never, DOMParser)))
+    const { default: JSZip } = await carregar(() => import('jszip'))
+    return interpretar(semExagero(await lerWord(dados, mammoth as never, DOMParser, JSZip)))
   }
   if (aceito && comeco.includes('%PDF')) {
     const { lerEmSegundoPlano } = await carregar(() => import('./segundo-plano'))

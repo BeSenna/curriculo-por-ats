@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 import { JSDOM } from 'jsdom'
 import mammoth from 'mammoth'
-import { Packer } from 'docx'
+import { Document, Footer, Header, HeadingLevel, Packer, Paragraph, TextRun } from 'docx'
 import JSZip from 'jszip'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
@@ -309,4 +309,37 @@ it('currículo gerado aqui pode ser enviado de novo, nas 12 plataformas', async 
     expect(resumoExp(r), ats.nome).toEqual(resumoExp(c))
     expect(r.formacoes.map((f) => [f.curso, f.instituicao, f.inicio, f.fim]), ats.nome).toEqual(c.formacoes.map((f) => [f.curso, f.instituicao, f.inicio, f.fim]))
   }
+})
+
+describe('nome e contatos no cabeçalho ou no rodapé do Word', () => {
+  const p = (t: string, x = {}) => new Paragraph({ children: [new TextRun(t)], ...x })
+  const h = (t: string) => p(t, { heading: HeadingLevel.HEADING_1 })
+  const corpo = [h('Experiência'), p('Vendedora | Loja Um | 01/2020 - Atual'), p('Atendi clientes da loja.', { bullet: { level: 0 } }), h('Formação'), p('Bacharelado em Letras | Faculdade Teste | 2015 - 2019')]
+  const ler = async (cabecalho: string[], rodape: string[], inicio: string[] = [], mexe?: (z: JSZip) => void) => {
+    const doc = new Document({ sections: [{ headers: { default: new Header({ children: cabecalho.map((t) => p(t)) }) }, footers: { default: new Footer({ children: rodape.map((t) => p(t)) }) }, children: [...inicio.map((t) => p(t)), ...corpo] }] })
+    const zip = await JSZip.loadAsync(await Packer.toBuffer(doc))
+    mexe?.(zip)
+    const r = interpretar(await lerWord(await zip.generateAsync({ type: 'arraybuffer' }), mammoth as never, new JSDOM('').window.DOMParser as never, JSZip))
+    expect(resumoExp(r.curriculo)).toEqual([['Vendedora', 'Loja Um', '01/2020', 'Atual', 1]])
+    return { ...r, topo: [r.curriculo.nome, r.curriculo.titulo, r.curriculo.telefone, r.curriculo.email, r.curriculo.cidade] }
+  }
+  it('tudo no cabeçalho', async () => {
+    const r = await ler(['Ana Teste Ramos', '(19) 99999-1234 | ana@example.com | Campinas, SP'], ['Página 1 de 2'])
+    expect(r.topo).toEqual(['Ana Teste Ramos', '', '(19) 99999-1234', 'ana@example.com', 'Campinas, SP'])
+    expect(r.avisos.join()).toContain('Havia dados no cabeçalho')
+  })
+  it('contatos no rodapé, nome no corpo', async () => {
+    expect((await ler([], ['ana@example.com | (19) 99999-1234'], ['Ana Teste Ramos', 'Vendedora'])).topo).toEqual(['Ana Teste Ramos', 'Vendedora', '(19) 99999-1234', 'ana@example.com', ''])
+  })
+  it('cabeçalho que não é da pessoa não vira nome', async () => {
+    const r = await ler(['Documento Confidencial'], ['Página 1'], ['Ana Teste Ramos', 'ana@example.com'])
+    expect(r.topo).toEqual(['Ana Teste Ramos', '', '', 'ana@example.com', ''])
+    expect(r.avisos).toEqual([])
+  })
+  it('cabeçalho hostil é ignorado', async () => {
+    for (const ruim of ['<!DOCTYPE x [<!ENTITY a "Nome Falso">]><w:hdr xmlns:w="x"><w:p><w:r><w:t>&a;</w:t></w:r></w:p></w:hdr>', `<w:hdr xmlns:w="x">${'<w:p><w:r><w:t>Nome Falso</w:t></w:r></w:p>'.repeat(20_000)}</w:hdr>`, '<w:hdr><quebrado']) {
+      const r = await ler(['x'], [], ['Ana Teste Ramos', 'ana@example.com'], (z) => { z.file(/^word\/header\d*\.xml$/).forEach((f) => z.file(f.name, ruim)) })
+      expect(r.topo[0]).toBe('Ana Teste Ramos')
+    }
+  })
 })

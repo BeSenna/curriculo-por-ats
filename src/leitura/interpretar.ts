@@ -496,7 +496,8 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
       if (blocos.at(-1)!.secao !== 'topo') blocos.push({ secao: 'topo', titulo: '', linhas: [] })
     }
     // Antes do nome da pessoa não há seção: é título do documento.
-    if (s && blocos[0].linhas.length) blocos.push({ ...s, linhas: [] })
+    // Só vale para palavras que podem ser título de documento, como "Perfil"; "Experiência" sempre abre a seção.
+    if (s && (blocos[0].linhas.length || ['experiencia', 'formacao', 'idiomas', 'habilidades', 'projetos'].includes(s.secao))) blocos.push({ ...s, linhas: [] })
     else blocos.at(-1)!.linhas.push(l)
   }
   const avisos = [...d.avisos, ...new Set(datasLidas)]
