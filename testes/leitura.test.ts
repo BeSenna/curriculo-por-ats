@@ -162,6 +162,11 @@ describe('arquivos com problema', () => {
     await expect(abrir('vazio.pdf', '')).rejects.toThrow('vazio ou danificado')
     await expect(abrir('foto.png', 'x')).rejects.toThrow('Formato não aceito')
     await expect(abrir('velho.doc', 'x')).rejects.toThrow('formato antigo')
+    await expect(abrir('curriculo.odt', 'x')).rejects.toThrow('formato do LibreOffice')
+    // Como o LibreOffice grava: o tipo vem primeiro, sem compactar. Renomear não muda o formato.
+    const odt = new JSZip()
+    odt.file('mimetype', 'application/vnd.oasis.opendocument.text', { compression: 'STORE' }).file('content.xml', '<x/>')
+    await expect(abrir('renomeado.docx', await odt.generateAsync({ type: 'uint8array' }) as Uint8Array<ArrayBuffer>)).rejects.toThrow('Salvar como')
     await expect(abrir('grande.pdf', new Uint8Array(11 * 1024 * 1024))).rejects.toThrow('10 MB')
   })
 })

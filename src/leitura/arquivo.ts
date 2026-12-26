@@ -55,6 +55,8 @@ export async function lerArquivo(arquivo: File) {
   const dados = await arquivo.arrayBuffer()
   // Vale o conteúdo, não a extensão: há PDF salvo como .docx e vice-versa.
   const comeco = new TextDecoder('latin1').decode(dados.slice(0, 1024))
+  // Também pelo conteúdo: um .odt renomeado para .docx continua sendo .odt.
+  if (/\.(odt|ott)$/.test(nome) || (comeco.startsWith('PK') && comeco.includes('mimetypeapplication/vnd.oasis.opendocument'))) throw new Error('Este é o formato do LibreOffice (.odt), que ainda não é lido aqui. Abra o arquivo, vá em Arquivo > Salvar como, escolha "Documento do Word (.docx)" e envie o novo arquivo.')
   const aceito = /\.(pdf|docx)$/.test(nome)
   if (aceito && comeco.startsWith('PK')) {
     if (await passaDoLimite(dados)) throw new Error('O arquivo é grande demais depois de aberto. Tire as imagens, salve de novo e envie outra vez.')

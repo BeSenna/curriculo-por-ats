@@ -587,3 +587,10 @@ test('depois de aberta, a página nunca se recarrega sozinha', async ({ page }) 
   expect(aberturas).toBe(0)
   await expect(page.locator('#nome')).toHaveValue('Nome Editado')
 })
+
+test('arquivo do LibreOffice: explica como salvar em Word', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#arquivo')).toHaveAttribute('accept', /\.odt/) // dá para escolher o arquivo e ver a explicação
+  await comecar(page, { name: 'curriculo.odt', mimeType: 'application/vnd.oasis.opendocument.text', buffer: Buffer.from('x') })
+  await expect(page.getByRole('alert')).toContainText('Salvar como, escolha "Documento do Word (.docx)"')
+})

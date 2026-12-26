@@ -67,7 +67,7 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
           className={`mt-4 flex min-h-36 flex-col items-center justify-center rounded-lg border-2 border-dashed p-5 text-center focus-within:border-area ${sobre ? 'border-area bg-area-claro' : 'border-borda hover:border-tinta'}`}>
           <span className="text-lg font-bold">{lendo ? `Lendo ${lendo}` : 'Escolher arquivo PDF ou Word'}</span>
           <span className="mt-1 text-suave">{lendo ? 'Leva alguns segundos.' : 'ou arraste para cá, até 10 MB'}</span>
-          <input id="arquivo" type="file" className="sr-only" accept=".pdf,.docx,.doc" disabled={!!lendo} onChange={(e) => { void abrir(e.target.files?.[0]); e.target.value = '' }} />
+          <input id="arquivo" type="file" className="sr-only" accept=".pdf,.docx,.doc,.odt" disabled={!!lendo} onChange={(e) => { void abrir(e.target.files?.[0]); e.target.value = '' }} />
         </label>
         <p role="status" className="sr-only">{lendo && `Lendo ${lendo}. Leva alguns segundos.`}</p>
         {erro && <p id="erro-inicio" role="alert" className="mt-3 rounded-md bg-falta-claro px-4 py-3 text-falta">{erro}</p>}
