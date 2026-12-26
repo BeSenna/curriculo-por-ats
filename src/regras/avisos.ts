@@ -15,7 +15,8 @@ export type Aviso = {
   grave?: boolean
 }
 
-const soAno = (d: string) => /^\d{4}$/.test(d.trim())
+/** Só o ano, ou o ano com o semestre: "2024.1". */
+const soAno = (d: string) => /^\d{4}(\.[12])?$/.test(d.trim())
 /** Número que cresce com o tempo, para comparar datas. Sem mês válido, devolve NaN. */
 const ordem = (d: string) => { const m = d.trim().match(/^(?:(\d{2})\/)?(\d{2})\/(\d{4})$/); return m && +m[2] >= 1 && +m[2] <= 12 && (!m[1] || (+m[1] >= 1 && +m[1] <= 31)) ? +m[3] * 372 + +m[2] * 31 + +(m[1] ?? 0) : NaN }
 const semDia = (d: string) => /^\d{2}\/\d{4}$/.test(d.trim())

@@ -4,8 +4,11 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const INGLES: Record<string, string> = { feb: 'fev', apr: 'abr', may: 'mai', aug: 'ago', sep: 'set', oct: 'out', dec: 'dez' }
 
 const MES = '(?:jan(?:eiro|uary)?|fev(?:ereiro)?|feb(?:ruary)?|mar(?:[cç]o|ch)?|abr(?:il)?|apr(?:il)?|mai(?:o)?|may|jun(?:ho|e)?|jul(?:ho|y)?|ago(?:sto)?|aug(?:ust)?|set(?:embro)?|sep(?:tember)?|out(?:ubro)?|oct(?:ober)?|nov(?:embro|ember)?|dez(?:embro)?|dec(?:ember)?)\\.?'
-const DATA = `(?:\\d{1,2}/\\d{1,2}/\\d{4}|\\d{1,2}[/.]\\d{4}|${MES}\\s{0,4}(?:/|-|de|,)?\\s{0,4}\\d{4}|(?:19|20)\\d{2})`
-const AGORA = '(?:atual(?:mente)?|(?:o |at[eé] o )?(?:presente|momento)|hoje|present|current|now)'
+/** "2024.1", "2024/1" e "1º semestre de 2024". */
+const SEMESTRE = '(?:(?:19|20)\\d{2}[/.][12](?!\\d)|[12][ºo°]?\\s{0,2}semestre\\s{0,2}(?:de|/)?\\s{0,2}(?:19|20)\\d{2})'
+const ANO_MES = '(?:19|20)\\d{2}[/.](?:0[1-9]|1[0-2])(?!\\d)'
+const DATA = `(?:${SEMESTRE}|${ANO_MES}|\\d{1,2}-(?:19|20)\\d{2}|\\d{1,2}/\\d{1,2}/\\d{4}|\\d{1,2}[/.]\\d{4}|${MES}\\s{0,4}(?:/|-|de|,)?\\s{0,4}\\d{4}|(?:19|20)\\d{2})`
+const AGORA = '(?:(?:at[eé] )?o presente momento|cursando|em andamento|em curso|atual(?:mente)?|(?:o |at[eé] o )?(?:presente|momento)|hoje|present|current|now)'
 export const PERIODO = new RegExp(`(?<![\\d\\p{L}])(${DATA})\\s{0,4}(?:-|–|—|a|à|até|to|ate)\\s{0,4}(${DATA}|${AGORA})(?![\\d\\p{L}])`, 'iu')
 export const DATA_SOLTA = new RegExp(`(?<![\\d\\p{L}/])(${DATA})(?![\\d\\p{L}])`, 'iu')
 
@@ -13,9 +16,15 @@ export const DATA_SOLTA = new RegExp(`(?<![\\d\\p{L}/])(${DATA})(?![\\d\\p{L}])`
 export function padronizar(bruta: string): string {
   const t = bruta.trim().toLowerCase()
   if (new RegExp(`^${AGORA}$`, 'i').test(t)) return 'Atual'
-  let m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+  let m = t.match(/^(\d{4})[/.]([12])$/)
+  if (m) return `${m[1]}.${m[2]}`
+  m = t.match(/^([12])[ºo°]?\s*semestre\s*(?:de|\/)?\s*(\d{4})$/)
+  if (m) return `${m[2]}.${m[1]}`
+  m = t.match(/^(\d{4})[/.](\d{2})$/)
+  if (m) return `${m[2]}/${m[1]}`
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
   if (m) return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}`
-  m = t.match(/^(\d{1,2})[/.](\d{4})$/)
+  m = t.match(/^(\d{1,2})[-/.](\d{4})$/)
   if (m) return `${m[1].padStart(2, '0')}/${m[2]}`
   m = t.match(/^(\p{L}{3})\p{L}*\.?\s*(?:\/|-|de|,)?\s*(\d{4})$/u)
   if (m) {
@@ -26,7 +35,7 @@ export function padronizar(bruta: string): string {
 }
 
 /** Data escrita com erro, como "11/20224" ou "03/22". Só vale ao lado de outra data ou de "Atual". */
-const DATA_ERRADA = `(?:\\d{1,2}[/.]\\d{2,6}|${MES}\\s{0,4}(?:/|-|de)?\\s{0,4}\\d{2,6})`
+const DATA_ERRADA = `(?:\\d{1,2}/\\d{2,6}|\\d{1,2}\\.\\d{4,6}|${MES}\\s{0,4}(?:/|-|de)?\\s{0,4}\\d{2,6})`
 const PERIODO_ERRADO = new RegExp(`(?<![\\d\\p{L}/])(${DATA}|${DATA_ERRADA})\\s{0,4}[-–—]\\s{0,4}(${DATA}|${DATA_ERRADA}|${AGORA})(?![\\d\\p{L}/])`, 'iu')
 
 export function lerPeriodo(t: string): { inicio: string; fim: string; bruto: string } | undefined {

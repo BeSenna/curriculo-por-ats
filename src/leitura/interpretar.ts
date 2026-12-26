@@ -20,7 +20,15 @@ const LINHA_MAXIMA = 4000
 const partirLinha = (l: LinhaLida): LinhaLida[] => {
   const texto = limparTexto(l.texto).replace(/\s+/g, ' ').trim()
   if (texto.length <= LINHA_MAXIMA) return texto ? [{ ...l, texto }] : []
-  return Array.from({ length: Math.ceil(texto.length / LINHA_MAXIMA) }, (_, i) => ({ ...l, texto: texto.slice(i * LINHA_MAXIMA, (i + 1) * LINHA_MAXIMA).trim() })).filter((x) => x.texto)
+  const r: LinhaLida[] = []
+  for (let i = 0; i < texto.length; ) {
+    // Corta num espaço, para não partir palavras. Sem espaço nenhum, corta onde der.
+    const espaco = i + LINHA_MAXIMA < texto.length ? texto.lastIndexOf(' ', i + LINHA_MAXIMA) : -1
+    const fim = espaco > i ? espaco : i + LINHA_MAXIMA
+    r.push({ ...l, texto: texto.slice(i, fim).trim() })
+    i = fim
+  }
+  return r.filter((x) => x.texto)
 }
 
 /** Nome da seção, se a linha for um título. */
@@ -146,7 +154,8 @@ function abrirCabeca(ls: LinhaLida[]): Cabeca {
       // Evita engolir parte do nome da empresa: só aceita quando a cidade está separada.
       if (t.split('|').some((x) => pontas(x) === pontas(cidade.bruto)) || !resto) { c.local = cidade.texto; t = t.replace(cidade.bruto, ' | ') }
     }
-    for (const x of partes(t)) c.pedacos.push({ texto: x, forte: l.negrito || !!l.titulo })
+    // Sobra de "De 01/2020 a 02/2021" ou "Período: 01/2020 - 02/2021".
+    for (const x of partes(t).filter((x) => !p || !/^(de|per[ií]odo|data)$/i.test(x))) c.pedacos.push({ texto: x, forte: l.negrito || !!l.titulo })
   }
   return c
 }
@@ -258,7 +267,7 @@ function lerFormacoes(ls: LinhaLida[]): Formacao[] {
     const curso = tira((t) => !!grauDe(t)) || tira((t) => pareceCurso(t) && !pareceInstituicao(t))
     const nivel = curso.match(/^(ensino (?:m[eé]dio|fundamental|superior))\s*[(-]?\s*(completo|conclu[ií]do|incompleto|cursando)\)?$/i)
     const instituicao = tira(pareceInstituicao) || tira((t) => !situacaoDe(t) && !DATA_SOLTA.test(t))
-    const situacao = tira(situacaoDe) || (nivel ? (/^inc|curs/i.test(nivel[2]) ? nivel[2] : 'Concluído') : '')
+    const situacao = tira(situacaoDe) || (nivel ? (/^inc|curs/i.test(nivel[2]) ? nivel[2] : 'Concluído') : '') || (grupo.some((g) => /cursando|em andamento|em curso/i.test(lerPeriodo(g.texto)?.bruto ?? '')) ? 'Em andamento' : '')
     let { inicio, fim } = c
     if (!inicio) { const i = ps.findIndex((t) => DATA_SOLTA.test(t)); if (i >= 0) { fim = padronizar(ps[i].match(DATA_SOLTA)![1]); ps.splice(i, 1) } }
     f.push({ curso: (nivel?.[1] ?? curso.replace(/^(Tecn[oó]log[oa]|Bacharel(?:ado)?|Licenciatura|T[eé]cnic[oa]|Mestrado|Doutorado|Especializa[cç][aã]o),\s+/i, '$1 em ')) || ps.shift() || '', grau: grauDe(curso), instituicao, inicio, fim, situacao })

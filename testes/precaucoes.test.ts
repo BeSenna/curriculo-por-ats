@@ -63,7 +63,7 @@ describe('linhas gigantes não travam', () => {
   it('um parágrafo longo continua inteiro', () => {
     const t = Array.from({ length: 1500 }, (_, i) => `palavra${i}`).join(' ')
     const { curriculo } = interpretar({ linhas: ['Ana Teste', 'RESUMO', t].map(l), links: [], avisos: [] })
-    expect(curriculo.resumo.replace(/ /g, '')).toBe(t.replace(/ /g, ''))
+    expect(curriculo.resumo).toBe(t)
   })
 })
 
@@ -91,4 +91,21 @@ describe('subtítulos dentro de um emprego', () => {
     const graves = (cargo: string) => avisos({ ...modelos[0].curriculo, experiencias: [{ ...e, cargo }] }, ATS[0]).filter((a) => a.grave).length
     expect([graves('Designer Freelancer'), graves('Designer')]).toEqual([0, 1])
   })
+})
+
+describe('formatos de data comuns no Brasil', () => {
+  const l = (texto: string, p = {}) => ({ texto, negrito: false, tamanho: 10, marcador: false, x: 0, ocupa: 0.4, salto: 1.9, ...p })
+  const t = (texto: string) => l(texto, { negrito: true, salto: 2.4 })
+  it.each([
+    ['2024.1 - 2027.2', '2024.1', '2027.2'], ['2024/1 - 2027/2', '2024.1', '2027.2'], ['1º semestre de 2020 - 2º semestre de 2021', '2020.1', '2021.2'], ['2020/01 - 2021/02', '01/2020', '02/2021'],
+    ['01-2020 a 02-2021', '01/2020', '02/2021'], ['03/2020 - Cursando', '03/2020', 'Atual'], ['2020 - em andamento', '2020', 'Atual'], ['De 01/2020 a 02/2021', '01/2020', '02/2021'],
+    ['Período: 01/2020 a 02/2021', '01/2020', '02/2021'], ['2020 – até o presente momento', '2020', 'Atual'], ['2020-2021', '2020', '2021'], ['Mar/2020 até o momento', '03/2020', 'Atual'],
+  ])('"%s"', (periodo, inicio, fim) => {
+    const { curriculo: c } = interpretar({ links: [], avisos: [], linhas: [l('Ana Teste', { tamanho: 20, negrito: true, salto: 9 }), l('Campinas, SP | ana@example.com'),
+      t('EXPERIÊNCIA'), l(`Analista de Vendas | Loja Um | ${periodo}`, { negrito: true }), l('Atendi clientes da loja.', { marcador: true }), t('FORMAÇÃO'), l(`Bacharelado em Letras | Faculdade Teste | ${periodo}`)] })
+    expect(c.experiencias).toEqual([{ cargo: 'Analista de Vendas', empresa: 'Loja Um', inicio, fim, local: '', itens: ['Atendi clientes da loja.'] }])
+    expect(c.formacoes).toMatchObject([{ curso: 'Bacharelado em Letras', instituicao: 'Faculdade Teste', inicio, fim, situacao: /cursando|andamento/i.test(periodo) ? 'Em andamento' : '' }])
+    expect(avisos(c, ATS[0]).filter((a) => a.grave && /data/i.test(a.texto))).toEqual([])
+  })
+  it.each(['Telefone 9999-8888', 'Lei 8.112 - 1990', 'Versão 2.1 - 3.2', 'Turma 1-1200'])('"%s" não é período', (x) => { expect(lerPeriodo(x)).toBeUndefined() })
 })
