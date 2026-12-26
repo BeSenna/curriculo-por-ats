@@ -594,3 +594,40 @@ test('arquivo do LibreOffice: explica como salvar em Word', async ({ page }) => 
   await comecar(page, { name: 'curriculo.odt', mimeType: 'application/vnd.oasis.opendocument.text', buffer: Buffer.from('x') })
   await expect(page.getByRole('alert')).toContainText('Salvar como, escolha "Documento do Word (.docx)"')
 })
+
+test('soltar o arquivo em qualquer ponto da home funciona, e o formato é explicado antes de tudo', async ({ page }) => {
+  const soltar = (onde: string, nome: string, dados = 'eA==') => page.evaluate(([onde, nome, dados]) => {
+    const t = new DataTransfer()
+    t.items.add(new File([Uint8Array.from(atob(dados), (c) => c.charCodeAt(0))], nome))
+    const e = document.querySelector(onde)!
+    for (const tipo of ['dragenter', 'dragover', 'drop']) e.dispatchEvent(new DragEvent(tipo, { bubbles: true, cancelable: true, dataTransfer: t }))
+  }, [onde, nome, dados])
+  const pdf = readFileSync(layout('lateral.pdf')).toString('base64')
+  await page.goto('/')
+  await expect(page.locator('#arquivo')).toBeAttached()
+  // Sem escolher área e plataforma: a explicação do formato vem primeiro.
+  for (const onde of ['h1', 'label[for=arquivo]', 'footer']) {
+    await page.reload()
+    await expect(page.locator('#arquivo')).toBeAttached()
+    await soltar(onde, 'curriculo.odt')
+    await expect(page.getByRole('alert')).toContainText('formato do LibreOffice')
+  }
+  await soltar('h1', 'curriculo.pdf', pdf)
+  await expect(page.getByRole('alert')).toContainText('Escolha a área e a plataforma')
+  // Em outra página do site, soltar não faz nada.
+  await page.locator('#area').selectOption('vendas')
+  await page.locator('#ats').selectOption('gupy')
+  await page.getByRole('link', { name: 'Como usar', exact: true }).click()
+  await soltar('footer', 'curriculo.pdf', pdf)
+  await page.waitForTimeout(800)
+  await page.getByRole('link', { name: 'Meu currículo', exact: true }).click()
+  await expect(page.locator('#nome')).toHaveCount(0)
+  // Fora da área tracejada, abre normalmente, uma vez só.
+  await soltar('h1', 'curriculo.pdf', pdf)
+  await expect(page.locator('#nome')).toHaveValue('Paula Teste Ramos')
+  // Com o currículo aberto, soltar outro arquivo não apaga a edição.
+  await page.locator('#nome').fill('Nome Editado')
+  await soltar('footer', 'curriculo.pdf', pdf)
+  await page.waitForTimeout(800)
+  await expect(page.locator('#nome')).toHaveValue('Nome Editado')
+})

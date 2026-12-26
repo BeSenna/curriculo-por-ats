@@ -1,7 +1,7 @@
 import { ParteAusente } from '../dominio/carregar'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { curriculoVazio, type Curriculo } from '../dominio/curriculo'
-import { lerArquivo } from '../leitura/arquivo'
+import { formatoRecusado, lerArquivo } from '../leitura/arquivo'
 import { AREAS, ATS, atsPeloEndereco } from '../regras/dados'
 
 /** `arquivo`: veio de um envio, e não de um currículo em branco. */
@@ -20,18 +20,30 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
 
   const abrir = async (arquivo?: File) => {
     if (!arquivo || lendo) return // um arquivo por vez
+    // Se o arquivo não serve, não adianta pedir a área antes.
+    const recusa = formatoRecusado(arquivo.name)
+    if (recusa) { setAntiga(false); setErro(recusa); return }
     if (!escolheu) { pedirEscolha('Escolha a área e a plataforma antes de enviar o arquivo.'); return }
     setErro(''); setAntiga(false); setLendo(arquivo.name)
     try { pronto({ ...(await lerArquivo(arquivo)), arquivo: true }) }
     catch (e) { if (e instanceof ParteAusente) setAntiga(true); else setErro(e instanceof Error && /^(Este|O arquivo|Formato|Não encontrei)/.test(e.message) ? e.message : 'Não consegui ler este arquivo. Ele pode estar protegido por senha ou danificado. Tente em Word ou preencha à mão.') }
     finally { setLendo('') }
   }
+  // Soltar em qualquer lugar da página vale: errar a área tracejada por pouco não pode parecer defeito.
+  const caixa = useRef<HTMLElement>(null)
+  const abrirAtual = useRef(abrir)
+  useEffect(() => { abrirAtual.current = abrir })
+  useEffect(() => {
+    const solta = (e: DragEvent) => { if (caixa.current?.offsetParent) void abrirAtual.current(e.dataTransfer?.files[0]) } // só com a home visível
+    window.addEventListener('drop', solta)
+    return () => window.removeEventListener('drop', solta)
+  }, [])
   /** Avisa e leva ao primeiro campo que falta. */
   const pedirEscolha = (texto: string) => { setErro(texto); setFalta(true); document.getElementById(area ? 'ats' : 'area')?.focus() }
   const semArquivo = () => (escolheu ? pronto({ curriculo: curriculoVazio(), avisos: [], sobras: [] }) : pedirEscolha('Escolha a área e a plataforma antes de continuar.'))
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+    <main ref={caixa} className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
       <h1 className="text-3xl leading-tight font-bold text-balance sm:text-4xl">Organize seu currículo para a plataforma da vaga</h1>
       <p className="mt-3 text-lg text-suave text-pretty">Envie o currículo que você já tem, confira os campos e baixe em Word, PDF ou LaTeX. É gratuito, e o arquivo não sai do seu aparelho.</p>
       <p className="mt-3 text-pretty">As sugestões se baseiam na documentação pública das plataformas e em boas práticas de currículo. Elas não garantem entrevista nem contratação.</p>
@@ -63,7 +75,7 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
         <h2 id="t-arq" className="text-xl font-bold">Seu currículo</h2>
         <label htmlFor="arquivo"
           onDragOver={(e) => { e.preventDefault(); setSobre(true) }} onDragLeave={() => setSobre(false)}
-          onDrop={(e) => { e.preventDefault(); setSobre(false); void abrir(e.dataTransfer.files[0]) }}
+          onDrop={(e) => { e.preventDefault(); setSobre(false); }}
           className={`mt-4 flex min-h-36 flex-col items-center justify-center rounded-lg border-2 border-dashed p-5 text-center focus-within:border-area ${sobre ? 'border-area bg-area-claro' : 'border-borda hover:border-tinta'}`}>
           <span className="text-lg font-bold">{lendo ? `Lendo ${lendo}` : 'Escolher arquivo PDF ou Word'}</span>
           <span className="mt-1 text-suave">{lendo ? 'Leva alguns segundos.' : 'ou arraste para cá, até 10 MB'}</span>
