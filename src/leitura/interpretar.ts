@@ -8,6 +8,21 @@ import { EMAIL, LINK, REGISTRO, TELEFONE, TITULOS_LIDOS, grauDe, lerCidade, ehEm
 const pontas = (s: string) => s.replace(/^[\s|,;:·–—•-]+|[\s|,;:·–—-]+$/g, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim()
 const partes = (s: string) => s.split(/\s*\|\s*|\s+[–—-]\s+/).map(pontas).filter(Boolean)
 
+/** Mesma aparência: tamanho, negrito, maiúsculas e estilo do Word. */
+const caixaAlta = (l: LinhaLida) => l.texto === l.texto.toUpperCase()
+const igual = (a: LinhaLida, b: LinhaLida) => Math.abs(a.tamanho - b.tamanho) < 0.3 && a.negrito === b.negrito && !!a.titulo === !!b.titulo && caixaAlta(a) === caixaAlta(b)
+
+/** Subtítulos que aparecem dentro de um emprego. Sozinhos na linha, não são item nem cabeçalho. */
+const SUBTITULO = /^(principais )?(atividades|atribuicoes|responsabilidades|realizacoes|conquistas|resultados|destaques|entregas|projetos|links|achievements|activities|responsibilities)( (realizadas|principais|alcancados|obtidos))?$/
+
+/** Uma linha sem fim deixaria as comparações lentas. Um parágrafo de currículo não chega a 4 mil letras. */
+const LINHA_MAXIMA = 4000
+const partirLinha = (l: LinhaLida): LinhaLida[] => {
+  const texto = limparTexto(l.texto).replace(/\s+/g, ' ').trim()
+  if (texto.length <= LINHA_MAXIMA) return texto ? [{ ...l, texto }] : []
+  return Array.from({ length: Math.ceil(texto.length / LINHA_MAXIMA) }, (_, i) => ({ ...l, texto: texto.slice(i * LINHA_MAXIMA, (i + 1) * LINHA_MAXIMA).trim() })).filter((x) => x.texto)
+}
+
 /** Nome da seção, se a linha for um título. */
 function secaoDaLinha(l: LinhaLida, corpo: number): { secao: Secao; titulo: string; erro?: boolean } | undefined {
   if (l.marcador || l.texto.length > 48) return undefined
@@ -77,7 +92,7 @@ function registros(ls: LinhaLida[], porDestaque: boolean): Registro[] {
   let atual: Registro | undefined
   const novo = () => { atual = { cabeca: [], itens: [] }; r.push(atual) }
   ls.forEach((l, i) => {
-    if (/^(principais )?(atividades|atribui[cç][oõ]es|responsabilidades|realiza[cç][oõ]es)( realizadas| principais)?:?$/i.test(l.texto)) return
+    if (l.texto.length < 48 && SUBTITULO.test(normal(l.texto))) return
     // "Empresa — o que ela faz | Cidade" pode ser longa, mas ainda é cabeçalho.
     const empresaECidade = !l.marcador && !!atual && !atual.itens.length && atual.cabeca.length === 1 && CIDADE_A_DIREITA.test(l.texto)
     if (l.marcador || (atual && ROTULO_DE_ITEM.test(l.texto)) || (fraseLonga(l) && !empresaECidade)) {
@@ -336,22 +351,20 @@ function lerTopo(lidas: LinhaLida[], d: Documento, c: Curriculo, corpo: number) 
  * Sem isso, uma seção desconhecida entraria no fim da anterior.
  */
 function titulosPelaAparencia(ls: LinhaLida[], corpo: number): Set<LinhaLida> {
-  const caixaAlta = (l: LinhaLida) => l.texto === l.texto.toUpperCase()
   const conhecidos = ls.filter((l) => secaoDaLinha(l, corpo))
   const achados = new Set<LinhaLida>()
-  const igual = (a: LinhaLida, b: LinhaLida) => Math.abs(a.tamanho - b.tamanho) < 0.3 && a.negrito === b.negrito && !!a.titulo === !!b.titulo && caixaAlta(a) === caixaAlta(b) && Math.abs(a.x - b.x) < 3
   let primeira: LinhaLida | undefined // primeira linha da seção em que estamos
   ls.forEach((l, i) => {
     const antes = ls[i - 1]
     const depois = ls[i + 1]
     if (antes && conhecidos.includes(antes)) primeira = l
     // Se a seção já começa com uma linha assim, é o jeito de escrever os itens dela, como nomes de projetos.
-    if (primeira && primeira !== l && igual(primeira, l)) return
+    if (primeira && primeira !== l && igual(primeira, l) && Math.abs(primeira.x - l.x) < 3) return
     if (l.marcador || !antes || !depois || conhecidos.includes(l) || conhecidos.includes(antes) || conhecidos.includes(depois)) return
     if (l.texto.length > 40 || l.texto.split(' ').length > 5 || !/\p{L}{4}/u.test(l.texto) || /[\d|@:;,.]/.test(l.texto) || CONTATO.test(normal(l.texto))) return
     if (pareceCargo(l.texto) || pareceEmpresa(l.texto) || pareceInstituicao(l.texto) || pareceCurso(l.texto) || situacaoDe(l.texto)) return
     if (ls.slice(i + 1, i + 3).some((p) => lerPeriodo(p.texto))) return // nome de empresa, com o período logo abaixo
-    const iguais = conhecidos.filter((c) => igual(c, l))
+    const iguais = conhecidos.filter((c) => igual(c, l) && Math.abs(c.x - l.x) < 3)
     if (iguais.length < 2 || iguais.length < conhecidos.length * 0.5) return
     // Precisa se destacar do texto comum, e ter o mesmo respiro acima.
     if (!caixaAlta(l) && l.tamanho <= corpo * 1.08 && !l.titulo) return
@@ -381,7 +394,7 @@ function linksEscondidos(d: Documento, c: Curriculo): string[] {
 
 /** Converte as linhas lidas em currículo. O que não couber em nenhum campo volta em `sobras`. */
 export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: string[]; sobras: string[] } {
-  const d = { ...lido, linhas: lido.linhas.map((l) => ({ ...l, texto: limparTexto(l.texto).trim() })).filter((l) => l.texto) }
+  const d = { ...lido, linhas: lido.linhas.flatMap(partirLinha) }
   const datasLidas: string[] = []
   // Só em cabeçalhos: o texto das descrições nunca muda.
   d.linhas = d.linhas.map((l) => {
@@ -408,9 +421,12 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     else todas.push(l)
   }
   const desconhecidos = titulosPelaAparencia(todas, corpo)
+  const titulos = todas.filter((l) => !SUBTITULO.test(normal(l.texto)) && secaoDaLinha(l, corpo))
+  /** "Conquistas" ou "Projetos" dentro de um emprego, com outra aparência que a dos títulos de seção. */
+  const subtitulo = (l: LinhaLida) => blocos.at(-1)!.secao === 'experiencia' && blocos.at(-1)!.linhas.some((x) => lerPeriodo(x.texto)) && l.texto.length < 48 && SUBTITULO.test(normal(l.texto)) && !titulos.some((t) => igual(t, l))
   for (const l of todas) {
     // Antes da primeira seção conhecida ainda é o topo: nome, cargo e contatos.
-    const s = secaoDaLinha(l, corpo) ?? (desconhecidos.has(l) && blocos.length > 1 ? { secao: 'extras' as const, titulo: pontas(l.texto), desconhecido: true } : undefined)
+    const s = subtitulo(l) ? undefined : secaoDaLinha(l, corpo) ?? (desconhecidos.has(l) && blocos.length > 1 ? { secao: 'extras' as const, titulo: pontas(l.texto), desconhecido: true } : undefined)
     if (!s && (CONTATO.test(normal(l.texto)) || (!achouNome && l.tamanho > corpo * 1.3 && l.tamanho >= maior - 0.3))) {
       achouNome ||= !CONTATO.test(normal(l.texto))
       if (blocos.at(-1)!.secao !== 'topo') blocos.push({ secao: 'topo', titulo: '', linhas: [] })

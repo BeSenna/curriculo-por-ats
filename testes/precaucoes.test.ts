@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { curriculoVazio, type Curriculo } from '../src/dominio/curriculo'
 import { consertarDatas, dataImpossivel, lerPeriodo } from '../src/leitura/datas'
+import { interpretar } from '../src/leitura/interpretar'
 import { avisos } from '../src/regras/avisos'
 import { ATS, buscarArea } from '../src/regras/dados'
 import { suspeitas } from '../src/regras/suspeitas'
@@ -49,5 +50,45 @@ describe('conteúdo na seção errada', () => {
   })
   it('nenhum dos 276 modelos gera aviso grave', () => {
     for (const m of modelos) for (const ats of ATS) expect(avisos(ats.datasCompletas ? m.comDias : m.curriculo, ats, buscarArea(m.area)).filter((a) => a.grave), `${m.area} ${ats.nome}`).toEqual([])
+  })
+})
+
+describe('linhas gigantes não travam', () => {
+  const l = (texto: string) => ({ texto, negrito: true, tamanho: 10, marcador: false, x: 0, ocupa: 1, salto: 2 })
+  it.each([['números', '1'.repeat(140_000)], ['letras', 'a'.repeat(140_000)], ['pontos', 'a.'.repeat(70_000)], ['mês e espaços', `jan${' '.repeat(140_000)}x`], ['rótulo e espaços', `Cargo:${' '.repeat(140_000)}x`]])('%s', (_, t) => {
+    const inicio = performance.now()
+    for (const secao of ['EXPERIÊNCIA', 'FORMAÇÃO', 'IDIOMAS']) interpretar({ linhas: ['Ana Teste', secao, t].map(l), links: [], avisos: [] })
+    expect(performance.now() - inicio).toBeLessThan(6000)
+  })
+  it('um parágrafo longo continua inteiro', () => {
+    const t = Array.from({ length: 1500 }, (_, i) => `palavra${i}`).join(' ')
+    const { curriculo } = interpretar({ linhas: ['Ana Teste', 'RESUMO', t].map(l), links: [], avisos: [] })
+    expect(curriculo.resumo.replace(/ /g, '')).toBe(t.replace(/ /g, ''))
+  })
+})
+
+describe('subtítulos dentro de um emprego', () => {
+  const l = (texto: string, p = {}) => ({ texto, negrito: false, tamanho: 10, marcador: false, x: 0, ocupa: 0.4, salto: 1.3, ...p })
+  const t = (texto: string) => l(texto, { negrito: true, salto: 2.4 })
+  const ler = (sub: ReturnType<typeof l>, projetos = false) => interpretar({ links: [], avisos: [], linhas: [l('Ana Teste', { tamanho: 20, negrito: true, salto: 9 }), t('EXPERIÊNCIA'),
+    l('Analista | Loja Um | 01/2022 - Atual', { negrito: true, salto: 1.9 }), l('Atendi clientes da loja.', { marcador: true }), sub, l('Reduzi o prazo em 10%.', { marcador: true }),
+    l('Vendedora | Loja Dois | 01/2020 - 12/2021', { negrito: true, salto: 1.9 }), l('Vendi roupas na loja.', { marcador: true }),
+    ...(projetos ? [t('PROJETOS'), l('Agenda Escolar', { negrito: true }), l('Organiza as aulas.', { marcador: true })] : []), t('FORMAÇÃO'), l('Bacharelado em Letras | Faculdade Teste | 2015 - 2019')] }).curriculo
+  it.each(['Conquistas', 'Conquistas:', 'Realizações', 'Principais realizações:', 'Destaques', 'Resultados:', 'Projetos:', 'Links', 'Atividades', 'Principais Resultados'])('"%s" não engole o emprego seguinte', (sub) => {
+    for (const negrito of [true, false]) {
+      const c = ler(l(sub, { negrito }))
+      expect(c.experiencias.map((e) => [e.empresa, e.itens.length])).toEqual([['Loja Um', 2], ['Loja Dois', 1]])
+      expect([c.extras, c.projetos]).toEqual([[], []])
+    }
+  })
+  it('a seção Projetos de verdade continua sendo seção', () => {
+    const c = ler(l('Projetos:', { negrito: true }), true)
+    expect([c.experiencias.length, c.projetos.map((p) => p.nome)]).toEqual([2, ['Agenda Escolar']])
+  })
+  it('emprego perdido em outra seção gera aviso', () => { expect(com({ extras: [{ titulo: 'Conquistas', itens: ['Vendedora | Loja Dois | 01/2020 - 12/2021'] }] })).toEqual(['extras-0-itens']) })
+  it('autônomo sem empresa não é grave', () => {
+    const e = { empresa: '', inicio: '01/2022', fim: 'Atual', local: '', itens: ['Atendi clientes.'] }
+    const graves = (cargo: string) => avisos({ ...modelos[0].curriculo, experiencias: [{ ...e, cargo }] }, ATS[0]).filter((a) => a.grave).length
+    expect([graves('Designer Freelancer'), graves('Designer')]).toEqual([0, 1])
   })
 })

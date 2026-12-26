@@ -1,10 +1,12 @@
-import { createContext, use, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, use, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Controller, FormProvider, useFieldArray, useForm, useFormContext, useWatch } from 'react-hook-form'
 import { curriculoSchema, type Curriculo, type Secao } from '../dominio/curriculo'
 import { avisos as calcular, type Aviso } from '../regras/avisos'
 import { AREAS, ATS, buscarArea, buscarAts, type Area, type Ats } from '../regras/dados'
 import { montar } from '../regras/montar'
+import { ParteAusente } from '../dominio/carregar'
 import { baixar } from '../saida/baixar'
+import { carregarPdf, carregarWord, prepararDownload } from '../saida/geradores'
 import { Folha } from './Folha'
 import type { Lido } from './Inicio'
 
@@ -12,6 +14,8 @@ type Props = { lido: Lido; area: string; ats: string; mudarArea: (v: string) => 
 
 type Tipo = 'docx' | 'pdf' | 'tex'
 const NOMES: Record<Tipo, string> = { docx: 'Word (.docx)', pdf: 'PDF', tex: 'LaTeX (.tex)' }
+
+const ANTIGA = 'Uma parte do site não carregou: ele pode ter sido atualizado depois que você abriu esta página, ou a internet falhou. Word e PDF podem não baixar. Se ainda não editou, recarregue a página e envie o currículo de novo. Se já editou, baixe antes em LaTeX, que continua funcionando, ou copie os seus textos.'
 
 /** Campos com algo grave, para destacar. */
 const ComErro = createContext<ReadonlySet<string>>(new Set())
@@ -161,13 +165,16 @@ export function Editor({ lido, area: slug, ats: id, mudarArea, mudarAts, voltar 
   /** A seção aparece se a plataforma usa ou se já tem conteúdo, para nada ficar escondido. */
   const usa = (s: 'objetivo' | 'competencias' | 'disponibilidade') => ats.ordem.includes(s) || (s === 'disponibilidade' && area.disponibilidadeSempre) || [c[s]].flat().some((t) => t.trim())
 
+  // Sem esperar o clique: se o site for atualizado durante a edição, o download continua funcionando.
+  useEffect(() => { let aqui = true; void prepararDownload().then((deu) => { if (aqui && !deu) setErro(ANTIGA) }); return () => { aqui = false } }, [])
+
   const gerar = async (tipo: Tipo) => {
     setErro(''); setBaixado(`Gerando ${NOMES[tipo]}.`); setOcupado(tipo)
     try {
-      const b = tipo === 'tex' ? new Blob([(await import('../saida/latex')).gerarLatex(linhas, ats, c.nome)], { type: 'text/x-tex' }) : tipo === 'docx' ? await (await import('../saida/word')).gerarWord(linhas, ats, c.nome) : await (await import('../saida/pdf')).gerarPdf(linhas, ats, c.nome)
+      const b = tipo === 'tex' ? new Blob([(await import('../saida/latex')).gerarLatex(linhas, ats, c.nome)], { type: 'text/x-tex' }) : tipo === 'docx' ? await (await carregarWord()).gerarWord(linhas, ats, c.nome) : await (await carregarPdf()).gerarPdf(linhas, ats, c.nome)
       await baixar(b, `${nomeDoArquivo(c, ats)}.${tipo}`)
       setBaixado(`Arquivo ${NOMES[tipo]} pronto.`)
-    } catch { setBaixado(''); setErro('Não consegui gerar o arquivo. Confira sua internet e tente de novo, ou use outro formato. Não recarregue a página: isso apaga o que você preencheu.') }
+    } catch (e) { setBaixado(''); setErro(e instanceof ParteAusente ? ANTIGA : 'Não consegui gerar o arquivo. Confira sua internet e tente de novo, ou use outro formato. Não recarregue a página: isso apaga o que você preencheu.') }
     finally { setOcupado('') }
   }
   const pergunta = useRef<HTMLDialogElement>(null)

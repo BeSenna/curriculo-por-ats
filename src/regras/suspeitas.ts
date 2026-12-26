@@ -27,6 +27,11 @@ export function suspeitas(c: Curriculo): { texto: string; campo: string }[] {
     if (x) troca(nome, x, campo)
   }
 
+  c.extras.forEach((e, i) => {
+    const x = e.itens.find((t) => t.length < 130 && lerPeriodo(t) && pareceCargo(t))
+    if (x) troca(`A seção "${cortar(e.titulo)}"`, x, `extras-${i}-itens`)
+  })
+
   c.experiencias.forEach((e, i) => {
     const nome = e.cargo.trim() || e.empresa.trim() || `experiência ${i + 1}`
     const x = e.itens.find((t) => tituloPerdido(t.trim()) || (t.length < 110 && !/[.;]$/.test(t.trim()) && lerPeriodo(t) && pareceCargo(t)))

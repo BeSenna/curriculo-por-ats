@@ -34,8 +34,11 @@ export function definicaoPdf(linhas: Linha[], ats: Ats, autor: string): TDocumen
   }
 }
 
+/** A biblioteca e a fonte. O navegador guarda na memória depois da primeira vez. */
+export const carregarFontes = () => Promise.all([import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts')])
+
 export async function gerarPdf(linhas: Linha[], ats: Ats, autor: string): Promise<Blob> {
-  const [{ default: pdfMake }, { default: fontes }] = await Promise.all([import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts')])
+  const [{ default: pdfMake }, { default: fontes }] = await carregarFontes()
   const p = pdfMake as unknown as { addVirtualFileSystem?: (v: unknown) => void; createPdf: (d: TDocumentDefinitions) => { getBlob: (cb?: (b: Blob) => void) => Promise<Blob> | void } }
   p.addVirtualFileSystem?.(fontes)
   const doc = p.createPdf(definicaoPdf(linhas, ats, autor))

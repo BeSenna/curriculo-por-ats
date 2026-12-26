@@ -472,3 +472,42 @@ test('no celular, "Corrigir agora" volta para a aba de edição', async ({ page 
   await expect(page.locator('#experiencias-0-empresa')).toBeFocused()
   await expect(page.locator('#experiencias-0-empresa')).toBeInViewport()
 })
+
+test('site atualizado com a página aberta: o envio explica e não culpa o arquivo', async ({ page }) => {
+  for (const arq of ['lateral.pdf', 'tabela.docx']) {
+    await page.goto('/')
+    await page.locator('#area').selectOption('vendas')
+    await page.locator('#ats').selectOption('abler')
+    // Os arquivos antigos somem do servidor.
+    await page.context().route('**/assets/*.js', (r) => r.fulfill({ status: 404, body: '' }))
+    await page.setInputFiles('#arquivo', layout(arq))
+    await expect(page.getByRole('alert')).toContainText('Seu arquivo não tem problema')
+    await page.context().unroute('**/assets/*.js')
+    await page.getByRole('button', { name: 'Recarregar a página' }).click()
+    await expect(page.locator('#area')).toHaveValue('')
+    await page.locator('#area').selectOption('vendas')
+    await page.locator('#ats').selectOption('abler')
+    await page.setInputFiles('#arquivo', layout(arq))
+    await expect(page.locator('#nome')).not.toHaveValue('')
+  }
+})
+
+test('site atualizado durante a edição: Word, PDF e LaTeX continuam baixando', async ({ page }) => {
+  const prontos = Promise.all([page.waitForResponse(/assets\/word-/), page.waitForResponse(/assets\/vfs_fonts-/)])
+  await comecar(page, layout('lateral.pdf'))
+  await prontos
+  await page.waitForTimeout(500)
+  await page.context().route('**/assets/*.js', (r) => r.fulfill({ status: 404, body: '' }))
+  for (const f of ['Word (.docx)', 'PDF', 'LaTeX (.tex)']) await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: `Baixar ${f}` }).click()])
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('se os geradores não carregam, avisa no começo da edição', async ({ page }) => {
+  await page.goto('/')
+  await page.route(/assets\/word-/, (r) => r.fulfill({ status: 404, body: '' }))
+  await page.locator('#area').selectOption('vendas')
+  await page.locator('#ats').selectOption('abler')
+  await page.setInputFiles('#arquivo', layout('lateral.pdf'))
+  await expect(page.getByRole('alert')).toContainText('Se ainda não editou, recarregue a página')
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar LaTeX (.tex)' }).click()])
+})

@@ -4,9 +4,9 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const INGLES: Record<string, string> = { feb: 'fev', apr: 'abr', may: 'mai', aug: 'ago', sep: 'set', oct: 'out', dec: 'dez' }
 
 const MES = '(?:jan(?:eiro|uary)?|fev(?:ereiro)?|feb(?:ruary)?|mar(?:[cç]o|ch)?|abr(?:il)?|apr(?:il)?|mai(?:o)?|may|jun(?:ho|e)?|jul(?:ho|y)?|ago(?:sto)?|aug(?:ust)?|set(?:embro)?|sep(?:tember)?|out(?:ubro)?|oct(?:ober)?|nov(?:embro|ember)?|dez(?:embro)?|dec(?:ember)?)\\.?'
-const DATA = `(?:\\d{1,2}/\\d{1,2}/\\d{4}|\\d{1,2}[/.]\\d{4}|${MES}\\s*(?:/|-|de|,)?\\s*\\d{4}|(?:19|20)\\d{2})`
+const DATA = `(?:\\d{1,2}/\\d{1,2}/\\d{4}|\\d{1,2}[/.]\\d{4}|${MES}\\s{0,4}(?:/|-|de|,)?\\s{0,4}\\d{4}|(?:19|20)\\d{2})`
 const AGORA = '(?:atual(?:mente)?|(?:o |at[eé] o )?(?:presente|momento)|hoje|present|current|now)'
-export const PERIODO = new RegExp(`(?<![\\d\\p{L}])(${DATA})\\s*(?:-|–|—|a|à|até|to|ate)\\s*(${DATA}|${AGORA})(?![\\d\\p{L}])`, 'iu')
+export const PERIODO = new RegExp(`(?<![\\d\\p{L}])(${DATA})\\s{0,4}(?:-|–|—|a|à|até|to|ate)\\s{0,4}(${DATA}|${AGORA})(?![\\d\\p{L}])`, 'iu')
 export const DATA_SOLTA = new RegExp(`(?<![\\d\\p{L}/])(${DATA})(?![\\d\\p{L}])`, 'iu')
 
 /** Padroniza para MM/AAAA. Mantém o dia quando existe e não inventa o mês quando falta. */
@@ -26,13 +26,13 @@ export function padronizar(bruta: string): string {
 }
 
 /** Data escrita com erro, como "11/20224" ou "03/22". Só vale ao lado de outra data ou de "Atual". */
-const DATA_ERRADA = `(?:\\d{1,2}[/.]\\d{2,6}|${MES}\\s*(?:/|-|de)?\\s*\\d{2,6})`
-const PERIODO_ERRADO = new RegExp(`(?<![\\d\\p{L}/])(${DATA}|${DATA_ERRADA})\\s*[-–—]\\s*(${DATA}|${DATA_ERRADA}|${AGORA})(?![\\d\\p{L}/])`, 'iu')
+const DATA_ERRADA = `(?:\\d{1,2}[/.]\\d{2,6}|${MES}\\s{0,4}(?:/|-|de)?\\s{0,4}\\d{2,6})`
+const PERIODO_ERRADO = new RegExp(`(?<![\\d\\p{L}/])(${DATA}|${DATA_ERRADA})\\s{0,4}[-–—]\\s{0,4}(${DATA}|${DATA_ERRADA}|${AGORA})(?![\\d\\p{L}/])`, 'iu')
 
 export function lerPeriodo(t: string): { inicio: string; fim: string; bruto: string } | undefined {
   const m = t.match(PERIODO)
   if (m) return { inicio: padronizar(m[1]), fim: padronizar(m[2]), bruto: m[0] }
-  const desde = t.match(new RegExp(`(?:desde|in[ií]cio:?)\\s*(${DATA})`, 'iu'))
+  const desde = t.match(new RegExp(`(?:desde|in[ií]cio:?)\\s{0,4}(${DATA})`, 'iu'))
   if (desde) return { inicio: padronizar(desde[1]), fim: 'Atual', bruto: desde[0] }
   // Devolve como está escrito, para a pessoa corrigir. "Nota 9/10 - 10/10" não é data: falta um ano ou "Atual".
   const errado = t.match(PERIODO_ERRADO)
@@ -64,7 +64,7 @@ export function consertarDatas(linha: string): { texto: string; mudou: { de: str
       const achados = new Set(MESES_LONGOS.filter(([x]) => quaseIgual(m, x)).map(([, n]) => n))
       return achados.size === 1 ? troca(tudo, `${String([...achados][0]).padStart(2, '0')}/${ano}`) : tudo
     })
-    .replace(new RegExp(`(?<![\\d\\p{L}/])(${MES})\\s*(?:/|-|de)?\\s*'?(\\d{2})(?![\\d/])(?=\\s*(?:[-–—|)]|$))`, 'giu'), (tudo, mes: string, ano: string) => troca(tudo, padronizar(`${mes} ${seculo(ano)}`)))
+    .replace(new RegExp(`(?<![\\d\\p{L}/])(${MES})\\s{0,4}(?:/|-|de)?\\s{0,4}'?(\\d{2})(?![\\d/])(?=\\s{0,4}(?:[-–—|)]|$))`, 'giu'), (tudo, mes: string, ano: string) => troca(tudo, padronizar(`${mes} ${seculo(ano)}`)))
     .replace(/(?<![\d/])(0?[1-9]|1[0-2])\/(\d{2})(?![\d/])/g, (tudo, mes: string, ano: string) => (+ano > 12 ? troca(tudo, `${mes.padStart(2, '0')}/${seculo(ano)}`) : tudo)) // "03/10" pode ser dia e mês
     .replace(/(\d{4}\s*[-–—]\s*)(\p{L}{4,9})(?=\s*(?:[|)]|$))/u, (tudo, antes: string, fim: string) => {
       const f = normal(fim)

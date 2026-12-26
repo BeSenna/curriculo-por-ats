@@ -1,3 +1,4 @@
+import { ParteAusente } from '../dominio/carregar'
 import { useState } from 'react'
 import { curriculoVazio, type Curriculo } from '../dominio/curriculo'
 import { lerArquivo } from '../leitura/arquivo'
@@ -13,15 +14,16 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
   const [erro, setErro] = useState('')
   const [falta, setFalta] = useState(false)
   const [sobre, setSobre] = useState(false)
+  const [antiga, setAntiga] = useState(false)
   const achada = endereco.trim() ? atsPeloEndereco(endereco) : undefined
   const escolheu = area && ats
 
   const abrir = async (arquivo?: File) => {
     if (!arquivo || lendo) return // um arquivo por vez
     if (!escolheu) { pedirEscolha('Escolha a área e a plataforma antes de enviar o arquivo.'); return }
-    setErro(''); setLendo(arquivo.name)
+    setErro(''); setAntiga(false); setLendo(arquivo.name)
     try { pronto({ ...(await lerArquivo(arquivo)), arquivo: true }) }
-    catch (e) { setErro(e instanceof Error && /^(Este|O arquivo|Formato|Não encontrei)/.test(e.message) ? e.message : 'Não consegui ler este arquivo. Ele pode estar protegido por senha ou danificado. Tente em Word ou preencha à mão.') }
+    catch (e) { if (e instanceof ParteAusente) setAntiga(true); else setErro(e instanceof Error && /^(Este|O arquivo|Formato|Não encontrei)/.test(e.message) ? e.message : 'Não consegui ler este arquivo. Ele pode estar protegido por senha ou danificado. Tente em Word ou preencha à mão.') }
     finally { setLendo('') }
   }
   /** Avisa e leva ao primeiro campo que falta. */
@@ -69,6 +71,12 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
         </label>
         <p role="status" className="sr-only">{lendo && `Lendo ${lendo}. Leva alguns segundos.`}</p>
         {erro && <p id="erro-inicio" role="alert" className="mt-3 rounded-md bg-falta-claro px-4 py-3 text-falta">{erro}</p>}
+        {antiga && (
+          <div role="alert" className="mt-3 rounded-md bg-falta-claro px-4 py-3 text-falta">
+            <p>Seu arquivo não tem problema: uma parte do site não carregou. Ele pode ter sido atualizado depois que você abriu esta página, ou a internet falhou. Recarregue e envie de novo.</p>
+            <button type="button" className="botao-leve mt-3 text-tinta" onClick={() => location.reload()}>Recarregar a página</button>
+          </div>
+        )}
         <button type="button" className="botao-leve mt-4 disabled:opacity-50" disabled={!!lendo} onClick={semArquivo}>Preencher do zero</button>
       </section>
     </main>

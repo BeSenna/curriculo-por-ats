@@ -48,7 +48,8 @@ export function avisos(c: Curriculo, ats: Ats, area?: Area): Aviso[] {
     if (!temTexto(e)) return
     const nome = e.cargo || e.empresa || `experiência ${i + 1}`
     if (!e.cargo.trim()) grave(`Falta o cargo em "${nome}".`, `experiencias-${i}-cargo`)
-    if (!e.empresa.trim()) grave(`Falta a empresa em "${nome}".`, `experiencias-${i}-empresa`)
+    // Quem trabalha por conta própria pode não ter empresa.
+    if (!e.empresa.trim()) (/aut[oôó]nom|freelanc|conta pr[oó]pria|profissional liberal/i.test(e.cargo) ? melhorar : grave)(`Falta a empresa em "${nome}".`, `experiencias-${i}-empresa`)
     if (!e.inicio.trim() || !e.fim.trim()) corrigir(`Falta o período em "${nome}".`, `experiencias-${i}-${e.inicio.trim() ? 'fim' : 'inicio'}`)
     else if (soAno(e.inicio) || soAno(e.fim)) corrigir(`Coloque o mês nas datas de "${nome}", no formato MM/AAAA.`, `experiencias-${i}-${soAno(e.inicio) ? 'inicio' : 'fim'}`)
     if (!e.itens.some((x) => x.trim())) melhorar(`Descreva o que você fez em "${nome}".`)

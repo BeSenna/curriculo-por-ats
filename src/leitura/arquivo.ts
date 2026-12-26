@@ -1,3 +1,4 @@
+import { carregar } from '../dominio/carregar'
 import { interpretar } from './interpretar'
 import type { Documento } from './linha'
 import { lerPdf } from './pdf'
@@ -20,7 +21,7 @@ type Fluxo = { on: (evento: string, f: (d: Uint8Array) => void) => Fluxo; pause:
  * um .docx de 1 MB pode esconder gigabytes e mentir sobre isso.
  */
 export async function passaDoLimite(dados: ArrayBuffer): Promise<boolean> {
-  const { default: JSZip } = await import('jszip')
+  const { default: JSZip } = await carregar(() => import('jszip'))
   const zip = await JSZip.loadAsync(dados)
   let total = 0
   let xml = 0
@@ -57,16 +58,16 @@ export async function lerArquivo(arquivo: File) {
   const aceito = /\.(pdf|docx)$/.test(nome)
   if (aceito && comeco.startsWith('PK')) {
     if (await passaDoLimite(dados)) throw new Error('O arquivo é grande demais depois de aberto. Tire as imagens, salve de novo e envie outra vez.')
-    const { default: mammoth } = await import('mammoth')
+    const { default: mammoth } = await carregar(() => import('mammoth'))
     return interpretar(semExagero(await lerWord(dados, mammoth as never, DOMParser)))
   }
   if (aceito && comeco.includes('%PDF')) {
-    const { lerEmSegundoPlano } = await import('./segundo-plano')
+    const { lerEmSegundoPlano } = await carregar(() => import('./segundo-plano'))
     const documento = await lerEmSegundoPlano(dados)
     if (documento) return interpretar(semExagero(documento))
     // Navegador sem segundo plano: lê junto com a tela.
-    const [pdfjs, trabalhador] = await Promise.all([import('pdfjs-dist/legacy/build/pdf.mjs'), // @ts-expect-error o módulo não publica tipos
-      import('pdfjs-dist/legacy/build/pdf.worker.mjs')])
+    const [pdfjs, trabalhador] = await carregar(() => Promise.all([import('pdfjs-dist/legacy/build/pdf.mjs'), // @ts-expect-error o módulo não publica tipos
+      import('pdfjs-dist/legacy/build/pdf.worker.mjs')]))
     ;(globalThis as Record<string, unknown>).pdfjsWorker = trabalhador
     return interpretar(semExagero(await lerPdf(dados, pdfjs as never, { verbosity: 0 })))
   }

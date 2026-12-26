@@ -15,6 +15,7 @@
       (function () {
         var t = null
         try { t = localStorage.getItem('tema') } catch (e) {}
+        if (t !== 'claro' && t !== 'escuro') t = null // outro site no mesmo endereço pode usar a mesma chave
         var a = {}
         try { a = JSON.parse(localStorage.getItem('acessibilidade')) || {} } catch (e) {}
         var d = document.documentElement.dataset
@@ -28,7 +29,7 @@
   <body>
     <div id="raiz">
       <!-- Some quando o sistema abre. Fica visível sem JavaScript ou em navegador muito antigo. -->
-      <p style="max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1.1rem/1.5 system-ui, sans-serif">Abrindo o Currículo por ATS. Se esta mensagem não sumir, atualize o navegador ou ative o JavaScript.</p>
+      <p style="max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1.1rem/1.5 system-ui, sans-serif">Abrindo o Currículo por ATS. Se esta mensagem não sumir, recarregue a página. Se continuar, atualize o navegador ou ative o JavaScript.</p>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

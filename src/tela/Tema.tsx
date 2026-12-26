@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 type Tema = 'claro' | 'escuro'
 const raiz = document.documentElement
-const escolhido = () => { try { return localStorage.getItem('tema') as Tema | null } catch { return null } }
+const escolhido = () => { try { const t = localStorage.getItem('tema'); return t === 'claro' || t === 'escuro' ? t : null } catch { return null } }
 
 /** Começa com o tema do aparelho. Só guarda a escolha de quem clica. O index.html aplica o tema antes da tela aparecer. */
 export function BotaoTema() {
