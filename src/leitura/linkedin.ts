@@ -52,6 +52,7 @@ const NIVEIS: [RegExp, string][] = [
   [/limited working/i, 'profissional limitado'], [/elementary/i, 'básico'],
 ]
 const idioma = (t: string) => {
+  if (t.length > 120) return t // não é um idioma, e a busca ficaria lenta
   const m = t.match(/^(.+?)\s*\((.+)\)$/)
   if (!m) return t
   const nivel = NIVEIS.find(([r]) => r.test(m[2]))?.[1] ?? m[2].replace(/^\p{Lu}(?=\p{Ll})/u, (x) => x.toLowerCase())
@@ -66,6 +67,9 @@ const nomeDoCurso = (t: string) => t.replace(/^((?:bacharelado|tecn[oó]logo|lic
 
 /** Junta os itens da barra lateral que ocupam mais de uma linha: neles o espaço acima é menor. */
 const itensDaLateral = (ls: LinhaLida[]) => ls.reduce<string[]>((r, l) => { if (r.length && l.salto < 1.45) r[r.length - 1] = unir(r.at(-1)!, l.texto); else r.push(l.texto); return r }, [])
+
+/** "São Paulo e Região", "Madrid, España", "Brasil". Um título como "Vendedora com foco em varejo, Loja" tem palavras minúsculas e não passa. */
+const LUGAR = /^(?=.*(,|[Rr]egi[aã]o|[Rr]egion|[Bb]ra[sz]il|[AaÁá]rea))\p{Lu}[\p{L}'.-]*((,)? (\p{Lu}[\p{L}'.-]*|d[aeo]s?|del|e|y|and|of)){0,8}$/u
 
 export function lerLinkedin(d: Documento, c: Curriculo): void {
   const blocos: { tipo: 'lateral' | 'secao' | 'nome'; titulo: string; linhas: LinhaLida[] }[] = []
@@ -92,7 +96,7 @@ export function lerLinkedin(d: Documento, c: Curriculo): void {
       const ls = b.linhas.map((l) => l.texto)
       // A última linha é o lugar. O que vem antes é o título, que pode ocupar mais de uma linha.
       const fim = ls.at(-1) ?? ''
-      const lugar = cidadePorExtenso(fim) ?? (/(,\s*\p{Lu}[\p{L} ]+$|regi[aã]o|region|\bbra[sz]il\b)/iu.test(fim) && fim.length < 60 && !/[|@]/.test(fim) ? fim : undefined)
+      const lugar = fim.length < 60 ? cidadePorExtenso(fim) ?? (LUGAR.test(fim) ? fim : undefined) : undefined
       if (lugar) { c.cidade = lugar; ls.pop() }
       c.titulo = ls.reduce((a, x) => (a ? unir(a, x) : x), '').replace(/\s*\|\s*/g, ' | ')
     } else if (/^(contato|contact|contacto)$/.test(t)) {
@@ -128,7 +132,7 @@ function lerEmpregos(ls: LinhaLida[], c: Curriculo) {
   for (const l of ls) {
     if (eh(l, EMPRESA)) {
       fecha()
-      empresa = antes && eh(antes, EMPRESA) ? unir(empresa, l.texto) : l.texto
+      empresa = antes && eh(antes, EMPRESA) && l.salto < 1.6 ? unir(empresa, l.texto) : l.texto
     } else if (eh(l, CARGO)) {
       if (antes && eh(antes, CARGO)) c.experiencias.at(-1)!.cargo = unir(c.experiencias.at(-1)!.cargo, l.texto)
       else { fecha(); c.experiencias.push({ cargo: l.texto, empresa, inicio: '', fim: '', local: '', itens: [] }); atual = { cabeca: [], corpo: [] } }
@@ -150,14 +154,16 @@ function lerCursos(ls: LinhaLida[], c: Curriculo) {
   const r: { instituicao: string; texto: string }[] = []
   let antes: LinhaLida | undefined
   for (const l of ls) {
-    if (eh(l, EMPRESA)) { if (antes && eh(antes, EMPRESA) && r.length) r.at(-1)!.instituicao = unir(r.at(-1)!.instituicao, l.texto); else r.push({ instituicao: l.texto, texto: '' }) }
+    if (eh(l, EMPRESA)) { if (antes && eh(antes, EMPRESA) && r.length && l.salto < 1.6) r.at(-1)!.instituicao = unir(r.at(-1)!.instituicao, l.texto); else r.push({ instituicao: l.texto, texto: '' }) }
     else if (r.length) r.at(-1)!.texto = r.at(-1)!.texto ? unir(r.at(-1)!.texto, l.texto) : l.texto
     antes = l
   }
   for (const { instituicao, texto } of r) {
-    const m = texto.match(/^(.*?)\s*·?\s*\(([^()]*\d{4}[^()]*)\)\s*$/)
-    const curso = nomeDoCurso((m ? m[1] : texto).trim())
-    const p = m && lerPeriodo(m[2])
-    c.formacoes.push({ curso, grau: grauDe(curso) ?? '', instituicao, inicio: p ? p.inicio : '', fim: p ? p.fim : m ? padronizar(m[2].trim()) : '', situacao: '' })
+    // As datas ficam no fim, entre parênteses. Olhar só o fim mantém a busca rápida.
+    const m = texto.slice(-90).match(/\(([^()]{4,80})\)\s*$/)
+    const temData = !!m && /\d{4}/.test(m[1])
+    const curso = nomeDoCurso((temData ? texto.slice(0, texto.length - m[0].length) : texto).replace(/[\s·]{1,9}$/, '').trim())
+    const p = temData ? lerPeriodo(m[1]) : undefined
+    c.formacoes.push({ curso, grau: grauDe(curso) ?? '', instituicao, inicio: p ? p.inicio : '', fim: p ? p.fim : temData ? padronizar(m[1].trim()) : '', situacao: '' })
   }
 }

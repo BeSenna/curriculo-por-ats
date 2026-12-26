@@ -272,7 +272,7 @@ function lerFormacoes(ls: LinhaLida[]): Formacao[] {
   const ficha = campos(ls)
   if (ficha) return ficha.map(({ campos: c }) => {
     const grau = c.grau ?? ''
-    const curso = !c.curso ? grau : grau && !normal(c.curso).startsWith(normal(grau)) ? `${grau} em ${c.curso}` : c.curso
+    const curso = !c.curso ? grau : grau && !grauDe(c.curso) && !normal(c.curso).startsWith(normal(grau)) ? `${grau} em ${c.curso}` : c.curso
     return { curso, grau, instituicao: c.instituicao ?? '', inicio: padronizar(c.inicio ?? ''), fim: padronizar(c.conclusao ?? c.termino ?? ''), situacao: c.situacao ?? (c.conclusao ? 'Concluído' : '') }
   })
   const f: Formacao[] = []
@@ -352,6 +352,10 @@ const REDE = /^(behance|dribbble|gitlab|kaggle|medium|instagram|facebook|twitter
 
 const ROTULO_NOME = /^nome( completo)?\s*:\s*/i
 
+const DADO_PESSOAL = /^(github|linkedin|portf[oó]lio|e-?mail|nome|cidade|localidade|bairro|cep|idade|nascimento|data de nascimento|estado civil|nacionalidade|naturalidade|fone|tel|cel|telefone|celular|whatsapp|endere[cç]o|brasileir[oa]|solteir[oa]|casad[oa]|\d+ anos)/i
+const naoEhContato = (p: string) => !REDE.test(p) && !PESSOAL.test(p) && !DADO_PESSOAL.test(p)
+const serveDeTitulo = (p: string) => naoEhContato(p) && p.length > 3 && p.length < 80 && /\p{L}{3}/u.test(p)
+
 function lerTopo(lidas: LinhaLida[], d: Documento, c: Curriculo, corpo: number) {
   const ls = lidas.map((l) => ({ ...l }))
   const tudo = d.linhas.map((l) => l.texto).join('\n')
@@ -382,14 +386,17 @@ function lerTopo(lidas: LinhaLida[], d: Documento, c: Curriculo, corpo: number) 
     const cidade = !c.cidade && lerCidade(resto)
     if (cidade) { c.cidade = cidade.texto.replace(/\s+,/g, ','); resto = resto.replace(cidade.bruto, '') }
     resto = resto.replace(EMAIL, '').replace(TELEFONE, '')
-    for (const p of resto.split('|').map(pontas).filter(Boolean)) {
+    // "Engenheira de Dados | Python | SQL": a linha toda é o título, se ela não tiver contato nenhum.
+    const ps = resto.split('|').map(pontas).filter(Boolean)
+    if (!c.titulo && ps.length > 1 && resto === l.texto && l.texto.length < 220 && serveDeTitulo(ps[0]) && ps.every((p) => naoEhContato(p) && !p.match(LINK) && !cidadePorExtenso(p))) { c.titulo = ps.join(' | '); continue }
+    for (const p of ps) {
       const u = p.match(LINK)
       const extenso = c.cidade || u ? undefined : cidadePorExtenso(p.replace(/^(cidade|localidade|endere[cç]o)\s*:\s*/i, ''))
       if (extenso) { c.cidade = extenso; continue }
       if (u && /^(portf[oó]lio|lattes|site|blog|orcid)\s*:/i.test(p)) links.push(p)
       else if (u) u.forEach(guarda)
       else if (/^(orcid|lattes|cnh)\b/i.test(p)) links.push(p)
-      else if (!c.titulo && !REDE.test(p) && !PESSOAL.test(p) && p.length > 3 && p.length < 80 && /\p{L}{3}/u.test(p) && !/^(github|linkedin|portf[oó]lio|e-?mail|nome|cidade|localidade|bairro|cep|idade|nascimento|data de nascimento|estado civil|nacionalidade|naturalidade|fone|tel|cel|telefone|celular|whatsapp|endere[cç]o|brasileir[oa]|solteir[oa]|casad[oa]|\d+ anos)/i.test(p)) c.titulo = p
+      else if (!c.titulo && serveDeTitulo(p)) c.titulo = p
     }
   }
   d.links.filter((u) => /linkedin\.com|github\.com|gitlab\.com|lattes\.cnpq|orcid\.org|behance|dribbble/i.test(u) && !/github\.com\/[^/]+\/[^/]+/i.test(u)).forEach(guarda)

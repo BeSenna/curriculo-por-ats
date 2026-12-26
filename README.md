@@ -10,7 +10,8 @@ Gratuito, sem cadastro e sem servidor: **o arquivo é lido no próprio navegador
 
 ## O que faz
 
-- Lê PDF e Word (`.docx`), inclusive currículos em duas colunas.
+- Lê PDF e Word (`.docx`), inclusive currículos em duas colunas e o perfil baixado do LinkedIn.
+- Avisa quando parece ter lido algo no lugar errado e pergunta antes de baixar se houver erro importante.
 - Mostra o que falta, os trechos do arquivo que não entraram em nenhum campo e as seções que a plataforma escolhida não usa.
 - Aplica a estrutura de 12 plataformas: Gupy, Greenhouse, Lever, Workday, Bullhorn, SmartRecruiters, Quickin, Sólides, Vagas.com, InHire, Recrutei e Abler.
 - Traz dicas e regras profissionais de 23 áreas.
@@ -38,7 +39,7 @@ npm run build && npm run test:e2e   # fluxo completo, usa o Chrome instalado
 
 ## Segurança e privacidade
 
-- O aviso do rodapé e a página "Privacidade e LGPD" ficam em `src/tela/Rodape.tsx` e `src/tela/Privacidade.tsx`. Antes de publicar, preencha o endereço do repositório em `src/config.ts`.
+- O aviso do rodapé e a página "Privacidade e LGPD" ficam em `src/tela/Rodape.tsx` e `src/tela/Privacidade.tsx`. Quem copiar o projeto deve trocar o endereço do repositório em `src/config.ts`.
 - O currículo é lido no navegador. A política de segurança do site (`vite.config.ts`) proíbe conexões externas e código de fora, então nem uma biblioteca com falha conseguiria enviar os dados.
 - Word e PDF são medidos antes de abrir, para recusar arquivos pequenos que escondem conteúdo gigante (`src/leitura/arquivo.ts` e `src/leitura/medir-pdf.ts`).
 - Durante a leitura do PDF, outro limite vale para qualquer tipo de compactação e para PDF com senha de permissão (`protecao-pdf.ts`). Se uma versão nova do `pdfjs-dist` for incompatível, a montagem do site para com uma mensagem explicando.
@@ -69,7 +70,7 @@ BRAVE=/caminho/do/brave npx playwright test --project=brave # ou OPERA=... --pro
 
 | Pasta | Função |
 |---|---|
-| `src/leitura` | PDF ou Word vira um objeto `Curriculo` |
+| `src/leitura` | PDF ou Word vira um objeto `Curriculo`. O PDF do LinkedIn tem leitor próprio, em `linkedin.ts` |
 | `src/regras` | `Curriculo` + plataforma + área vira uma lista ordenada de linhas |
 | `src/saida` | Essa lista vira Word, PDF ou LaTeX |
 | `src/tela` | Interface |

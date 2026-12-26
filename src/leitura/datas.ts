@@ -1,9 +1,9 @@
 import { normal, quaseIgual } from '../dominio/texto'
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
-const INGLES: Record<string, string> = { feb: 'fev', apr: 'abr', may: 'mai', aug: 'ago', sep: 'set', oct: 'out', dec: 'dez' }
+const INGLES: Record<string, string> = { feb: 'fev', ene: 'jan', dic: 'dez', apr: 'abr', may: 'mai', aug: 'ago', sep: 'set', oct: 'out', dec: 'dez' }
 
-const MES = '(?:jan(?:eiro|uary)?|fev(?:ereiro)?|feb(?:ruary)?|mar(?:[cç]o|ch)?|abr(?:il)?|apr(?:il)?|mai(?:o)?|may|jun(?:ho|e)?|jul(?:ho|y)?|ago(?:sto)?|aug(?:ust)?|set(?:embro)?|sep(?:tember)?|out(?:ubro)?|oct(?:ober)?|nov(?:embro|ember)?|dez(?:embro)?|dec(?:ember)?)\\.?'
+const MES = '(?:enero|diciembre|jan(?:eiro|uary)?|fev(?:ereiro)?|feb(?:ruary|rero)?|mar(?:[cç]o|ch|zo)?|abr(?:il)?|apr(?:il)?|mai(?:o)?|mayo?|jun(?:ho|io|e)?|jul(?:ho|io|y)?|ago(?:sto)?|aug(?:ust)?|set(?:embro)?|sep(?:tember|tiembre)?|out(?:ubro)?|oct(?:ober|ubre)?|nov(?:embro|ember|iembre)?|dez(?:embro)?|dec(?:ember)?)\\.?'
 /** "2024.1", "2024/1" e "1º semestre de 2024". */
 const SEMESTRE = '(?:(?:19|20)\\d{2}[/.][12](?!\\d)|[12][ºo°]?\\s{0,2}semestre\\s{0,2}(?:de|/)?\\s{0,2}(?:19|20)\\d{2})'
 const ANO_MES = '(?:19|20)\\d{2}[/.](?:0[1-9]|1[0-2])(?!\\d)'

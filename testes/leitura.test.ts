@@ -261,3 +261,52 @@ describe('PDF baixado do LinkedIn, com letras do tamanho original', () => {
     }
   })
 })
+
+describe('variações do PDF do LinkedIn', () => {
+  const l = (texto: string, tamanho = 10.5, p = {}) => ({ texto, negrito: false, tamanho, marcador: false, x: 0, ocupa: Math.min(1, texto.length * 0.0125), salto: 1.7, ...p })
+  const ler = (...ls: ReturnType<typeof l>[]) => interpretar({ links: ['https://www.linkedin.com/in/ana-teste'], avisos: [], linhas: [...ls, l('Page 1 of 1', 9)] }).curriculo
+  it.each([
+    [['Vendedora com foco em varejo, atendimento, Loja'], 'Vendedora com foco em varejo, atendimento, Loja', ''], [['Vendedora', 'São Paulo e Região'], 'Vendedora', 'São Paulo e Região'],
+    [['Vendedora', 'Madrid, España'], 'Vendedora', 'Madrid, España'], [['Vendedora', 'Campinas, São Paulo, Brazil'], 'Vendedora', 'Campinas, SP'], [['Brasil'], '', 'Brasil'], [['Estudante'], 'Estudante', ''],
+  ])('título e lugar: %j', (linhas, titulo, cidade) => {
+    const c = ler(l('Ana Teste', 26), ...linhas.map((x) => l(x, 12)), l('Resumo', 15.75), l('Vendo.', 12))
+    expect([c.titulo, c.cidade]).toEqual([titulo, cidade])
+  })
+  it('escola sem curso não se junta com a de baixo; nome longo em duas linhas, sim', () => {
+    const c = ler(l('Ana Teste', 26), l('Formação acadêmica', 15.75), l('Universidade de Nome Muito Comprido e', 12), l('Tecnologia', 12, { salto: 1.3 }), l('Escola Y', 12, { salto: 2.8 }), l('(2010 - 2012)'), l('Escola Z', 12, { salto: 2.8 }), l('Técnico, Vendas · (2020)'))
+    expect(c.formacoes.map((f) => [f.curso, f.instituicao, f.inicio, f.fim])).toEqual([['', 'Universidade de Nome Muito Comprido e Tecnologia', '', ''], ['', 'Escola Y', '2010', '2012'], ['Técnico em Vendas', 'Escola Z', '', '2020']])
+  })
+  it('perfil em espanhol', () => {
+    const c = ler(l('Aptitudes principales', 13), l('Ventas'), l('Ana Teste', 26), l('Vendedora', 12), l('Experiencia', 15.75), l('Tienda', 12), l('Vendedora', 11.5, { salto: 1.4 }), l('enero de 2020 - diciembre de 2021 (2 años)', 10.5, { salto: 1.4 }))
+    expect(resumoExp(c)).toEqual([['Vendedora', 'Tienda', '01/2020', '12/2021', 0]])
+    expect(c.habilidades).toEqual(['Ventas'])
+  })
+  it('texto hostil não trava', () => {
+    const inicio = performance.now()
+    for (const p of ['(', '(1', '· (2010 ', 'Aa, ', 'a ']) for (const secao of ['Experiência', 'Formação acadêmica', 'Resumo']) {
+      const ls = Array.from({ length: 36 }, () => l(p.repeat(Math.floor(3900 / p.length)), 10.5, { salto: 1.2 }))
+      ler(l('Languages', 13), ...ls.slice(0, secao === 'Resumo' ? 36 : 1), l('Ana Teste', 26), l(ls[0].texto, 12), l(secao, 15.75), l('Loja', 12), l('Cargo', 11.5), ...ls)
+    }
+    expect(performance.now() - inicio).toBeLessThan(8000)
+  })
+})
+
+it('título com barras no topo de qualquer currículo fica inteiro', () => {
+  const l = (texto: string, tamanho = 10) => ({ texto, negrito: false, tamanho, marcador: false, x: 0, ocupa: 0.5, salto: 1.3 })
+  const topo = (...t: string[]) => { const { curriculo: c } = interpretar({ links: [], avisos: [], linhas: [l('Ana Teste', 20), ...t.map((x) => l(x)), l('RESUMO'), l('Vendo.')] }); return [c.titulo, c.cidade] }
+  expect(topo('Engenheira de Dados | Python | SQL', 'Campinas, SP | ana@example.com')).toEqual(['Engenheira de Dados | Python | SQL', 'Campinas, SP'])
+  expect(topo('Vendedora | Campinas, SP | ana@example.com')).toEqual(['Vendedora', 'Campinas, SP'])
+  expect(topo('Vendedora | Campinas, São Paulo')).toEqual(['Vendedora', 'Campinas, SP'])
+  expect(topo('Brasileira | Solteira | 30 anos', 'Vendedora')).toEqual(['Vendedora', ''])
+})
+
+it('currículo gerado aqui pode ser enviado de novo, nas 12 plataformas', async () => {
+  const c = interpretar(await lerPdf(Uint8Array.from(readFileSync('testes/fixtures/layouts/linkedin-original.pdf')).buffer as ArrayBuffer, pdfjs as never, { verbosity: 0 })).curriculo
+  for (const ats of ATS) {
+    const word = await Packer.toBuffer(documentoWord(montar(c, ats, buscarArea('vendas')!), ats, c.nome))
+    const r = interpretar(await lerWord(word as never, mammoth as never, new JSDOM('').window.DOMParser as never)).curriculo
+    expect([r.nome, r.titulo, r.cidade, r.email], ats.nome).toEqual([c.nome, c.titulo, c.cidade, c.email])
+    expect(resumoExp(r), ats.nome).toEqual(resumoExp(c))
+    expect(r.formacoes.map((f) => [f.curso, f.instituicao, f.inicio, f.fim]), ats.nome).toEqual(c.formacoes.map((f) => [f.curso, f.instituicao, f.inicio, f.fim]))
+  }
+})

@@ -38,7 +38,7 @@ export const pareceEmpresa = (t: string) => temPalavraInteira(t, EMPRESAS)
 /** Sufixo jurídico ou nome que começa por tipo de organização: não é cargo, mesmo que contenha um. */
 export const ehEmpresaCerta = (t: string) => /\b(ltda|s\/?\.?a|eireli|inc|llc)\.?$/i.test(t.trim()) || (/^(escrit[oó]rio|hospital|cl[ií]nica|col[eé]gio|escola|universidade|faculdade|instituto|banco|grupo|construtora|prefeitura|procuradoria|minist[eé]rio|tribunal|ag[eê]ncia|est[uú]dio|funda[cç][aã]o|associa[cç][aã]o|supermercado|restaurante|hotel)\b/i.test(t.trim()))
 /** Além da lista, nomes como Unicesumar, Uniasselvi e Unisinos. */
-export const pareceInstituicao = (t: string) => temPalavraInteira(t, INSTITUICOES) || /(^| )uni(?!d|vers[ao]s?( |$)|ao|fic|form|r|t[aá]r)[a-z]{3,}/.test(normal(t))
+export const pareceInstituicao = (t: string) => !/\b(diploma|degree)$/i.test(t.trim()) && temPalavraInteira(t, INSTITUICOES) || /(^| )uni(?!d|vers[ao]s?( |$)|ao|fic|form|r|t[aá]r)[a-z]{3,}/.test(normal(t))
 
 const GRAUS: [string, RegExp][] = [
   ['Doutorado', /^(doutorado|ph\.?d)/i], ['Mestrado', /^(mestrado|master)/i], ['MBA', /^mba\b/i],
@@ -46,7 +46,7 @@ const GRAUS: [string, RegExp][] = [
   ['Bacharelado', /^(bacharel(ado)?|bachelor)/i], ['Licenciatura', /^licenciatura/i],
   ['Tecnólogo', /^(tecn[oó]log[oa]|superior de tecnologia|curso superior de tecnologia|cst\b)/i],
   ['Graduação', /^(gradua[cç][aã]o|ensino superior)/i], ['Técnico', /^(curso )?t[eé]cnic[oa]\b/i],
-  ['Ensino Médio', /^(ensino m[eé]dio|segundo grau|2[ºo] grau)/i], ['Ensino Fundamental', /^ensino fundamental/i],
+  ['Ensino Médio', /^(ensino m[eé]dio|high school|segundo grau|2[ºo] grau)/i], ['Ensino Fundamental', /^ensino fundamental/i],
 ]
 export const grauDe = (t: string) => GRAUS.find(([, r]) => r.test(t.trim()))?.[0] ?? ''
 export const pareceCurso = (t: string) => !!grauDe(t) || /\b(engenharia|direito|administra[cç][aã]o|ci[eê]ncias?|an[aá]lise e desenvolvimento|sistemas de informa[cç][aã]o|enfermagem|pedagogia|letras|psicologia|medicina|arquitetura|design|marketing|contabilidade|log[ií]stica|inform[aá]tica|redes)\b/i.test(t)
