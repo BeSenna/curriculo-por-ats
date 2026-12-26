@@ -3,7 +3,7 @@ import { limparTexto } from '../dominio/texto'
 import { TITULOS } from '../regras/dados'
 import { DATA_SOLTA, consertarDatas, lerPeriodo, padronizar } from './datas'
 import { unir, type Documento, type LinhaLida } from './linha'
-import { EMAIL, LINK, REGISTRO, TELEFONE, TITULOS_LIDOS, grauDe, lerCidade, ehEmpresaCerta, normal, pareceCargo, pareceCurso, pareceEmpresa, pareceInstituicao, situacaoDe, tituloComErro } from './vocabulario'
+import { EMAIL, LINK, REGISTRO, TELEFONE, TITULOS_LIDOS, grauDe, lerCidade, ehEmpresaCerta, normal, pareceCargo, pareceCurso, pareceEmpresa, pareceInstituicao, situacaoDe, tituloComErro, cidadePorExtenso, LINGUA, NIVEL, PESSOAL } from './vocabulario'
 
 const pontas = (s: string) => s.replace(/^[\s|,;:·–—•-]+|[\s|,;:·–—-]+$/g, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim()
 const partes = (s: string) => s.split(/\s*\|\s*|\s+[–—-]\s+/).map(pontas).filter(Boolean)
@@ -141,12 +141,17 @@ function campos(ls: LinhaLida[]): { campos: Record<string, string>; itens: strin
 }
 
 type Cabeca = { inicio: string; fim: string; local: string; pedacos: { texto: string; forte: boolean }[] }
+const DURACAO = /\0\s{0,3}[·•|(,-]?\s{0,3}\d{1,2}\s?(anos?|m[eê]s(es)?)(\s{1,3}(e\s)?\d{1,2}\s?m[eê]s(es)?)?\)?/i
+const TIPO_DE_VAGA = /\s?·\s?(tempo integral|meio per[ií]odo|est[aá]gio|aut[oô]nomo|freelance|tempor[aá]rio|aprendiz|contrato|full-time|part-time|internship|contract)(?=\s*(\||$))/i
+
 function abrirCabeca(ls: LinhaLida[]): Cabeca {
   const c: Cabeca = { inicio: '', fim: '', local: '', pedacos: [] }
   for (const l of ls) {
     let t = l.texto
     const p = c.inicio ? undefined : lerPeriodo(t)
-    if (p) { c.inicio = p.inicio; c.fim = p.fim; t = t.replace(p.bruto, ' | ').replace(/\(\s*\|\s*\)?/g, ' | ') }
+    // "· 2 anos" e "· Tempo integral" são detalhes que o LinkedIn acrescenta.
+    t = t.replace(TIPO_DE_VAGA, '')
+    if (p) { c.inicio = p.inicio; c.fim = p.fim; t = t.replace(p.bruto, '\0').replace(DURACAO, '\0').replace('\0', ' | ').replace(/\(\s*\|\s*\)?/g, ' | ') }
     t = t.replace(/\((\d{4})\)/g, ' | $1').replace(/\(\s*\d+\s*(anos?|m[eê]s(es)?)[^)]*\)/gi, '')
     const cidade = c.local ? undefined : lerCidade(t.split('|').findLast((x) => lerCidade(x)) ?? '')
     if (cidade) {
@@ -185,7 +190,19 @@ function tirarDescricaoDaEmpresa(cabeca: LinhaLida[], sobras: string[]): LinhaLi
   })
 }
 
-function lerExperiencias(ls: LinhaLida[]): { experiencias: Experiencia[]; projetos: Projeto[]; avisos: string[]; sobras: string[] } {
+/** "Vendedora na Loja Um, de 01/2020 a 12/2021. Atendi clientes...": cabeçalho e descrição na mesma frase. */
+function separarFrase(l: LinhaLida): LinhaLida[] {
+  const p = l.marcador ? undefined : lerPeriodo(l.texto)
+  if (!p) return [l]
+  const i = l.texto.indexOf(p.bruto)
+  const antes = l.texto.slice(0, i)
+  const depois = l.texto.slice(i + p.bruto.length).match(/^\)?\s*[.:;–—-]\s+(\p{Lu}.{20,})$/u)
+  if (!depois || antes.length < 5 || antes.length > 90 || /[.;] /.test(antes)) return [l]
+  return [{ ...l, texto: `${antes.replace(/[\s,(|–—-]*(\b(no per[ií]odo de|de|desde|entre))?\s*$/i, '')} | ${p.bruto}` }, { ...l, texto: depois[1], marcador: true, salto: 1.3 }]
+}
+
+function lerExperiencias(linhas: LinhaLida[]): { experiencias: Experiencia[]; projetos: Projeto[]; avisos: string[]; sobras: string[] } {
+  const ls = linhas.flatMap(separarFrase)
   const sobras: string[] = []
   const projetos: Projeto[] = []
   const avisos: string[] = []
@@ -304,7 +321,26 @@ function lerHabilidades(ls: LinhaLida[]): string[] {
 }
 
 const emParagrafo = (ls: LinhaLida[]) => ls.map((l) => l.texto).reduce((a, b) => (a ? unir(a, b) : b), '')
-const idioma = (t: string) => { const m = t.match(/^(\p{L}+(?: \p{Lu}{2})?)\s*(?:[–—:(-]|\|)\s*(.+?)\)?$/u); return m ? `${m[1]}: ${m[2].charAt(0).toLowerCase()}${m[2].slice(1)}` : t }
+/** "Inglês (Avançado)" e "Inglês - Avançado" viram "Inglês: avançado". Siglas como C1 ficam em maiúsculas. */
+const idioma = (t: string) => {
+  const m = t.match(/^(\p{L}+(?: \p{Lu}{2})?)\s*\(([^()]+)\)$/u) ?? t.match(/^(\p{L}+(?: \p{Lu}{2})?)\s*[–—:|-]\s*(.+)$/u)
+  return m ? `${m[1]}: ${m[2].replace(/^\p{Lu}(?=\p{Ll})/u, (x) => x.toLowerCase())}` : t
+}
+function lerIdiomas(ls: LinhaLida[]): string[] {
+  const r: string[] = []
+  for (const t of ls.flatMap((l) => l.texto.split(/\s*[|;]\s*(?=\p{Lu})/u))) {
+    // "Inglês (avançado), Espanhol (básico) e Português (nativo)": só separa se cada parte tiver idioma e nível.
+    const ps = t.split(/\s*,\s*(?=\p{Lu})|\s+e\s+(?=\p{Lu})/u)
+    const varios = ps.length > 1 && ps.every((p) => LINGUA.test(p) && NIVEL.test(p))
+    for (const p of varios ? ps : [t]) {
+      const antes = r.at(-1)
+      // O nível na linha de baixo: "Inglês" e depois "Avançado".
+      if (antes && /^\p{L}+$/u.test(antes) && LINGUA.test(antes) && p.length < 30 && NIVEL.test(p) && !LINGUA.test(p)) r[r.length - 1] = idioma(`${antes}: ${p}`)
+      else r.push(idioma(p))
+    }
+  }
+  return r
+}
 
 const CONTATO = /^(contatos?|contact|dados pessoais|informacoes pessoais|dados de contato|informacoes de contato)$/
 
@@ -345,10 +381,12 @@ function lerTopo(lidas: LinhaLida[], d: Documento, c: Curriculo, corpo: number) 
     resto = resto.replace(EMAIL, '').replace(TELEFONE, '')
     for (const p of resto.split('|').map(pontas).filter(Boolean)) {
       const u = p.match(LINK)
+      const extenso = c.cidade || u ? undefined : cidadePorExtenso(p.replace(/^(cidade|localidade|endere[cç]o)\s*:\s*/i, ''))
+      if (extenso) { c.cidade = extenso; continue }
       if (u && /^(portf[oó]lio|lattes|site|blog|orcid)\s*:/i.test(p)) links.push(p)
       else if (u) u.forEach(guarda)
       else if (/^(orcid|lattes|cnh)\b/i.test(p)) links.push(p)
-      else if (!c.titulo && !REDE.test(p) && p.length > 3 && p.length < 80 && /\p{L}{3}/u.test(p) && !/^(github|linkedin|portf[oó]lio|e-?mail|nome|cidade|localidade|bairro|cep|idade|nascimento|data de nascimento|estado civil|nacionalidade|naturalidade|fone|tel|cel|telefone|celular|whatsapp|endere[cç]o|brasileir[oa]|solteir[oa]|casad[oa]|\d+ anos)/i.test(p)) c.titulo = p
+      else if (!c.titulo && !REDE.test(p) && !PESSOAL.test(p) && p.length > 3 && p.length < 80 && /\p{L}{3}/u.test(p) && !/^(github|linkedin|portf[oó]lio|e-?mail|nome|cidade|localidade|bairro|cep|idade|nascimento|data de nascimento|estado civil|nacionalidade|naturalidade|fone|tel|cel|telefone|celular|whatsapp|endere[cç]o|brasileir[oa]|solteir[oa]|casad[oa]|\d+ anos)/i.test(p)) c.titulo = p
     }
   }
   d.links.filter((u) => /linkedin\.com|github\.com|gitlab\.com|lattes\.cnpq|orcid\.org|behance|dribbble/i.test(u) && !/github\.com\/[^/]+\/[^/]+/i.test(u)).forEach(guarda)
@@ -459,7 +497,7 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     else if (b.secao === 'projetos') c.projetos.push(...lerProjetos(ls))
     else if (b.secao === 'formacao') { const textos = ls.filter(descreveCurso); descricoes.push(...textos.map((l) => l.texto)); c.formacoes.push(...lerFormacoes(ls.filter((l) => !textos.includes(l)))) }
     else if (b.secao === 'habilidades') c.habilidades.push(...lerHabilidades(ls))
-    else if (b.secao === 'idiomas') c.idiomas.push(...ls.flatMap((l) => l.texto.split(/\s*[|;]\s*(?=\p{Lu})/u)).map(idioma))
+    else if (b.secao === 'idiomas') c.idiomas.push(...lerIdiomas(ls))
     else if (b.secao === 'extras') c.extras.push({ titulo: b.titulo === b.titulo.toUpperCase() ? b.titulo.charAt(0) + b.titulo.slice(1).toLowerCase() : b.titulo, itens: ls.map((l) => l.texto) } satisfies Extra)
     // "Proatividade;" é uma lista de palavras: a pontuação no fim só atrapalha.
     else if (b.secao === 'competencias') c.competencias.push(...ls.map((l) => (l.texto.split(' ').length <= 6 ? l.texto.replace(/[;.]$/, '') : l.texto)))

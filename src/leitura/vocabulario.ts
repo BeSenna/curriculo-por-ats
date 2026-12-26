@@ -91,6 +91,27 @@ export function lerCidade(t: string): { texto: string; bruto: string } | undefin
   return undefined
 }
 
+export const LINGUA = /\b(portugu|ingl[eê]|espanho|castelhano|franc[eê]s|alem[aã]o|italian|japon|mandarim|chin[eê]s|canton|corean|[aá]rabe|russo|libras|l[ií]ngua|hebra|latim|grego|holand|sueco|norueg|dinamarqu|finland|polon|turco|ucran|h[ií]ndi|roma?eno|h[uú]ngar|catal|guarani|tupi|i[oó]rub|crioulo|esperanto|english|spanish|portuguese|french|german|italian|japanese|chinese|korean|arabic|russian)/i
+export const NIVEL = /\b(b[aá]sic|intermedi|avan[cç]ad|fluen|nativ|t[eé]cnic|leitura|escrita|conversa|compreens|profici|instrumental|materna|basic|advanced|native|[abc][12])/i
+
+const ESTADOS: Record<string, string> = { acre: 'AC', alagoas: 'AL', amapa: 'AP', amazonas: 'AM', bahia: 'BA', ceara: 'CE', 'distrito federal': 'DF', 'espirito santo': 'ES', goias: 'GO', maranhao: 'MA', 'mato grosso': 'MT', 'mato grosso do sul': 'MS', 'minas gerais': 'MG', para: 'PA', paraiba: 'PB', parana: 'PR', pernambuco: 'PE', piaui: 'PI', 'rio de janeiro': 'RJ', 'rio grande do norte': 'RN', 'rio grande do sul': 'RS', rondonia: 'RO', roraima: 'RR', 'santa catarina': 'SC', 'sao paulo': 'SP', sergipe: 'SE', tocantins: 'TO' }
+const AREA = /(?<!\p{L})(vendas|marketing|atendimento|log[ií]stica|recursos|rh|tecnologia|sa[uú]de|financeir[oa]|comercial|jur[ií]dic[oa]|administrativ[oa]|opera[cç][oõ]es)(?!\p{L})/iu
+/** O trecho inteiro é "Campinas - São Paulo", "Campinas, São Paulo, Brasil" ou "Curitiba, Brasil". */
+export function cidadePorExtenso(t: string): string | undefined {
+  if (t.length > 70) return undefined
+  const ps = t.split(/\s*[,/]\s*|\s+[–—-]\s+/)
+  const brasil = ps.length > 1 && /^bra[sz]il$/i.test(ps.at(-1)!)
+  if (brasil) ps.pop()
+  if (!ps.every((p) => /^\p{Lu}[\p{L}' ]+$/u.test(p))) return undefined
+  // "Analista de Vendas - São Paulo" e "Marketing - São Paulo" são cargo e lugar.
+  if (pareceCargo(ps[0]) || pareceCurso(ps[0]) || AREA.test(ps[0])) return undefined
+  const uf = ps.length > 1 ? ESTADOS[normal(ps.at(-1)!)] : undefined
+  if (uf) return [...ps.slice(0, -1), uf].join(', ')
+  return brasil && ps.length === 1 ? `${ps[0]}, Brasil` : undefined
+}
+/** Endereço de rua e documentos: não vão no currículo e nunca são o cargo. */
+export const PESSOAL = /^(rua|r\.|av\.?|avenida|travessa|alameda|rodovia|estrada|pra[cç]a|quadra|qd\.?|cpf|rg|cnpj|ctps|pis|t[ií]tulo de eleitor|habilita[cç][aã]o|passaporte)(?![\p{L}])|\bcep\b|\d{5}-\d{3}\b|\d{3}\.?\d{3}\.?\d{3}-\d{2}/iu
+
 export const REGISTRO = /\b(COREN|OAB|CREA|CRC|CRA|CAU|CRM|CRP|CRO|CRF|CREF|CRBio|CREFITO|CRN|CRMV|CRESS|CRQ|Core)\b[^|•\n]*\d[^|•\n]*/i
 export const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/
 export const TELEFONE = /(?:\+?55\s*)?\(?\b\d{2}\)?\s*9?\s?\d{4}[-.\s]?\d{4}\b/

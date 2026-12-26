@@ -109,3 +109,38 @@ describe('formatos de data comuns no Brasil', () => {
   })
   it.each(['Telefone 9999-8888', 'Lei 8.112 - 1990', 'Versão 2.1 - 3.2', 'Turma 1-1200'])('"%s" não é período', (x) => { expect(lerPeriodo(x)).toBeUndefined() })
 })
+
+describe('topo do currículo', () => {
+  const l = (texto: string, p = {}) => ({ texto, negrito: false, tamanho: 10, marcador: false, x: 0, ocupa: 0.4, salto: 1.3, ...p })
+  const topo = (...t: string[]) => interpretar({ links: [], avisos: [], linhas: [l('Ana Teste Ramos', { tamanho: 20, negrito: true, salto: 9 }), ...t.map((x) => l(x)), l('RESUMO', { negrito: true, salto: 2.4 }), l('Profissional de vendas.')] }).curriculo
+  it.each([
+    [['Rua das Flores, 123, Centro, Campinas - SP, CEP 13010-000', '(19) 99999-1234'], '', 'Centro, Campinas, SP'],
+    [['19999991234 | ana@example.com | Campinas - São Paulo'], '', 'Campinas, SP'], [['Campinas, São Paulo, Brasil'], '', 'Campinas, SP'], [['Curitiba, Brasil', 'Vendedora'], 'Vendedora', 'Curitiba, Brasil'],
+    [['CPF: 123.456.789-09 RG: 12.345.678-9', 'Vendedora'], 'Vendedora', ''], [['Av. Brasil, 100', 'Analista de Vendas'], 'Analista de Vendas', ''],
+    [['Analista de Vendas - São Paulo'], 'Analista de Vendas - São Paulo', ''], [['Vendedora, Caixa'], 'Vendedora, Caixa', ''], [['Marketing - São Paulo'], 'Marketing - São Paulo', ''],
+  ])('%j', (linhas, titulo, cidade) => {
+    const c = topo(...linhas)
+    expect([c.titulo, c.cidade]).toEqual([titulo, cidade])
+  })
+})
+
+describe('idiomas e empregos em outros formatos', () => {
+  const l = (texto: string, p = {}) => ({ texto, negrito: false, tamanho: 10, marcador: false, x: 0, ocupa: 0.4, salto: 1.3, ...p })
+  const ler = (titulo: string, ...ls: ReturnType<typeof l>[]) => interpretar({ links: [], avisos: [], linhas: [l('Ana Teste Ramos', { tamanho: 20, negrito: true, salto: 9 }), l('Campinas, SP | ana@example.com'), l(titulo, { negrito: true, salto: 2.4 }), ...ls] }).curriculo
+  it.each([
+    [['Inglês (avançado), Espanhol (básico) e Português (nativo)'], ['Inglês: avançado', 'Espanhol: básico', 'Português: nativo']], [['Inglês – C1 (TOEFL 105)'], ['Inglês: C1 (TOEFL 105)']],
+    [['Inglês', 'Avançado', 'Espanhol', 'Básico'], ['Inglês: avançado', 'Espanhol: básico']], [['Inglês - Avançado | Espanhol - Básico'], ['Inglês: avançado', 'Espanhol: básico']],
+    [['Inglês (Avançado)'], ['Inglês: avançado']], [['Inglês: avançado, com leitura e escrita'], ['Inglês: avançado, com leitura e escrita']], [['Inglês e Espanhol'], ['Inglês e Espanhol']],
+  ])('%j', (linhas, esperado) => { expect(ler('IDIOMAS', ...linhas.map((x) => l(x))).idiomas).toEqual(esperado) })
+  it('descrição em texto corrido não vira empresa', () => {
+    const c = ler('EXPERIÊNCIA', l('Vendedora na Loja Um, de janeiro de 2020 a dezembro de 2021. Atendi clientes, organizei o estoque e cuidei do caixa.', { salto: 1.9 }), l('Caixa no Mercado Dois, de março de 2018 a dezembro de 2019. Registrei compras e fechei o caixa todos os dias.', { salto: 1.9 }))
+    expect(c.experiencias).toEqual([
+      { cargo: 'Vendedora', empresa: 'Loja Um', inicio: '01/2020', fim: '12/2021', local: '', itens: ['Atendi clientes, organizei o estoque e cuidei do caixa.'] },
+      { cargo: 'Caixa', empresa: 'Mercado Dois', inicio: '03/2018', fim: '12/2019', local: '', itens: ['Registrei compras e fechei o caixa todos os dias.'] }])
+  })
+  it.each(['2 anos', '1 ano e 3 meses', '8 meses', '1 ano 3 meses'])('texto copiado do LinkedIn: "%s"', (tempo) => {
+    const c = ler('EXPERIÊNCIA', l('Vendedora', { negrito: true, salto: 1.9 }), l('Loja Um · Tempo integral'), l(`jan de 2020 - dez de 2021 · ${tempo}`), l('Campinas, São Paulo, Brasil'), l('Atendi clientes.', { marcador: true }))
+    expect(c.experiencias).toEqual([{ cargo: 'Vendedora', empresa: 'Loja Um', inicio: '01/2020', fim: '12/2021', local: 'Campinas, São Paulo, Brasil', itens: ['Atendi clientes.'] }])
+  })
+  it('trabalho voluntário com período não é alarme', () => { expect(com({ extras: [{ titulo: 'Trabalho voluntário', itens: ['Professora voluntária | ONG Teste | 01/2020 - 12/2021'] }] })).toEqual([]) })
+})
