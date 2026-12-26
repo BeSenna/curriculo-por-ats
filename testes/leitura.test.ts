@@ -230,3 +230,34 @@ describe('modelo de currículo do Google Docs, sem negrito e com erro no título
     expect(c.experiencias).toEqual([])
   })
 })
+
+describe('PDF baixado do LinkedIn, com letras do tamanho original', () => {
+  it('lê empresas com vários cargos, textos que atravessam páginas e a barra lateral', async () => {
+    const { curriculo: c, avisos, sobras } = interpretar(await lerPdf(Uint8Array.from(readFileSync('testes/fixtures/layouts/linkedin-original.pdf')).buffer as ArrayBuffer, pdfjs as never, { verbosity: 0 }))
+    expect(resumoExp(c)).toEqual([
+      ['Sales Engineer', 'Empresa Horizonte', '06/2025', 'Atual', 2], ['Systems Engineer', 'Rede Aurora', '08/2022', '05/2025', 4],
+      ['Systems Engineer Intern', 'Rede Aurora', '01/2022', '08/2022', 1], ['Technical Assistant', 'Prefeitura Teste', '01/2014', '01/2022', 1],
+    ])
+    expect(c.experiencias.map((e) => e.local)).toEqual(['São Paulo, Brasil', 'São Paulo, Brasil', '', 'Curitiba, Paraná, Brasil'])
+    expect(c.experiencias[1].itens).toEqual([
+      'Conducting training for partners, distributors and customers in various technologies, such as cloud, networks, monitoring, automation and others.',
+      'Member of the shared services center', 'BoM', 'Proprietary products from e-commerce and more',
+    ])
+    expect(c.extras).toEqual([{ titulo: 'Prêmios e reconhecimentos', itens: ['Engineering Challenge Winner of the Year'] }])
+    expect([c.nome, c.titulo, c.cidade, c.email, c.telefone, c.links]).toEqual(['Ana Teste Ramos', 'Systems Engineer | Security', 'Campinas, SP', 'ana@example.com', '', ['linkedin.com/in/ana-teste']])
+    expect(c.idiomas).toEqual(['Português: nativo ou bilíngue', 'Inglês: profissional completo'])
+    expect(c.formacoes.map((f) => [f.curso, f.instituicao, f.inicio, f.fim])).toEqual([['Bacharelado em Engenharia de Redes', 'Faculdade Teste', '02/2009', '01/2013'], ['High School Diploma', 'Escola Exemplo', '2006', '2008']])
+    expect(avisos.join()).toContain('LinkedIn')
+    expect(sobras).toEqual([])
+  })
+  it('"others." no fim de um parágrafo não abre seção, em nenhum currículo', () => {
+    const l = (texto: string, p = {}) => ({ texto, negrito: false, tamanho: 10, marcador: false, x: 0, ocupa: 0.9, salto: 1.7, ...p })
+    for (const fim of ['others.', 'Outros.', 'idiomas', 'projetos.']) {
+      const c = interpretar({ links: [], avisos: [], linhas: [l('Ana Teste', { tamanho: 20 }), l('Experiência', { tamanho: 13 }), l('Analista | Loja Um | 01/2022 - Atual'), l('Dei treinamento para clientes em várias áreas da empresa, como vendas, estoque e', { marcador: true }), l(fim, { ocupa: 0.1 }),
+        l('Vendedora | Loja Dois | 01/2020 - 12/2021', { salto: 3 }), l('Vendi roupas.', { marcador: true }), l('Página 1 de 2', { tamanho: 9 })] }).curriculo
+      expect(c.experiencias.map((e) => e.empresa), fim).toEqual(['Loja Um', 'Loja Dois'])
+      expect(c.extras).toEqual([])
+      expect(JSON.stringify(c)).not.toContain('Página')
+    }
+  })
+})

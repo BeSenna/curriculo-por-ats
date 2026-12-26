@@ -24,7 +24,7 @@ export const separarMarcador = (t: string) => {
 }
 
 // Palavras compostas em que o hífen faz parte do termo.
-const COMPOSTOS = /(^|\s)(back|front|full|pós|pré|recém|semi|anti|vice)-$/iu
+const COMPOSTOS = /(^|\s)(e|ex|back|front|full|pós|pré|recém|semi|anti|vice)-$/iu
 
 /** Junta duas linhas do mesmo parágrafo, desfazendo a separação de sílabas. */
 export const unir = (a: string, b: string) => {

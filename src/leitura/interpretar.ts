@@ -1,3 +1,4 @@
+import { ehLinkedin, lerLinkedin, RODAPE, semImportancia } from './linkedin'
 import { curriculoVazio, type Curriculo, type Experiencia, type Extra, type Formacao, type Projeto, type Secao } from '../dominio/curriculo'
 import { limparTexto } from '../dominio/texto'
 import { TITULOS } from '../regras/dados'
@@ -39,6 +40,8 @@ function secaoDaLinha(l: LinhaLida, corpo: number): { secao: Secao; titulo: stri
   const exata = TITULOS_LIDOS.find(([, ts]) => ts.includes(n))
   const destaque = l.negrito || l.titulo || l.tamanho > corpo * 1.08 || l.texto === l.texto.toUpperCase()
   if (exata) {
+    // "others." ou "idiomas" no fim de um parágrafo é texto, mesmo com espaço acima.
+    if (!destaque && (/[.,;]$/.test(l.texto) || /^\p{Ll}/u.test(l.texto))) return undefined
     // Palavras comuns soltas no meio do texto só valem como título se tiverem destaque.
     if (destaque || l.salto > 1.6 || n.includes(' ')) return { secao: exata[0], titulo: pontas(l.texto) }
     return undefined
@@ -365,7 +368,7 @@ function lerTopo(lidas: LinhaLida[], d: Documento, c: Curriculo, corpo: number) 
   if (c.nome && c.nome === c.nome.toUpperCase()) c.nome = c.nome.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/\s(D[aeo]s?|E)\s/g, (x) => x.toLowerCase())
   const links: string[] = []
   const chave = (u: string) => u.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
-  const guarda = (u: string) => { const x = u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, ''); if (x && !links.some((l) => chave(l).endsWith(chave(x)))) links.push(x) }
+  const guarda = (u: string) => { const x = u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/(linkedin\.com\/[^?#]*)[?#].*$/i, '$1').replace(/\/$/, ''); if (x && !links.some((l) => chave(l).endsWith(chave(x)))) links.push(x) }
   // O cargo costuma vir logo depois do nome, mesmo quando os contatos ficam ao lado.
   const i = nome ? ls.indexOf(nome) : 0
   for (const l of [...ls.slice(i), ...ls.slice(0, i)]) {
@@ -442,6 +445,13 @@ function linksEscondidos(d: Documento, c: Curriculo): string[] {
 /** Converte as linhas lidas em currículo. O que não couber em nenhum campo volta em `sobras`. */
 export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: string[]; sobras: string[] } {
   const d = { ...lido, linhas: lido.linhas.flatMap(partirLinha) }
+  if (ehLinkedin(d)) {
+    const c = curriculoVazio()
+    lerLinkedin(d, c)
+    const avisos = ['Li este arquivo como o perfil baixado do LinkedIn. Ele traz tudo o que está no perfil: corte o que não serve para esta vaga.']
+    return { curriculo: c, avisos, sobras: acharSobras(d.linhas.filter((l) => !semImportancia(l)), c, 10.5) }
+  }
+  d.linhas = d.linhas.filter((l) => !RODAPE.test(l.texto)) // "Página 2 de 3"
   const datasLidas: string[] = []
   // Só em cabeçalhos: o texto das descrições nunca muda.
   d.linhas = d.linhas.map((l) => {

@@ -26,6 +26,9 @@ export function suspeitas(c: Curriculo): { texto: string; campo: string }[] {
   }
 
   c.extras.forEach((e, i) => {
+    // Um período sozinho na linha, como "agosto de 2022 - outubro de 2022 (3 meses)", costuma ser de um emprego.
+    const solto = e.itens.length > 5 && e.itens.find((t) => (lerPeriodo(t)?.bruto.length ?? 0) > t.length * 0.55)
+    if (solto) { troca(`A seção "${cortar(e.titulo)}"`, solto, `extras-${i}-itens`); return }
     if (/volunt|social|comunit/i.test(e.titulo)) return // ali, cargo com período é normal
     const x = e.itens.find((t) => t.length < 130 && lerPeriodo(t) && pareceCargo(t))
     if (x) troca(`A seção "${cortar(e.titulo)}"`, x, `extras-${i}-itens`)
