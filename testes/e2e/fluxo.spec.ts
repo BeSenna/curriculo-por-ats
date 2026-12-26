@@ -553,21 +553,22 @@ test('o nome do site volta ao início, e pergunta antes se houver currículo abe
 })
 
 test('cópia antiga da página: busca a versão nova sozinha, uma vez só', async ({ page }) => {
-  let aberturas = 0
-  page.on('request', (r) => { if (r.isNavigationRequest()) aberturas++ })
-  // O arquivo principal da cópia antiga não existe mais. Na segunda abertura, ele existe.
-  let falhas = 1
-  await page.route(/assets\/index-.*\.js$/, (r) => (falhas-- > 0 ? r.fulfill({ status: 404, body: '' }) : r.continue()))
+  // Conta endereços, e não pedidos: o WebKit do Playwright pode avisar duas vezes do mesmo.
+  const aberturas = new Set<string>()
+  page.on('request', (r) => { if (r.isNavigationRequest()) aberturas.add(r.url()) })
+  // Os arquivos da cópia antiga não existem mais. Na segunda abertura, existem.
+  let sempre = false
+  await page.route(/assets\/index-.*\.(js|css)$/, (r) => (sempre || aberturas.size < 2 ? r.fulfill({ status: 404, body: '' }) : r.continue()))
   await page.goto('/#como-usar')
   await expect(page.getByRole('heading', { level: 1, name: 'Como usar' })).toBeVisible()
-  expect(aberturas).toBe(2)
+  expect([...aberturas]).toHaveLength(2)
   await expect(page).toHaveURL(/\/#como-usar$/) // sem sobra no endereço
   // Se continuar faltando, para e mostra a orientação, sem recarregar para sempre.
-  aberturas = 0; falhas = 99
+  aberturas.clear(); sempre = true
   await page.goto('/?x=1')
   await expect(page.getByText('Se esta mensagem não sumir, recarregue a página.')).toBeVisible()
   await page.waitForTimeout(1500)
-  expect(aberturas).toBe(2)
+  expect([...aberturas]).toHaveLength(2)
   await expect(page).toHaveURL(/x=1&atualizar=\d+$/)
 })
 

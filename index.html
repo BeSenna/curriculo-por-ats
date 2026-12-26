@@ -13,13 +13,15 @@
     <script>
       // O navegador pode abrir uma cópia antiga desta página, que procura arquivos já trocados por uma versão nova.
       // Se um deles não carregar na abertura, busca a página de novo, uma vez só. Depois de aberta, nunca: apagaria a edição. O endereço diferente evita a cópia guardada.
+      var buscou = false
       addEventListener('error', function (e) {
         var alvo = e.target
-        if (document.documentElement.dataset.aberto || navigator.onLine === false) return
+        if (buscou || document.documentElement.dataset.aberto || navigator.onLine === false) return
         var arquivo = alvo && (alvo.tagName === 'SCRIPT' ? alvo.src : alvo.tagName === 'LINK' ? alvo.href : '')
         if (!arquivo || arquivo.indexOf(new URL('assets/', location.href).href) !== 0) return
         var u = new URL(location.href)
         if (u.searchParams.has('atualizar')) return
+        buscou = true // mais de um arquivo pode falhar antes de a página trocar
         u.searchParams.set('atualizar', Date.now())
         location.replace(u)
       }, true)
