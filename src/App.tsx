@@ -5,15 +5,11 @@ import { DicasPorArea } from './tela/DicasPorArea'
 import { Editor } from './tela/Editor'
 import { Inicio, type Lido } from './tela/Inicio'
 import { focarTitulo } from './tela/foco'
+import { paginaAtual, TITULOS } from './tela/pagina'
 import { Privacidade } from './tela/Privacidade'
 import { Rodape } from './tela/Rodape'
 import { BotaoTema } from './tela/Tema'
 import { VoltarAoTopo } from './tela/VoltarAoTopo'
-
-const TITULOS = { '#curriculo': 'Meu currículo', '#como-usar': 'Como usar', '#dicas': 'Estrutura por área', '#privacidade': 'Privacidade e LGPD' }
-
-/** A página inicial é o currículo: qualquer outro endereço cai nela. */
-const paginaAtual = () => (location.hash in TITULOS ? location.hash : '#curriculo') as keyof typeof TITULOS
 
 const PAGINAS = [['#curriculo', 'Meu currículo'], ['#como-usar', 'Como usar'], ['#dicas', 'Estrutura por área']] as const
 

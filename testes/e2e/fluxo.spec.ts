@@ -596,12 +596,13 @@ test('arquivo do LibreOffice: explica como salvar em Word', async ({ page }) => 
 })
 
 test('soltar o arquivo em qualquer ponto da home funciona, e o formato é explicado antes de tudo', async ({ page }) => {
-  const soltar = (onde: string, nome: string, dados = 'eA==') => page.evaluate(([onde, nome, dados]) => {
+  const soltar = (onde: string, nome: string, dados = 'eA==', clicarAntes = '') => page.evaluate(([onde, nome, dados, clicarAntes]) => {
+    if (clicarAntes) document.querySelector<HTMLElement>(clicarAntes)!.click()
     const t = new DataTransfer()
     t.items.add(new File([Uint8Array.from(atob(dados), (c) => c.charCodeAt(0))], nome))
     const e = document.querySelector(onde)!
     for (const tipo of ['dragenter', 'dragover', 'drop']) e.dispatchEvent(new DragEvent(tipo, { bubbles: true, cancelable: true, dataTransfer: t }))
-  }, [onde, nome, dados])
+  }, [onde, nome, dados, clicarAntes])
   const pdf = readFileSync(layout('lateral.pdf')).toString('base64')
   await page.goto('/')
   await expect(page.locator('#arquivo')).toBeAttached()
@@ -617,10 +618,13 @@ test('soltar o arquivo em qualquer ponto da home funciona, e o formato é explic
   // Em outra página do site, soltar não faz nada.
   await page.locator('#area').selectOption('vendas')
   await page.locator('#ats').selectOption('gupy')
-  await page.getByRole('link', { name: 'Como usar', exact: true }).click()
+  // Nem no instante em que o endereço já mudou e a home ainda está desenhada.
+  await soltar('footer', 'curriculo.pdf', pdf, 'nav a[href="#como-usar"]')
+  await expect(page.getByRole('heading', { level: 1, name: 'Como usar' })).toBeVisible()
   await soltar('footer', 'curriculo.pdf', pdf)
   await page.waitForTimeout(800)
   await page.getByRole('link', { name: 'Meu currículo', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /Organize seu currículo/ })).toBeVisible()
   await expect(page.locator('#nome')).toHaveCount(0)
   // Fora da área tracejada, abre normalmente, uma vez só.
   await soltar('h1', 'curriculo.pdf', pdf)

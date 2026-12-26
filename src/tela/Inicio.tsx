@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { curriculoVazio, type Curriculo } from '../dominio/curriculo'
 import { formatoRecusado, lerArquivo } from '../leitura/arquivo'
 import { AREAS, ATS, atsPeloEndereco } from '../regras/dados'
+import { paginaAtual } from './pagina'
 
 /** `arquivo`: veio de um envio, e não de um currículo em branco. */
 export type Lido = { curriculo: Curriculo; avisos: string[]; sobras: string[]; arquivo?: boolean }
@@ -30,11 +31,10 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
     finally { setLendo('') }
   }
   // Soltar em qualquer lugar da página vale: errar a área tracejada por pouco não pode parecer defeito.
-  const caixa = useRef<HTMLElement>(null)
   const abrirAtual = useRef(abrir)
   useEffect(() => { abrirAtual.current = abrir })
   useEffect(() => {
-    const solta = (e: DragEvent) => { if (caixa.current?.offsetParent) void abrirAtual.current(e.dataTransfer?.files[0]) } // só com a home visível
+    const solta = (e: DragEvent) => { if (paginaAtual() === '#curriculo') void abrirAtual.current(e.dataTransfer?.files[0]) }
     window.addEventListener('drop', solta)
     return () => window.removeEventListener('drop', solta)
   }, [])
@@ -43,7 +43,7 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
   const semArquivo = () => (escolheu ? pronto({ curriculo: curriculoVazio(), avisos: [], sobras: [] }) : pedirEscolha('Escolha a área e a plataforma antes de continuar.'))
 
   return (
-    <main ref={caixa} className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
       <h1 className="text-3xl leading-tight font-bold text-balance sm:text-4xl">Organize seu currículo para a plataforma da vaga</h1>
       <p className="mt-3 text-lg text-suave text-pretty">Envie o currículo que você já tem, confira os campos e baixe em Word, PDF ou LaTeX. É gratuito, e o arquivo não sai do seu aparelho.</p>
       <p className="mt-3 text-pretty">As sugestões se baseiam na documentação pública das plataformas e em boas práticas de currículo. Elas não garantem entrevista nem contratação.</p>
