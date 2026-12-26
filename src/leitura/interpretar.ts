@@ -1,14 +1,15 @@
 import { curriculoVazio, type Curriculo, type Experiencia, type Extra, type Formacao, type Projeto, type Secao } from '../dominio/curriculo'
 import { limparTexto } from '../dominio/texto'
+import { TITULOS } from '../regras/dados'
 import { DATA_SOLTA, lerPeriodo, padronizar } from './datas'
 import { unir, type Documento, type LinhaLida } from './linha'
-import { EMAIL, LINK, REGISTRO, TELEFONE, TITULOS_LIDOS, grauDe, lerCidade, ehEmpresaCerta, normal, pareceCargo, pareceCurso, pareceEmpresa, pareceInstituicao, situacaoDe } from './vocabulario'
+import { EMAIL, LINK, REGISTRO, TELEFONE, TITULOS_LIDOS, grauDe, lerCidade, ehEmpresaCerta, normal, pareceCargo, pareceCurso, pareceEmpresa, pareceInstituicao, situacaoDe, tituloComErro } from './vocabulario'
 
 const pontas = (s: string) => s.replace(/^[\s|,;:·–—•-]+|[\s|,;:·–—-]+$/g, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim()
 const partes = (s: string) => s.split(/\s*\|\s*|\s+[–—-]\s+/).map(pontas).filter(Boolean)
 
 /** Nome da seção, se a linha for um título. */
-function secaoDaLinha(l: LinhaLida, corpo: number): { secao: Secao; titulo: string } | undefined {
+function secaoDaLinha(l: LinhaLida, corpo: number): { secao: Secao; titulo: string; erro?: boolean } | undefined {
   if (l.marcador || l.texto.length > 48) return undefined
   const n = normal(l.texto)
   if (!n) return undefined
@@ -20,6 +21,8 @@ function secaoDaLinha(l: LinhaLida, corpo: number): { secao: Secao; titulo: stri
     return undefined
   }
   if (l.tamanho > corpo * 1.08 || l.titulo) {
+    const quase = tituloComErro(l.texto)
+    if (quase) return { secao: quase, titulo: pontas(l.texto), erro: true }
     const comeca = TITULOS_LIDOS.find(([, ts]) => ts.some((t) => t.length > 5 && n.startsWith(`${t} `) && n.split(' ').length <= 6))
     if (comeca && !pareceEmpresa(l.texto) && !lerPeriodo(l.texto) && !l.texto.includes('|')) return { secao: comeca[0], titulo: pontas(l.texto) }
   }
@@ -197,6 +200,9 @@ function lerProjetos(ls: LinhaLida[]): Projeto[] {
   })
 }
 
+/** Parágrafo que descreve o curso. O modelo não tem lugar para ele: volta como sobra, inteiro. */
+const descreveCurso = (l: LinhaLida) => l.texto.length > 70 && /\.$/.test(l.texto) && !lerPeriodo(l.texto) && !grauDe(l.texto) && !pareceInstituicao(l.texto) && !situacaoDe(l.texto)
+
 function lerFormacoes(ls: LinhaLida[]): Formacao[] {
   const ficha = campos(ls)
   if (ficha) return ficha.map(({ campos: c }) => {
@@ -222,10 +228,12 @@ function lerFormacoes(ls: LinhaLida[]): Formacao[] {
     f.push({ curso: (nivel?.[1] ?? curso.replace(/^(Tecn[oó]log[oa]|Bacharel(?:ado)?|Licenciatura|T[eé]cnic[oa]|Mestrado|Doutorado|Especializa[cç][aã]o),\s+/i, '$1 em ')) || ps.shift() || '', grau: grauDe(curso), instituicao, inicio, fim, situacao })
     grupo = []
   }
-  for (const l of soltas) {
+  for (const [i, l] of soltas.entries()) {
     const novoCurso = !!grauDe(l.texto) && grupo.some((g) => !!grauDe(g.texto))
     const depoisDaData = grupo.some((g) => lerPeriodo(g.texto)) && (l.negrito || l.titulo || lerPeriodo(l.texto)) && !situacaoDe(l.texto)
-    if (novoCurso || depoisDaData) fecha()
+    // Sem negrito, o espaço acima e a data logo abaixo mostram que começou outro curso.
+    const outroBloco = grupo.some((g) => lerPeriodo(g.texto)) && l.salto > 1.7 && !lerPeriodo(l.texto) && (pareceInstituicao(l.texto) || pareceCurso(l.texto)) && !!soltas[i + 1] && !!lerPeriodo(soltas[i + 1].texto)
+    if (novoCurso || depoisDaData || outroBloco) fecha()
     grupo.push(l)
   }
   fecha()
@@ -251,9 +259,12 @@ function lerHabilidades(ls: LinhaLida[]): string[] {
 }
 
 const emParagrafo = (ls: LinhaLida[]) => ls.map((l) => l.texto).reduce((a, b) => (a ? unir(a, b) : b), '')
-const idioma = (t: string) => { const m = t.match(/^(\p{L}+)\s*(?:[–—:(-]|\|)\s*(.+?)\)?$/u); return m ? `${m[1]}: ${m[2].charAt(0).toLowerCase()}${m[2].slice(1)}` : t }
+const idioma = (t: string) => { const m = t.match(/^(\p{L}+(?: \p{Lu}{2})?)\s*(?:[–—:(-]|\|)\s*(.+?)\)?$/u); return m ? `${m[1]}: ${m[2].charAt(0).toLowerCase()}${m[2].slice(1)}` : t }
 
 const CONTATO = /^(contatos?|contact|dados pessoais|informacoes pessoais|dados de contato|informacoes de contato)$/
+
+/** "Behance: usuário" é contato, não cargo. */
+const REDE = /^(behance|dribbble|gitlab|kaggle|medium|instagram|facebook|twitter|telegram|skype|discord|youtube|tiktok|site|blog|website)\s*(:|$)/i
 
 const ROTULO_NOME = /^nome( completo)?\s*:\s*/i
 
@@ -285,14 +296,14 @@ function lerTopo(lidas: LinhaLida[], d: Documento, c: Curriculo, corpo: number) 
       links.push(pontas(peca)); resto = resto.replace(peca, '')
     }
     const cidade = !c.cidade && lerCidade(resto)
-    if (cidade) { c.cidade = cidade.texto; resto = resto.replace(cidade.bruto, '') }
+    if (cidade) { c.cidade = cidade.texto.replace(/\s+,/g, ','); resto = resto.replace(cidade.bruto, '') }
     resto = resto.replace(EMAIL, '').replace(TELEFONE, '')
     for (const p of resto.split('|').map(pontas).filter(Boolean)) {
       const u = p.match(LINK)
       if (u && /^(portf[oó]lio|lattes|site|blog|orcid)\s*:/i.test(p)) links.push(p)
       else if (u) u.forEach(guarda)
       else if (/^(orcid|lattes|cnh)\b/i.test(p)) links.push(p)
-      else if (!c.titulo && p.length > 3 && p.length < 80 && /\p{L}{3}/u.test(p) && !/^(github|linkedin|portf[oó]lio|e-?mail|nome|cidade|localidade|bairro|cep|idade|nascimento|data de nascimento|estado civil|nacionalidade|naturalidade|fone|tel|cel|telefone|celular|whatsapp|endere[cç]o|brasileir[oa]|solteir[oa]|casad[oa]|\d+ anos)/i.test(p)) c.titulo = p
+      else if (!c.titulo && !REDE.test(p) && p.length > 3 && p.length < 80 && /\p{L}{3}/u.test(p) && !/^(github|linkedin|portf[oó]lio|e-?mail|nome|cidade|localidade|bairro|cep|idade|nascimento|data de nascimento|estado civil|nacionalidade|naturalidade|fone|tel|cel|telefone|celular|whatsapp|endere[cç]o|brasileir[oa]|solteir[oa]|casad[oa]|\d+ anos)/i.test(p)) c.titulo = p
     }
   }
   d.links.filter((u) => /linkedin\.com|github\.com|gitlab\.com|lattes\.cnpq|orcid\.org|behance|dribbble/i.test(u) && !/github\.com\/[^/]+\/[^/]+/i.test(u)).forEach(guarda)
@@ -322,7 +333,7 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
   // Em currículos com barra lateral, o nome pode aparecer depois de outras seções.
   const maior = Math.max(...d.linhas.map((l) => l.tamanho))
   let achouNome = false
-  const blocos: { secao: Secao | 'topo'; titulo: string; linhas: LinhaLida[] }[] = [{ secao: 'topo', titulo: '', linhas: [] }]
+  const blocos: { secao: Secao | 'topo'; titulo: string; erro?: boolean; linhas: LinhaLida[] }[] = [{ secao: 'topo', titulo: '', linhas: [] }]
   // Título de seção quebrado em duas linhas: "Principais" + "competências".
   const todas: LinhaLida[] = []
   for (const l of d.linhas) {
@@ -342,8 +353,10 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     else blocos.at(-1)!.linhas.push(l)
   }
   const avisos = [...d.avisos]
+  for (const b of blocos) if (b.erro) avisos.push(`O título "${b.titulo}" parece ter um erro de digitação. Li como a seção "${TITULOS[b.secao as Secao]}". Confira, e corrija também no seu arquivo original.`)
   lerTopo(blocos.filter((b) => b.secao === 'topo').flatMap((b) => b.linhas), d, c, corpo)
 
+  const descricoes: string[] = []
   for (const b of blocos.filter((b) => b.secao !== 'topo')) {
     const ls = juntarQuebras(b.linhas, b.secao)
     if (!ls.length) continue
@@ -351,14 +364,16 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     else if (b.secao === 'objetivo') c.objetivo = emParagrafo(ls)
     else if (b.secao === 'experiencia') { const r = lerExperiencias(ls); c.experiencias.push(...r.experiencias); c.projetos.push(...r.projetos); avisos.push(...r.avisos) }
     else if (b.secao === 'projetos') c.projetos.push(...lerProjetos(ls))
-    else if (b.secao === 'formacao') c.formacoes.push(...lerFormacoes(ls))
+    else if (b.secao === 'formacao') { const textos = ls.filter(descreveCurso); descricoes.push(...textos.map((l) => l.texto)); c.formacoes.push(...lerFormacoes(ls.filter((l) => !textos.includes(l)))) }
     else if (b.secao === 'habilidades') c.habilidades.push(...lerHabilidades(ls))
     else if (b.secao === 'idiomas') c.idiomas.push(...ls.flatMap((l) => l.texto.split(/\s*[|;]\s*(?=\p{Lu})/u)).map(idioma))
     else if (b.secao === 'extras') c.extras.push({ titulo: b.titulo === b.titulo.toUpperCase() ? b.titulo.charAt(0) + b.titulo.slice(1).toLowerCase() : b.titulo, itens: ls.map((l) => l.texto) } satisfies Extra)
+    // "Proatividade;" é uma lista de palavras: a pontuação no fim só atrapalha.
+    else if (b.secao === 'competencias') c.competencias.push(...ls.map((l) => (l.texto.split(' ').length <= 6 ? l.texto.replace(/[;.]$/, '') : l.texto)))
     else if (b.secao !== 'topo') c[b.secao].push(...ls.map((l) => l.texto))
   }
 
   if (!c.experiencias.length) avisos.push('Não encontrei a seção de experiência. Se ela existe no seu currículo, preencha à mão.')
   if (!c.formacoes.length) avisos.push('Não encontrei a seção de formação. Se ela existe no seu currículo, preencha à mão.')
-  return { curriculo: c, avisos, sobras: acharSobras(todas, c, corpo) }
+  return { curriculo: c, avisos, sobras: [...descricoes, ...acharSobras(todas, c, corpo).filter((s) => !descricoes.some((x) => x.includes(s)))] }
 }

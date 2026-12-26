@@ -414,3 +414,11 @@ for (const arq of ['foto.pdf', 'foto-protegida.pdf']) {
     await expect(page.locator('#experiencias-0-empresa')).toHaveValue('Clínica Ipê Ltda.')
   })
 }
+
+test('acentos do nome e da plataforma viram letras comuns no nome do arquivo', async ({ page }) => {
+  await comecar(page, layout('lateral.pdf'))
+  await page.locator('#nome').fill('José Conceição')
+  await page.locator('#e-ats').selectOption('solides')
+  const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar PDF' }).click()])
+  expect(d.suggestedFilename()).toBe('Curriculo-Jose-Conceicao-Solides.pdf')
+})

@@ -1,3 +1,4 @@
+import { inflateSync } from 'node:zlib'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
 import { AREAS, ATS } from '../src/regras/dados'
@@ -33,3 +34,13 @@ it('em currículo longo, nenhum título fica sozinho no fim da página', async (
     }
   }
 }, 60_000)
+
+it('letras como "fi" e "fl" saem separadas, para nenhum leitor perder uma delas', async () => {
+  const ats = ATS.find((a) => a.id === 'solides')!
+  const pdf = Buffer.from(await (await gerarPdf([{ tipo: 'texto', texto: 'profissional fluxo oficina afluente efeito offline', secao: 'resumo' }], ats, '')).arrayBuffer())
+  const texto = pdf.toString('latin1')
+  let mapas = ''
+  for (const m of texto.matchAll(/stream\r?\n/g)) { try { mapas += inflateSync(pdf.subarray(m.index + m[0].length, pdf.indexOf('endstream', m.index))).toString('latin1') } catch { /* não é compactado */ } }
+  expect(mapas).toContain('beginbf')
+  expect(mapas).not.toMatch(/<0066 ?00(66|69|6c)/i)
+})

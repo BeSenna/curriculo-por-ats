@@ -115,7 +115,7 @@ function Registros<K extends keyof typeof VAZIOS>({ nome, adicionar, rotulo, chi
 }
 
 const nomeDoArquivo = (c: Curriculo, ats: Ats) =>
-  ['Curriculo', ...c.nome.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+/), ats.nome.replace(/\W/g, '')].map((p) => p.replace(/[^A-Za-z0-9]/g, '')).filter(Boolean).join('-')
+  ['Curriculo', ...c.nome.split(/\s+/), ats.nome].map((p) => p.normalize('NFD').replace(/[^A-Za-z0-9]/g, '')).filter(Boolean).join('-')
 
 export function Editor({ lido, area: slug, ats: id, mudarArea, mudarAts, voltar }: Props) {
   const form = useForm<Curriculo>({ defaultValues: lido.curriculo })

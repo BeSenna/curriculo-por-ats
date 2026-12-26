@@ -199,3 +199,34 @@ describe('PDF que esconde conteúdo gigante', () => {
     for (const x of [gigante.subarray(0, 3), Buffer.from([0x78, 0x9c]), Buffer.from([0x78, 0x9c, 1, 2, 3, 4]), Buffer.alloc(0)]) expect(pdfPassaDoLimite(pdf(x))).toBe(false)
   })
 })
+
+describe('modelo de currículo do Google Docs, sem negrito e com erro no título', () => {
+  const l = (texto: string, tamanho = 9, salto = 2, marcador = false) => ({ texto, tamanho, salto, marcador, negrito: false, x: marcador ? 37 : 0, ocupa: 0.6 })
+  const doc = (titulo: string) => interpretar({ links: ['https://www.behance.net/anateste'], avisos: [], linhas: [
+    l('Centro , Campinas, SP'), l('(11) 91234-5678'), l('ana@example.com'), l('Behance:: anateste | Linkedin: ana-teste'), l('Ana Teste', 24),
+    l('SOBRE MIM', 12, 5), l('Designer com experiência em pesquisa.'), l('SOFT SKILLS', 12, 4), l('Proatividade;'), l('Comunicação.'),
+    l('IDIOMAS', 12, 4), l('Português BR - Nativo'), l('Inglês - Intermediário'),
+    l(titulo, 12, 9), l('Loja Teste — Estagiária em UX/UI', 11, 2.8), l('NOV 2024 - JUL 2026', 9, 1.9), l('Criação de telas.', 9, 2, true),
+    l('FORMAÇÃO', 12, 3.3), l('Faculdade Teste — Design Gráfico', 11, 2.8), l('MAR 2020 - JUL 2024', 9, 1.9),
+    l('Curso voltado a identidade visual, pesquisa com usuários, ilustração e produção gráfica.'),
+    l('Universidade Exemplo — Ciência de Dados', 11, 2.6), l('AGO 2026 - PRESENTE', 9, 1.9),
+  ] })
+  it.each(['EXPERIÊCIAS', 'EXPERIENICAS', 'Experiênciass', 'Experiência Profisional'])('título "%s" abre a seção e gera aviso', (titulo) => {
+    const { curriculo: c, avisos } = doc(titulo)
+    expect(resumoExp(c)).toEqual([['Estagiária em UX/UI', 'Loja Teste', '11/2024', '07/2026', 1]])
+    expect(c.idiomas).toEqual(['Português BR: nativo', 'Inglês: intermediário'])
+    expect(avisos.join()).toContain(`O título "${titulo}" parece ter um erro de digitação`)
+  })
+  it('separa os cursos, não confunde rede com cargo e devolve a descrição inteira', () => {
+    const { curriculo: c, avisos, sobras } = doc('EXPERIÊNCIAS')
+    expect(avisos).toEqual([])
+    expect([c.nome, c.titulo, c.cidade]).toEqual(['Ana Teste', '', 'Centro, Campinas, SP'])
+    expect(c.formacoes.map((f) => [f.curso, f.instituicao, f.inicio, f.fim])).toEqual([['Design Gráfico', 'Faculdade Teste', '03/2020', '07/2024'], ['Ciência de Dados', 'Universidade Exemplo', '08/2026', 'Atual']])
+    expect(c.competencias).toEqual(['Proatividade', 'Comunicação'])
+    expect(sobras).toEqual(['Curso voltado a identidade visual, pesquisa com usuários, ilustração e produção gráfica.'])
+  })
+  it('palavra parecida no meio do texto não vira título', () => {
+    const { curriculo: c } = interpretar({ links: [], avisos: [], linhas: [l('Ana Teste', 24), l('Resumo', 12, 5), l('Texto do resumo.'), l('experiencas'), l('Mais texto.')] })
+    expect(c.experiencias).toEqual([])
+  })
+})

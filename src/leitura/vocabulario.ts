@@ -14,11 +14,22 @@ export const TITULOS_LIDOS: [Secao, string[]][] = [
   ['formacao', lista('formação,formação acadêmica,formações,formação acadêmica e complementar,educação,escolaridade,histórico acadêmico,dados acadêmicos,education,academic background')],
   ['competencias', lista('competências comportamentais,habilidades comportamentais,habilidades interpessoais,soft skills,comportamental')],
   ['habilidades', lista('habilidades,habilidades técnicas,habilidades e competências,competências,competências técnicas,competências e habilidades,principais competências,conhecimentos,conhecimentos técnicos,conhecimentos em informática,informática,tecnologias,ferramentas,ferramentas e tecnologias,stack,skills,technical skills,hard skills,technologies')],
-  ['certificacoes', lista('certificações,certificados,certificações e cursos,cursos e certificações,cursos,cursos complementares,cursos extracurriculares,cursos e treinamentos,treinamentos,formação complementar,qualificações complementares,informações complementares,certifications,courses,licenses & certifications')],
+  ['certificacoes', lista('certificações,certificação,certificados,certificações e cursos,cursos e certificações,cursos,cursos complementares,cursos extracurriculares,cursos e treinamentos,treinamentos,treinamento,formação complementar,qualificações complementares,informações complementares,certifications,courses,licenses & certifications')],
   ['idiomas', lista('idiomas,línguas,languages')],
   ['disponibilidade', lista('disponibilidade,availability')],
   ['extras', lista('áreas de atuação,publicações,publicações selecionadas,produção científica,informações adicionais,outras informações,trabalho voluntário,voluntariado,atividades voluntárias,prêmios,prêmios e reconhecimentos,atividades extracurriculares,eventos,palestras,interesses,volunteering,publications,awards')],
 ]
+
+/** No máximo uma letra trocada, a mais, a menos ou fora de lugar. */
+function quaseIgual(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  const [x, y] = [a.slice(i), b.slice(i)]
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2))
+}
+/** Seção de um título com erro de digitação: "EXPERIÊCIAS". Só palavras longas, para não confundir com outra. */
+export const tituloComErro = (t: string) => { const n = normal(t); return n.length < 8 ? undefined : TITULOS_LIDOS.find(([, ts]) => ts.some((x) => x.length >= 8 && quaseIgual(n, x)))?.[0] }
 
 /** Título de seção ou de contatos, sozinho na linha. */
 export const ehTitulo = (t: string) => { const n = normal(t); return /^(contatos?|contact|dados pessoais)$/.test(n) || TITULOS_LIDOS.some(([, ts]) => ts.includes(n)) }

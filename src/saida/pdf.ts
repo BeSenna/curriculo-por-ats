@@ -27,7 +27,7 @@ export function definicaoPdf(linhas: Linha[], ats: Ats, autor: string): TDocumen
   })
   return {
     pageSize: 'A4', pageMargins: [51, 38, 51, 38], content: conteudo, language: 'pt-BR',
-    defaultStyle: { font: 'Roboto', fontSize: 10.5, lineHeight: compacto ? 1 : 1.12, fontFeatures: [] as never },
+    defaultStyle: { font: 'Roboto', fontSize: 10.5, lineHeight: compacto ? 1 : 1.12, fontFeatures: { liga: false } as never }, // Sem ligadura: "fi" desenhado como uma letra só perde o "i" em alguns leitores,
     info: { title: 'Currículo', author: limparTexto(autor) },
     // Título nunca fica sozinho no fim da página. Na seção, a conta inclui o próprio título, o cargo e a linha seguinte.
     pageBreakBefore: (no, consulta) => !!no.headlineLevel && consulta.getFollowingNodesOnPage().filter((n) => n.text).length < (no.headlineLevel === 1 ? 3 : 1) && (consulta.getNodesOnNextPage().length > 0),
