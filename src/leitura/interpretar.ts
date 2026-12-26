@@ -29,6 +29,9 @@ function secaoDaLinha(l: LinhaLida, corpo: number): { secao: Secao; titulo: stri
   return undefined
 }
 
+/** "Tecnologias: React, Node.js" fecha a lista de atividades: é um item próprio, com ou sem marcador. */
+const ROTULO_DE_ITEM = /^(tecnologias|stack|ferramentas|principais tecnologias|tecnologias utilizadas|tech stack|technologies|resultados?|conquistas|destaques?)\s*:\s*\S/i
+
 const ANO_NO_FIM = /\b(19|20)\d{2}\)?$/
 /** Linha que termina no meio da frase: "Bacharelado em Arquitetura e". */
 const INCOMPLETA = /\s(e|de|da|do|das|dos|em|com|para|por|na|no|a|o|ao|à|ou|and|of|in|for|the)$/ // só minúsculas: "CNH categoria E" está completa
@@ -46,7 +49,7 @@ function juntarQuebras(ls: LinhaLida[], secao: Secao | 'topo'): LinhaLida[] {
     const cortada = a && /\p{L}-$/u.test(a.texto) && /^\p{Ll}/u.test(l.texto)
     const outroItem = a && !corrido && ANO_NO_FIM.test(a.texto) && /^\p{Lu}/u.test(l.texto)
     const continua =
-      a && !outroItem && !l.marcador && !l.titulo && !a.titulo && mesmoEstilo && l.salto < 1.75 &&
+      a && !outroItem && !ROTULO_DE_ITEM.test(l.texto) && !l.marcador && !l.titulo && !a.titulo && mesmoEstilo && l.salto < 1.75 &&
       (cortada ||
         (INCOMPLETA.test(a.texto) && !lerPeriodo(l.texto)) ||
         // Nome do curso em negrito que não coube na coluna estreita.
@@ -64,6 +67,8 @@ function juntarQuebras(ls: LinhaLida[], secao: Secao | 'topo'): LinhaLida[] {
 
 const fraseLonga = (l: LinhaLida) => !l.negrito && !l.titulo && !lerPeriodo(l.texto) && (l.texto.length > 70 || (/[.;]$/.test(l.texto) && !/\b(ltda|s\.a|inc|cia|jr|sr)\.$/i.test(l.texto) && l.texto.split(' ').length > 2))
 
+const CIDADE_A_DIREITA = / \| \p{Lu}[\p{L}' ]{2,28}(, [\p{L} ]{2,20})?$/u
+
 type Registro = { cabeca: LinhaLida[]; itens: string[] }
 
 /** Separa uma seção em registros: linhas de cabeçalho seguidas de descrições. */
@@ -73,7 +78,9 @@ function registros(ls: LinhaLida[], porDestaque: boolean): Registro[] {
   const novo = () => { atual = { cabeca: [], itens: [] }; r.push(atual) }
   ls.forEach((l, i) => {
     if (/^(principais )?(atividades|atribui[cç][oõ]es|responsabilidades|realiza[cç][oõ]es)( realizadas| principais)?:?$/i.test(l.texto)) return
-    if (l.marcador || fraseLonga(l)) {
+    // "Empresa — o que ela faz | Cidade" pode ser longa, mas ainda é cabeçalho.
+    const empresaECidade = !l.marcador && !!atual && !atual.itens.length && atual.cabeca.length === 1 && CIDADE_A_DIREITA.test(l.texto)
+    if (l.marcador || (atual && ROTULO_DE_ITEM.test(l.texto)) || (fraseLonga(l) && !empresaECidade)) {
       if (!atual) novo()
       // Cargo escrito com marcador: "• Analista | Empresa | 01/2020 - 02/2022"
       if (l.marcador && lerPeriodo(l.texto) && l.texto.length < 130 && (pareceCargo(l.texto) || pareceEmpresa(l.texto))) { if (atual!.itens.length || atual!.cabeca.some((c) => lerPeriodo(c.texto))) novo(); atual!.cabeca.push(l) }
@@ -141,15 +148,29 @@ function cargoEEmpresa(p: Cabeca['pedacos'][number]): Cabeca['pedacos'] {
   return m ? [{ ...p, texto: m[1] }, { ...p, texto: m[2] }] : [p]
 }
 
-function lerExperiencias(ls: LinhaLida[]): { experiencias: Experiencia[]; projetos: Projeto[]; avisos: string[] } {
+/** "Loja Teste — Comércio de roupas", com o cargo em outra linha: o que vem depois do traço descreve a empresa. */
+function tirarDescricaoDaEmpresa(cabeca: LinhaLida[], sobras: string[]): LinhaLida[] {
+  if (cabeca.length < 2 || !cabeca.some((l) => pareceCargo(l.texto))) return cabeca
+  return cabeca.map((l) => {
+    const m = l.texto.match(/^([^|]+?)\s+[–—-]\s+([^|]+?)(\s*\|.*)?$/)
+    if (!m || lerPeriodo(l.texto) || lerCidade(`${m[1]} - ${m[2]}`) || pareceCargo(m[1]) || pareceCargo(m[2]) || ehEmpresaCerta(m[2]) || !cabeca.some((o) => o !== l && pareceCargo(o.texto))) return l
+    // Uma palavra só costuma ser a cidade ou a filial.
+    if (m[2].split(' ').length < 3) return l
+    sobras.push(`${m[1]}: ${m[2]}`)
+    return { ...l, texto: m[1] + (m[3] ?? '') }
+  })
+}
+
+function lerExperiencias(ls: LinhaLida[]): { experiencias: Experiencia[]; projetos: Projeto[]; avisos: string[]; sobras: string[] } {
+  const sobras: string[] = []
   const projetos: Projeto[] = []
   const avisos: string[] = []
   let empresaAcima = '' // empresa escrita em linha própria, antes do cargo
   const ficha = campos(ls)
-  if (ficha) return { projetos, avisos, experiencias: ficha.map(({ campos: c, itens }) => ({ cargo: c.cargo ?? c.funcao ?? '', empresa: c.empresa ?? '', local: c.local ?? c.cidade ?? '', inicio: lerPeriodo(c.periodo ?? '')?.inicio ?? padronizar(c.inicio ?? c.admissao ?? ''), fim: lerPeriodo(c.periodo ?? '')?.fim ?? padronizar(c.termino ?? c.fim ?? c.saida ?? ''), itens })) }
+  if (ficha) return { projetos, avisos, sobras, experiencias: ficha.map(({ campos: c, itens }) => ({ cargo: c.cargo ?? c.funcao ?? '', empresa: c.empresa ?? '', local: c.local ?? c.cidade ?? '', inicio: lerPeriodo(c.periodo ?? '')?.inicio ?? padronizar(c.inicio ?? c.admissao ?? ''), fim: lerPeriodo(c.periodo ?? '')?.fim ?? padronizar(c.termino ?? c.fim ?? c.saida ?? ''), itens })) }
   const experiencias: Experiencia[] = []
   for (const r of registros(ls, false)) {
-    const c = abrirCabeca(r.cabeca)
+    const c = abrirCabeca(tirarDescricaoDaEmpresa(r.cabeca, sobras))
     const proj = r.cabeca[0]?.texto.match(/^(projeto[^:|]{0,30}):\s*/i)
     if (proj) {
       const [primeiro, ...resto] = c.pedacos.map((p) => p.texto)
@@ -182,7 +203,7 @@ function lerExperiencias(ls: LinhaLida[]): { experiencias: Experiencia[]; projet
     const local = c.local || (ps.length && ps.at(-1)!.texto.length < 30 ? ps.pop()!.texto : '')
     experiencias.push({ cargo, empresa, inicio: c.inicio, fim: c.fim, local, itens: [...ps.map((p) => p.texto), ...r.itens] })
   }
-  return { experiencias, projetos, avisos }
+  return { experiencias, projetos, avisos, sobras }
 }
 
 function lerProjetos(ls: LinhaLida[]): Projeto[] {
@@ -310,6 +331,35 @@ function lerTopo(lidas: LinhaLida[], d: Documento, c: Curriculo, corpo: number) 
   c.links = links
 }
 
+/**
+ * Títulos que não estão na lista, reconhecidos pela aparência: iguais aos outros títulos do mesmo arquivo.
+ * Sem isso, uma seção desconhecida entraria no fim da anterior.
+ */
+function titulosPelaAparencia(ls: LinhaLida[], corpo: number): Set<LinhaLida> {
+  const caixaAlta = (l: LinhaLida) => l.texto === l.texto.toUpperCase()
+  const conhecidos = ls.filter((l) => secaoDaLinha(l, corpo))
+  const achados = new Set<LinhaLida>()
+  const igual = (a: LinhaLida, b: LinhaLida) => Math.abs(a.tamanho - b.tamanho) < 0.3 && a.negrito === b.negrito && !!a.titulo === !!b.titulo && caixaAlta(a) === caixaAlta(b) && Math.abs(a.x - b.x) < 3
+  let primeira: LinhaLida | undefined // primeira linha da seção em que estamos
+  ls.forEach((l, i) => {
+    const antes = ls[i - 1]
+    const depois = ls[i + 1]
+    if (antes && conhecidos.includes(antes)) primeira = l
+    // Se a seção já começa com uma linha assim, é o jeito de escrever os itens dela, como nomes de projetos.
+    if (primeira && primeira !== l && igual(primeira, l)) return
+    if (l.marcador || !antes || !depois || conhecidos.includes(l) || conhecidos.includes(antes) || conhecidos.includes(depois)) return
+    if (l.texto.length > 40 || l.texto.split(' ').length > 5 || !/\p{L}{4}/u.test(l.texto) || /[\d|@:;,.]/.test(l.texto) || CONTATO.test(normal(l.texto))) return
+    if (pareceCargo(l.texto) || pareceEmpresa(l.texto) || pareceInstituicao(l.texto) || pareceCurso(l.texto) || situacaoDe(l.texto)) return
+    if (ls.slice(i + 1, i + 3).some((p) => lerPeriodo(p.texto))) return // nome de empresa, com o período logo abaixo
+    const iguais = conhecidos.filter((c) => igual(c, l))
+    if (iguais.length < 2 || iguais.length < conhecidos.length * 0.5) return
+    // Precisa se destacar do texto comum, e ter o mesmo respiro acima.
+    if (!caixaAlta(l) && l.tamanho <= corpo * 1.08 && !l.titulo) return
+    if (l.salto >= Math.min(...iguais.map((c) => c.salto)) * 0.85) achados.add(l)
+  })
+  return achados
+}
+
 /** Linhas do arquivo cujas palavras não aparecem em nenhum campo. */
 function acharSobras(linhas: LinhaLida[], c: Curriculo, corpo: number): string[] {
   const palavras = (s: string) => normal(s).split(' ').filter((p) => p.length > 2)
@@ -320,6 +370,13 @@ function acharSobras(linhas: LinhaLida[], c: Curriculo, corpo: number): string[]
     .filter((l) => l.texto && !secaoDaLinha(l, corpo) && !/^curr[ií]cul/i.test(l.texto) && !CONTATO.test(normal(l.texto)) && !lerPeriodo(l.texto) && !/\p{L}-$/u.test(l.texto))
     .filter((l) => { const p = palavras(l.texto); return p.length > 0 && p.filter((x) => !usadas.has(x)).length / p.length > 0.5 })
     .map((l) => l.texto)
+}
+
+/** Endereços que só existem no clique, como "Portfólio pessoal", e não entraram nos contatos. */
+function linksEscondidos(d: Documento, c: Curriculo): string[] {
+  const limpo = (u: string) => u.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/?#]*$/, '')
+  const visivel = limpo(`${d.linhas.map((l) => l.texto).join(' ')} ${c.links.join(' ')}`)
+  return [...new Set(d.links.filter((u) => /^https?:/i.test(u) && !visivel.includes(limpo(u))))].slice(0, 10).map((u) => `Link: ${u}`)
 }
 
 /** Converte as linhas lidas em currículo. O que não couber em nenhum campo volta em `sobras`. */
@@ -333,7 +390,7 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
   // Em currículos com barra lateral, o nome pode aparecer depois de outras seções.
   const maior = Math.max(...d.linhas.map((l) => l.tamanho))
   let achouNome = false
-  const blocos: { secao: Secao | 'topo'; titulo: string; erro?: boolean; linhas: LinhaLida[] }[] = [{ secao: 'topo', titulo: '', linhas: [] }]
+  const blocos: { secao: Secao | 'topo'; titulo: string; erro?: boolean; desconhecido?: boolean; linhas: LinhaLida[] }[] = [{ secao: 'topo', titulo: '', linhas: [] }]
   // Título de seção quebrado em duas linhas: "Principais" + "competências".
   const todas: LinhaLida[] = []
   for (const l of d.linhas) {
@@ -342,8 +399,10 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     if (junto && !secaoDaLinha(a, corpo) && secaoDaLinha(junto, corpo)) todas[todas.length - 1] = junto
     else todas.push(l)
   }
+  const desconhecidos = titulosPelaAparencia(todas, corpo)
   for (const l of todas) {
-    const s = secaoDaLinha(l, corpo)
+    // Antes da primeira seção conhecida ainda é o topo: nome, cargo e contatos.
+    const s = secaoDaLinha(l, corpo) ?? (desconhecidos.has(l) && blocos.length > 1 ? { secao: 'extras' as const, titulo: pontas(l.texto), desconhecido: true } : undefined)
     if (!s && (CONTATO.test(normal(l.texto)) || (!achouNome && l.tamanho > corpo * 1.3 && l.tamanho >= maior - 0.3))) {
       achouNome ||= !CONTATO.test(normal(l.texto))
       if (blocos.at(-1)!.secao !== 'topo') blocos.push({ secao: 'topo', titulo: '', linhas: [] })
@@ -354,6 +413,7 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
   }
   const avisos = [...d.avisos]
   for (const b of blocos) if (b.erro) avisos.push(`O título "${b.titulo}" parece ter um erro de digitação. Li como a seção "${TITULOS[b.secao as Secao]}". Confira, e corrija também no seu arquivo original.`)
+    else if (b.desconhecido) avisos.push(`Não conheço a seção "${b.titulo}". Ela virou uma seção extra, com o mesmo nome. Se o conteúdo for de outra parte, mova.`)
   lerTopo(blocos.filter((b) => b.secao === 'topo').flatMap((b) => b.linhas), d, c, corpo)
 
   const descricoes: string[] = []
@@ -362,7 +422,7 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     if (!ls.length) continue
     if (b.secao === 'resumo') c.resumo = [c.resumo, emParagrafo(ls)].filter(Boolean).join(' ')
     else if (b.secao === 'objetivo') c.objetivo = emParagrafo(ls)
-    else if (b.secao === 'experiencia') { const r = lerExperiencias(ls); c.experiencias.push(...r.experiencias); c.projetos.push(...r.projetos); avisos.push(...r.avisos) }
+    else if (b.secao === 'experiencia') { const r = lerExperiencias(ls); c.experiencias.push(...r.experiencias); c.projetos.push(...r.projetos); avisos.push(...r.avisos); descricoes.push(...r.sobras) }
     else if (b.secao === 'projetos') c.projetos.push(...lerProjetos(ls))
     else if (b.secao === 'formacao') { const textos = ls.filter(descreveCurso); descricoes.push(...textos.map((l) => l.texto)); c.formacoes.push(...lerFormacoes(ls.filter((l) => !textos.includes(l)))) }
     else if (b.secao === 'habilidades') c.habilidades.push(...lerHabilidades(ls))
@@ -375,5 +435,5 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
 
   if (!c.experiencias.length) avisos.push('Não encontrei a seção de experiência. Se ela existe no seu currículo, preencha à mão.')
   if (!c.formacoes.length) avisos.push('Não encontrei a seção de formação. Se ela existe no seu currículo, preencha à mão.')
-  return { curriculo: c, avisos, sobras: [...descricoes, ...acharSobras(todas, c, corpo).filter((s) => !descricoes.some((x) => x.includes(s)))] }
+  return { curriculo: c, avisos, sobras: [...descricoes, ...linksEscondidos(d, c), ...acharSobras(todas, c, corpo).filter((s) => !descricoes.some((x) => x.includes(s) || s.includes(x.slice(x.indexOf(': ') + 1).trim())))] }
 }
