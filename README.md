@@ -66,6 +66,8 @@ BRAVE=/caminho/do/brave npx playwright test --project=brave # ou OPERA=... --pro
 2. Em **Settings > Pages**, escolha **GitHub Actions** em *Source*.
 3. A cada push na `main`, os testes rodam e o site é publicado.
 
+**Se você também tem um blog em `usuario.github.io`:** temas como o Chirpy guardam no navegador todas as páginas do endereço, inclusive este site, e entregam a cópia antiga depois de uma atualização. No `_config.yml` do blog, inclua `"/curriculo-por-ats"` em `pwa.cache.deny_paths`. Este site também apaga as próprias cópias ao abrir (`src/tela/copia-antiga.ts`).
+
 ## Como o código se divide
 
 | Pasta | Função |

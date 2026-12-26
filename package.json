@@ -1,7 +1,7 @@
 {
   "name": "curriculo-por-ats",
   "private": true,
-  "version": "0.6.22",
+  "version": "0.6.23",
   "type": "module",
   "license": "MIT",
   "scripts": {
