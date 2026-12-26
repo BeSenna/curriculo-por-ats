@@ -551,3 +551,38 @@ test('o nome do site volta ao início, e pergunta antes se houver currículo abe
   await expect(page.getByRole('button', { name: 'Preencher do zero' })).toBeVisible()
   expect(await page.evaluate(() => scrollY)).toBe(0)
 })
+
+test('cópia antiga da página: busca a versão nova sozinha, uma vez só', async ({ page }) => {
+  let aberturas = 0
+  page.on('request', (r) => { if (r.isNavigationRequest()) aberturas++ })
+  // O arquivo principal da cópia antiga não existe mais. Na segunda abertura, ele existe.
+  let falhas = 1
+  await page.route(/assets\/index-.*\.js$/, (r) => (falhas-- > 0 ? r.fulfill({ status: 404, body: '' }) : r.continue()))
+  await page.goto('/#como-usar')
+  await expect(page.getByRole('heading', { level: 1, name: 'Como usar' })).toBeVisible()
+  expect(aberturas).toBe(2)
+  await expect(page).toHaveURL(/\/#como-usar$/) // sem sobra no endereço
+  // Se continuar faltando, para e mostra a orientação, sem recarregar para sempre.
+  aberturas = 0; falhas = 99
+  await page.goto('/?x=1')
+  await expect(page.getByText('Se esta mensagem não sumir, recarregue a página.')).toBeVisible()
+  await page.waitForTimeout(1500)
+  expect(aberturas).toBe(2)
+  await expect(page).toHaveURL(/x=1&atualizar=\d+$/)
+})
+
+test('depois de aberta, a página nunca se recarrega sozinha', async ({ page }) => {
+  await comecar(page, layout('lateral.pdf'))
+  await page.locator('#nome').fill('Nome Editado')
+  await page.route('**/nao-existe.*', (r) => r.fulfill({ status: 404, body: '' }))
+  let aberturas = 0
+  page.on('request', (r) => { if (r.isNavigationRequest()) aberturas++ })
+  await page.evaluate(() => Promise.all(['script', 'link'].map((t) => new Promise((ok) => {
+    const e = document.createElement(t) as HTMLScriptElement & HTMLLinkElement
+    e.onerror = ok; e.rel = 'stylesheet'; if (t === 'script') e.src = 'assets/nao-existe.js'; else e.href = 'assets/nao-existe.css'
+    document.head.append(e)
+  }))))
+  await page.waitForTimeout(800)
+  expect(aberturas).toBe(0)
+  await expect(page.locator('#nome')).toHaveValue('Nome Editado')
+})

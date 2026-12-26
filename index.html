@@ -11,6 +11,20 @@
     <meta property="og:description" content="Organize seu currículo para a plataforma da vaga, com sugestões baseadas em documentação pública. Gratuito, e seu currículo não sai do seu aparelho." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' rx='3' fill='%231c2430'/%3E%3Cpath d='M10 9h12M10 15h12M10 21h7' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E" />
     <script>
+      // O navegador pode abrir uma cópia antiga desta página, que procura arquivos já trocados por uma versão nova.
+      // Se um deles não carregar na abertura, busca a página de novo, uma vez só. Depois de aberta, nunca: apagaria a edição. O endereço diferente evita a cópia guardada.
+      addEventListener('error', function (e) {
+        var alvo = e.target
+        if (document.documentElement.dataset.aberto || navigator.onLine === false) return
+        var arquivo = alvo && (alvo.tagName === 'SCRIPT' ? alvo.src : alvo.tagName === 'LINK' ? alvo.href : '')
+        if (!arquivo || arquivo.indexOf(new URL('assets/', location.href).href) !== 0) return
+        var u = new URL(location.href)
+        if (u.searchParams.has('atualizar')) return
+        u.searchParams.set('atualizar', Date.now())
+        location.replace(u)
+      }, true)
+    </script>
+    <script>
       // Aplica o tema e os ajustes de acessibilidade antes da tela aparecer, para não piscar.
       (function () {
         var t = null
