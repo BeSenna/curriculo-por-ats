@@ -1,5 +1,5 @@
 const PASSOS: [string, string][] = [
-  ['Escolha a área e a plataforma', 'Não sabe a plataforma? Clique em "Candidatar-se" na vaga e cole o endereço da página que abrir em "Meu currículo".'],
+  ['Escolha a área e a plataforma', 'Não sabe a plataforma? Clique em "Candidatar-se" na vaga e cole o endereço da página que abrir em "Meu currículo". Se a candidatura for feita dentro do próprio LinkedIn, use Greenhouse, que serve como modelo geral.'],
   ['Envie o currículo', 'Vale PDF ou Word (.docx). Não tem um pronto? Use "Preencher do zero".'],
   ['Confira os campos', 'A leitura pode errar, principalmente em currículos com colunas. Veja também os trechos que não entraram em nenhum campo.'],
   ['Corrija o que falta', 'O sistema aponta o que falta, mas não inventa nada. Ele também avisa se alguma seção sua não vai para o arquivo. Azul é dica da sua área; verde, da plataforma.'],

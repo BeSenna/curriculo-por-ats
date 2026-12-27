@@ -57,7 +57,7 @@ const ESTRUTURAS: Record<AtsId, Estrutura & { enderecos: string[] }> = {
     titulos: { experiencia: 'Experiência' },
     formato: 'periodo-no-titulo', projetosNaExperiencia: true, arquivo: 'docx', enderecos: ['gupy.io'],
   },
-  greenhouse: { ...COMUM, enderecos: ['greenhouse.io'] },
+  greenhouse: { ...COMUM, enderecos: ['greenhouse.io', 'grnh.se'] },
   lever: {
     ordem: ['resumo', 'experiencia', 'projetos', 'habilidades', 'formacao', 'extras', 'certificacoes', 'idiomas', 'disponibilidade-da-area'],
     formato: 'empresa-sozinha', arquivo: 'pdf', enderecos: ['lever.co'],
@@ -68,9 +68,9 @@ const ESTRUTURAS: Record<AtsId, Estrutura & { enderecos: string[] }> = {
   },
   bullhorn: {
     ordem: ['resumo', 'disponibilidade', 'habilidades', 'principal', 'extras', 'certificacoes', 'idiomas'],
-    formato: 'padrao', semFios: true, arquivo: 'pdf', enderecos: ['bullhorn'],
+    formato: 'padrao', semFios: true, arquivo: 'pdf', enderecos: ['bullhornstaffing.com', 'bullhornreach.com', 'bullhorn.com'],
   },
-  smartrecruiters: { ...COMUM, datasCompletas: true, arquivo: 'docx', enderecos: ['smartrecruiters.com'] },
+  smartrecruiters: { ...COMUM, datasCompletas: true, arquivo: 'docx', enderecos: ['smartrecruiters.com', 'smrtr.io'] },
   quickin: { ...COMUM, enderecos: ['quickin.io'] },
   solides: {
     ordem: ['resumo', 'habilidades', 'competencias', 'principal', 'extras', 'certificacoes', 'idiomas', 'disponibilidade-da-area'],
@@ -110,14 +110,27 @@ export const ATS = (textosJson as Omit<Ats, keyof Estrutura | 'enderecos'>[]).ma
 export const buscarArea = (slug: string) => AREAS.find((a) => a.slug === slug)
 export const buscarAts = (id: string) => ATS.find((a) => a.id === id)
 
-/** Reconhece a plataforma pelo endereço da vaga. */
-export function atsPeloEndereco(endereco: string): Ats | undefined {
-  let host: string
+const noDominio = (host: string, dominio: string) => [dominio, `${dominio}.br`].some((d) => host === d || host.endsWith(`.${d}`))
+
+function atsDoLink(link: string): Ats | undefined {
+  let url: URL
   try {
-    host = new URL(/^https?:\/\//i.test(endereco.trim()) ? endereco.trim() : `https://${endereco.trim()}`).hostname.toLowerCase()
+    url = new URL(/^https?:\/\//i.test(link) ? link : `https://${link}`)
   } catch {
     return undefined
   }
-  const confere = (e: string) => (e.includes('.') ? new RegExp(`(^|\\.)${e.replace('.', '\\.')}(\\.br)?$`).test(host) : host.includes(e))
-  return ATS.find((a) => a.enderecos.some(confere))
+  const pelaPlataforma = ATS.find((a) => a.enderecos.some((d) => noDominio(url.hostname, d)))
+  // O Greenhouse põe este código no endereço quando a vaga fica no site da própria empresa.
+  return pelaPlataforma ?? (/^\d+$/.test(url.searchParams.get('gh_jid') ?? '') ? buscarAts('greenhouse') : undefined)
+}
+
+/** Reconhece a plataforma pelo endereço da vaga, mesmo que ele venha no meio de um texto. */
+export function atsPeloEndereco(texto: string): Ats | undefined {
+  // O que vier colado antes do link ("Vaga:https://") sai. Um link dentro de outro fica como está.
+  const partes = texto.slice(0, 5000).split(/[\s<>"“”()[\]]+/).map((p) => p.replace(/^[^/?#]*?(?=https?:\/\/)/i, '').replace(/[.,;:!]+$/, ''))
+  for (const parte of partes) {
+    const achado = parte.includes('.') ? atsDoLink(parte) : undefined
+    if (achado) return achado
+  }
+  return undefined
 }

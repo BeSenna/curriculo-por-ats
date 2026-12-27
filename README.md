@@ -13,6 +13,7 @@ Gratuito, sem cadastro e sem servidor: **o arquivo é lido no próprio navegador
 - Lê PDF e Word (`.docx`), inclusive currículos em duas colunas e o perfil baixado do LinkedIn.
 - Avisa quando parece ter lido algo no lugar errado e pergunta antes de baixar se houver erro importante.
 - Mostra o que falta, os trechos do arquivo que não entraram em nenhum campo e as seções que a plataforma escolhida não usa.
+- Reconhece a plataforma pelo endereço da vaga. A página não é aberta: só o texto do endereço é analisado.
 - Aplica a estrutura de 12 plataformas: Gupy, Greenhouse, Lever, Workday, Bullhorn, SmartRecruiters, Quickin, Sólides, Vagas.com, InHire, Recrutei e Abler.
 - Traz dicas e regras profissionais de 23 áreas.
 - Ensina a montar o currículo à mão, no Word ou no Overleaf, com um exemplo fictício por área e plataforma.
@@ -21,7 +22,8 @@ Gratuito, sem cadastro e sem servidor: **o arquivo é lido no próprio navegador
 ## O que não faz
 
 - **Não inventa nada.** Se falta um mês, um resultado ou um registro, ele avisa.
-- Não lê currículo escaneado ou em imagem.
+- Não lê currículo escaneado ou em imagem, nem os formatos `.doc` e `.odt`. Nesses dois, a mensagem explica como salvar em `.docx`.
+- Não descobre a plataforma quando a candidatura é feita dentro do LinkedIn ou, na maioria dos casos, no site da própria empresa. Nesses casos, Greenhouse serve como modelo geral.
 - Não reescreve o seu texto.
 
 Greenhouse, Quickin, InHire, Recrutei e Abler usam a mesma estrutura: entre elas mudam só as dicas.
@@ -33,7 +35,7 @@ Precisa do Node 22 ou mais novo.
 ```bash
 npm install
 npm run dev        # abre em http://localhost:5173
-npm test           # regras, leitura e LaTeX
+npm test           # regras, leitura e arquivos gerados
 npm run build && npm run test:e2e   # fluxo completo, usa o Chrome instalado
 ```
 
@@ -78,6 +80,7 @@ BRAVE=/caminho/do/brave npx playwright test --project=brave # ou OPERA=... --pro
 | `src/tela` | Interface |
 
 **Mudar a ordem das seções de uma plataforma:** edite `ESTRUTURAS`, em `src/regras/dados.ts`.
+**Incluir um endereço de vaga que o site não reconhece:** edite `enderecos`, no mesmo lugar, e acrescente um caso em `testes/regras.test.ts`.
 **Mudar uma dica:** edite `src/regras/areas.json` ou `src/regras/ats-textos.json`.
 **Mudar o exemplo de uma área:** edite `src/regras/exemplos.json` e o mesmo currículo em `testes/fixtures/modelos.json`.
 **Mudar as orientações de uso:** edite `src/tela/ComoUsar.tsx`.

@@ -39,6 +39,10 @@ test('reconhece a plataforma pelo endereço', async ({ page }) => {
   await page.getByLabel(/Cole o endereço/).fill('https://jobs.lever.co/empresa/123')
   await expect(page.getByText('Esta vaga usa Lever.')).toBeVisible()
   await expect(page.getByLabel('Plataforma da vaga')).toHaveValue('lever')
+  await page.getByLabel(/Cole o endereço/).fill('Vaga: https://empresa.gupy.io/jobs/1')
+  await expect(page.getByText('Esta vaga usa Gupy.')).toBeVisible()
+  await page.getByLabel(/Cole o endereço/).fill('https://www.linkedin.com/jobs/view/1')
+  await expect(page.locator('#r-link')).toContainText('dentro do próprio LinkedIn')
 })
 
 test('explica por que não leu', async ({ page }) => {

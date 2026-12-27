@@ -67,7 +67,7 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
           onChange={(e) => { setEndereco(e.target.value); const a = atsPeloEndereco(e.target.value); if (a) mudarAts(a.id) }} />
         <p id="r-link" className="mt-1 min-h-6 text-sm" role="status">
           {achada ? <span className="font-bold text-ats">Esta vaga usa {achada.nome}.</span>
-            : endereco.length > 8 ? <span className="text-suave">Não reconheci a plataforma. Clique em "Candidatar-se" e copie o endereço da página que abrir. Se não achar, use Greenhouse, que serve como modelo geral.</span> : null}
+            : endereco.length > 8 ? <span className="text-suave">Não reconheci a plataforma. Clique em "Candidatar-se" e copie o endereço da página que abrir. Se a candidatura for feita dentro do próprio LinkedIn, ou se não achar, use Greenhouse, que serve como modelo geral.</span> : null}
         </p>
       </section>
 

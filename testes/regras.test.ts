@@ -32,6 +32,26 @@ describe('plataforma pelo endereço da vaga', () => {
     ['https://www.vagas.com.br/vagas/v1', 'vagas-com'],
     ['https://gupy.io.golpe.com/x', undefined],
     ['texto qualquer', undefined],
+    // Encurtadores e vaga do Greenhouse no site da própria empresa.
+    ['https://grnh.se/abc123', 'greenhouse'],
+    ['https://smrtr.io/4TSPG', 'smartrecruiters'],
+    ['https://empresa.com/vagas?gh_jid=6545544', 'greenhouse'],
+    ['https://empresa.gupy.io/jobs/1?gh_jid=2', 'gupy'],
+    ['https://empresa.com/vagas?gh_jid=', undefined],
+    // Link no meio de um texto.
+    ['Vaga: https://empresa.gupy.io/jobs/123', 'gupy'],
+    ['Vaga:https://empresa.gupy.io/jobs/123.', 'gupy'],
+    ['Dev Jr. na Empresa S.A.\nInscrição (https://jobs.lever.co/x/1), até sexta.', 'lever'],
+    ['  EMPRESA.GUPY.IO/jobs/1  ', 'gupy'],
+    // Nome parecido não basta.
+    ['https://app.bullhornstaffing.com/x', 'bullhorn'],
+    ['https://bullhorn-bar.com/vaga', undefined],
+    ['https://fakegupy.io/1', undefined],
+    ['https://minhasvagas.com.br/1', undefined],
+    ['https://gupyxio.com/1', undefined],
+    ['https://www.linkedin.com/jobs/view/1', undefined],
+    ['https://site.com/?ir=https://empresa.gupy.io', undefined],
+    ['', undefined],
   ])('%s', (url, id) => expect(atsPeloEndereco(url)?.id).toBe(id))
 })
 
