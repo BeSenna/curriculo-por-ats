@@ -16,6 +16,7 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
   const [falta, setFalta] = useState(false)
   const [sobre, setSobre] = useState(false)
   const [antiga, setAntiga] = useState(false)
+  const pelaBusca = useRef('') // plataforma marcada pelo endereço, e não pela pessoa
   const achada = endereco.trim() ? atsPeloEndereco(endereco) : undefined
   const escolheu = area && ats
 
@@ -38,6 +39,13 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
     window.addEventListener('drop', solta)
     return () => window.removeEventListener('drop', solta)
   }, [])
+  /** Ao digitar "vagas.companhia.com.br", o endereço passa por "vagas.com": se deixou de valer, a marcação sai. */
+  const procurar = (texto: string) => {
+    setEndereco(texto)
+    const a = atsPeloEndereco(texto)
+    if (a) { mudarAts(a.id); pelaBusca.current = a.id; setErro('') }
+    else if (texto.trim() && pelaBusca.current) { if (ats === pelaBusca.current) mudarAts(''); pelaBusca.current = '' }
+  }
   /** Avisa e leva ao primeiro campo que falta. */
   const pedirEscolha = (texto: string) => { setErro(texto); setFalta(true); document.getElementById(area ? 'ats' : 'area')?.focus() }
   const semArquivo = () => (escolheu ? pronto({ curriculo: curriculoVazio(), avisos: [], sobras: [] }) : pedirEscolha('Escolha a área e a plataforma antes de continuar.'))
@@ -57,14 +65,14 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
         </select>
 
         <label className="mt-4 block font-bold" htmlFor="ats">Plataforma da vaga</label>
-        <select id="ats" aria-invalid={falta && !ats} aria-describedby={falta && !ats ? 'erro-inicio' : undefined} className="campo mt-1" value={ats} onChange={(e) => { mudarAts(e.target.value); setErro('') }}>
+        <select id="ats" aria-invalid={falta && !ats} aria-describedby={falta && !ats ? 'erro-inicio' : undefined} className="campo mt-1" value={ats} onChange={(e) => { mudarAts(e.target.value); pelaBusca.current = ''; setErro('') }}>
           <option value="">Escolha a plataforma</option>
           {ATS.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
         </select>
 
         <label className="mt-4 block" htmlFor="link">Não sabe qual é? Cole o endereço da vaga</label>
         <input id="link" aria-describedby="r-link" className="campo mt-1" inputMode="url" placeholder="https://" value={endereco}
-          onChange={(e) => { setEndereco(e.target.value); const a = atsPeloEndereco(e.target.value); if (a) mudarAts(a.id) }} />
+          onChange={(e) => procurar(e.target.value)} />
         <p id="r-link" className="mt-1 min-h-6 text-sm" role="status">
           {achada ? <span className="font-bold text-ats">Esta vaga usa {achada.nome}.</span>
             : endereco.length > 8 ? <span className="text-suave">Não reconheci a plataforma. Clique em "Candidatar-se" e copie o endereço da página que abrir. Se a candidatura for feita dentro do próprio LinkedIn, ou se não achar, use Greenhouse, que serve como modelo geral.</span> : null}

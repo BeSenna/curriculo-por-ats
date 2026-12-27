@@ -5,6 +5,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Espera a versão nova amadurecer. Correções de segurança não esperam.
+    cooldown:
+      default-days: 7
     groups:
       menores:
         update-types: [minor, patch]
@@ -12,3 +15,6 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Espera a versão nova amadurecer. Correções de segurança não esperam.
+    cooldown:
+      default-days: 7

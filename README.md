@@ -28,7 +28,7 @@ Gratuito, sem cadastro e sem servidor: **o arquivo é lido no próprio navegador
 
 Greenhouse, Quickin, InHire e Abler usam a mesma estrutura: entre elas mudam só as dicas. A da Recrutei é igual, com uma seção a mais para as competências comportamentais.
 
-A estrutura da Vagas.com segue o formulário do site, para copiar campo a campo. Para enviar em arquivo, a própria plataforma sugere Experiência antes de Formação.
+A estrutura da Vagas.com segue o formulário do site, para copiar campo a campo: a empresa recebe o cadastro, e não um arquivo.
 
 ## Rodar
 

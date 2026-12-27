@@ -43,6 +43,15 @@ test('reconhece a plataforma pelo endereço', async ({ page }) => {
   await expect(page.getByText('Esta vaga usa Gupy.')).toBeVisible()
   await page.getByLabel(/Cole o endereço/).fill('https://www.linkedin.com/jobs/view/1')
   await expect(page.locator('#r-link')).toContainText('dentro do próprio LinkedIn')
+  // O endereço passa por "vagas.com" enquanto é digitado: a marcação não pode ficar.
+  await expect(page.getByLabel('Plataforma da vaga')).toHaveValue('')
+  await page.getByLabel(/Cole o endereço/).fill('')
+  await page.getByLabel(/Cole o endereço/).pressSequentially('https://vagas.companhia.com.br')
+  await expect(page.getByLabel('Plataforma da vaga')).toHaveValue('')
+  // O que a pessoa escolheu à mão continua.
+  await page.getByLabel('Plataforma da vaga').selectOption('abler')
+  await page.getByLabel(/Cole o endereço/).fill('https://outra.com.br/1')
+  await expect(page.getByLabel('Plataforma da vaga')).toHaveValue('abler')
 })
 
 test('explica por que não leu', async ({ page }) => {

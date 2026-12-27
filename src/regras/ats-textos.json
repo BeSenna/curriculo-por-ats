@@ -4,6 +4,7 @@
   "nome": "Gupy",
   "avisos": [
    "A empresa lê o cadastro, não o arquivo. O envio do arquivo só aparece no primeiro preenchimento: prefira DOCX e confira campo a campo. Já tem cadastro? Copie deste currículo para \"Meu currículo\", bloco por bloco.",
+   "A vaga tem um ícone de raio? É a Candidatura Rápida, que não usa o cadastro: anexe este arquivo, em DOCX ou PDF.",
    "Na ordenação padrão contam experiência, formação, cursos, indicação e candidatura interna. Habilidades, idiomas, pretensão salarial e distância também contam, conforme o que a empresa informa na vaga."
   ],
   "dicas": {
@@ -81,7 +82,7 @@
   "id": "quickin",
   "nome": "Quickin",
   "avisos": [
-   "Envie PDF ou Word com texto real, nunca imagem ou digitalização.",
+   "Envie PDF ou Word com texto real e até 5 MB, nunca imagem ou digitalização.",
    "A leitura depende da estrutura: mantenha os títulos das seções."
   ],
   "dicas": {}
@@ -106,7 +107,7 @@
   "nome": "Vagas.com",
   "avisos": [
    "Roteiro na ordem do formulário do site, para copiar campo a campo.",
-   "Vai enviar em arquivo? Para esse caso, a própria Vagas.com sugere Experiência antes de Formação. Baixe em Word e troque as duas de lugar.",
+   "A empresa recebe o cadastro do site: não dá para anexar Word ou PDF na candidatura. Se preferir não copiar, envie este arquivo para a V., a IA do site que monta o cadastro, e revise cada sugestão antes de aprovar.",
    "O site também pede áreas de interesse, pretensão salarial, região e último salário."
   ],
   "dicas": {
@@ -137,7 +138,8 @@
   "nome": "Recrutei",
   "avisos": [
    "O sistema extrai experiências, formações, cursos, habilidades e idiomas.",
-   "Perguntas da vaga podem ser eliminatórias: leia com atenção antes de responder."
+   "Perguntas da vaga podem ser eliminatórias: leia com atenção antes de responder.",
+   "Aceita PDF ou DOCX. Preencha também o perfil: a plataforma pede para não terminar o cadastro só com o arquivo."
   ],
   "dicas": {
    "experiencia": "mantenha uma seção só para experiências.",
