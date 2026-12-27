@@ -2,7 +2,7 @@ import { createContext, use, useEffect, useMemo, useRef, useState, type ReactNod
 import { Controller, FormProvider, useFieldArray, useForm, useFormContext, useWatch } from 'react-hook-form'
 import { curriculoSchema, type Curriculo, type Secao } from '../dominio/curriculo'
 import { avisos as calcular, type Aviso } from '../regras/avisos'
-import { AREAS, ATS, buscarArea, buscarAts, type Area, type Ats } from '../regras/dados'
+import { AREAS, ATS, buscarArea, buscarAts, rotuloDaArea, type Area, type Ats } from '../regras/dados'
 import { montar } from '../regras/montar'
 import { ParteAusente } from '../dominio/carregar'
 import { baixar } from '../saida/baixar'
@@ -69,7 +69,7 @@ function Dicas({ secao, area, ats }: { secao: Secao | 'topo'; area: Area; ats: A
   if (!daArea && !doAts) return null
   return (
     <div className="mb-4 space-y-2 text-[0.95rem]">
-      {daArea && <p className="rounded-md bg-area-claro px-3 py-2 text-area"><b>{area.nome}.</b> {maiuscula(daArea)}</p>}
+      {daArea && <p className="rounded-md bg-area-claro px-3 py-2 text-area"><b>{area.geral ? 'Dica geral' : area.nome}.</b> {maiuscula(daArea)}</p>}
       {doAts && <p className="rounded-md bg-ats-claro px-3 py-2 text-ats"><b>{ats.nome}.</b> {maiuscula(doAts)}</p>}
     </div>
   )
@@ -207,7 +207,7 @@ export function Editor({ lido, area: slug, ats: id, mudarArea, mudarAts, voltar 
       <div className="barra z-10 bg-painel lg:sticky lg:top-13 lg:border-b lg:border-linha">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-end gap-x-4 gap-y-2 px-4 py-3">
           <div className="min-w-0 flex-1 basis-36 sm:max-w-60"><label htmlFor="e-area" className="text-sm font-bold text-area">Área</label>
-            <select id="e-area" className="campo" value={slug} onChange={(e) => mudarArea(e.target.value)}>{AREAS.map((a) => <option key={a.slug} value={a.slug}>{a.nome}</option>)}</select></div>
+            <select id="e-area" className="campo" value={slug} onChange={(e) => mudarArea(e.target.value)}>{AREAS.map((a) => <option key={a.slug} value={a.slug}>{rotuloDaArea(a)}</option>)}</select></div>
           <div className="min-w-0 flex-1 basis-36 sm:max-w-52"><label htmlFor="e-ats" className="text-sm font-bold text-ats">Plataforma</label>
             <select id="e-ats" className="campo" value={id} onChange={(e) => mudarAts(e.target.value)}>{ATS.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}</select></div>
           <div className="w-full sm:ml-auto sm:w-auto"><p className="text-sm"><b>Baixar.</b> Confira tudo antes de enviar.</p><div className="flex flex-wrap gap-2 [&>button]:flex-1 [&>button]:px-3">{botao('docx')}{botao('pdf')}{botao('tex')}</div></div>
@@ -301,11 +301,11 @@ export function Editor({ lido, area: slug, ats: id, mudarArea, mudarAts, voltar 
           <section className="rounded-xl bg-painel p-5" aria-label="Ajustes à mão">
             <h2 className="text-lg font-bold">Quer ajustar à mão depois?</h2>
             <p className="mt-2">Baixe em Word: o arquivo é um documento comum, sem proteção, e abre também no Google Docs e no LibreOffice. Para editar no Overleaf, baixe em LaTeX.</p>
-            <p className="mt-2"><a className="font-bold text-area underline" href="#dicas">Ver como estruturar em {area.nome}</a></p>
+            <p className="mt-2"><a className="font-bold text-area underline" href="#dicas">{area.geral ? 'Ver um exemplo de estrutura' : `Ver como estruturar em ${area.nome}`}</a></p>
           </section>
 
           <section className="rounded-xl bg-painel p-5" aria-label="Regras da profissão">
-            <h2 className="text-lg font-bold">Regras em {area.nome}</h2>
+            <h2 className="text-lg font-bold">{area.geral ? 'Registro profissional' : `Regras em ${area.nome}`}</h2>
             <ul className="mt-2 list-disc space-y-2 pl-5">{area.regras.map((r) => <li key={r.texto}>{r.texto} <Fonte texto={r.fonte} /></li>)}</ul>
           </section>
 

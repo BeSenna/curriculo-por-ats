@@ -15,7 +15,7 @@ Gratuito, sem cadastro e sem servidor: **o arquivo é lido no próprio navegador
 - Mostra o que falta, os trechos do arquivo que não entraram em nenhum campo e as seções que a plataforma escolhida não usa.
 - Reconhece a plataforma pelo endereço da vaga. A página não é aberta: só o texto do endereço é analisado.
 - Aplica a estrutura de 12 plataformas: Gupy, Greenhouse, Lever, Workday, Bullhorn, SmartRecruiters, Quickin, Sólides, Vagas.com, InHire, Recrutei e Abler.
-- Traz dicas e regras profissionais de 23 áreas.
+- Traz dicas e regras profissionais de 23 áreas, e dicas gerais em "Outra área", para as demais profissões.
 - Ensina a montar o currículo à mão, no Word ou no Overleaf, com um exemplo fictício por área e plataforma.
 - Tem tema claro e escuro, texto maior, alto contraste, espaçamento maior e uso completo pelo teclado. As escolhas ficam salvas só no aparelho.
 
@@ -87,7 +87,7 @@ BRAVE=/caminho/do/brave npx playwright test --project=brave # ou OPERA=... --pro
 **Mudar o exemplo de uma área:** edite `src/regras/exemplos.json` e o mesmo currículo em `testes/fixtures/modelos.json`.
 **Mudar as orientações de uso:** edite `src/tela/ComoUsar.tsx`.
 
-Os testes comparam a saída com 276 modelos revisados (23 áreas x 12 plataformas), que estão em `testes/fixtures/modelos.json`. Se a mudança for intencional, atualize também esse arquivo. Todos os currículos de teste são fictícios.
+Os testes comparam a saída com 288 modelos revisados (23 áreas e "Outra área", em 12 plataformas), que estão em `testes/fixtures/modelos.json`. Se a mudança for intencional, atualize também esse arquivo. Todos os currículos de teste são fictícios.
 
 ## Licença
 

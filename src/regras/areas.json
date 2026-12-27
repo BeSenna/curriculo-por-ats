@@ -718,5 +718,46 @@
     "fonte": "[CFBio 707/2024](https://cfbio.gov.br/2024/07/29/resolucao-no-707-de-19-de-julho-de-2024/)"
    }
   ]
+ },
+ {
+  "slug": "outra-area",
+  "nome": "Outra área",
+  "geral": true,
+  "tituloProjetos": "Projetos",
+  "formacaoPrimeiro": false,
+  "disponibilidadeSempre": true,
+  "dicas": {
+   "topo": "cidade e estado bastam. Não informe endereço completo, CPF ou RG. Se a sua profissão exige registro, coloque o número aqui.",
+   "resumo": "em até três linhas: o que você faz, uma prova concreta e o cargo que procura, com o nome usado no anúncio.",
+   "experiencia": "diga o que você fazia, para quantas pessoas ou com que volume, e o resultado. Trabalho informal e por conta própria também contam.",
+   "projetos": "diga o problema, a sua função e o resultado.",
+   "formacao": "ensino fundamental, médio e técnico também contam. Informe a situação: concluído, em andamento ou trancado.",
+   "habilidades": "cite ferramentas, equipamentos, técnicas e sistemas que você usa, com os nomes que aparecem na vaga.",
+   "certificacoes": "coloque primeiro os cursos ligados à vaga, com instituição e ano. Se algum tem validade, informe.",
+   "idiomas": "informe o nível com honestidade, pois ele pode ser testado na entrevista.",
+   "disponibilidade": "horário, escala e início ajudam em vagas com turno. Informe apenas o que quiser.",
+   "competencias": "não liste adjetivos soltos. Para cada competência, conte uma situação real que a comprove."
+  },
+  "extras": [
+   {
+    "titulo": "Trabalho Voluntário",
+    "dica": "vale como experiência, principalmente no primeiro emprego. Informe a organização, o período e o que você fez."
+   },
+   {
+    "titulo": "Informações Adicionais",
+    "dica": "CNH e viagens só se a vaga pedir. Informe a categoria, nunca o número do documento."
+   }
+  ],
+  "abreviacao": "Auxiliar de Cozinha, não Aux. Coz.",
+  "regras": [
+   {
+    "texto": "Só uma lei federal regulamenta uma profissão. Se a sua é regulamentada, confira na lei ou no conselho se o registro é obrigatório e como escrever o número.",
+    "fonte": "[Ministério do Trabalho, sobre ocupações e profissões](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/legislacao/cbo)"
+   },
+   {
+    "texto": "Algumas categorias não têm conselho e tiram o registro profissional no próprio Ministério do Trabalho.",
+    "fonte": "[Serviço de registro profissional, no gov.br](https://www.gov.br/pt-br/servicos/registrar-se-como-profissional-para-atividades-exigidas-em-lei)"
+   }
+  ]
  }
 ]

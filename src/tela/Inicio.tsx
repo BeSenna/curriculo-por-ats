@@ -2,7 +2,7 @@ import { ParteAusente } from '../dominio/carregar'
 import { useEffect, useRef, useState } from 'react'
 import { curriculoVazio, type Curriculo } from '../dominio/curriculo'
 import { formatoRecusado, lerArquivo } from '../leitura/arquivo'
-import { AREAS, ATS, atsPeloEndereco } from '../regras/dados'
+import { AREAS, ATS, atsPeloEndereco, rotuloDaArea } from '../regras/dados'
 import { paginaAtual } from './pagina'
 
 /** `arquivo`: veio de um envio, e não de um currículo em branco. */
@@ -61,7 +61,7 @@ export function Inicio({ area, ats, mudarArea, mudarAts, pronto }: Props) {
         <label className="mt-4 block font-bold" htmlFor="area">Sua área</label>
         <select id="area" aria-invalid={falta && !area} aria-describedby={falta && !area ? 'erro-inicio' : undefined} className="campo mt-1" value={area} onChange={(e) => { mudarArea(e.target.value); setErro('') }}>
           <option value="">Escolha a área</option>
-          {AREAS.map((a) => <option key={a.slug} value={a.slug}>{a.nome}</option>)}
+          {AREAS.map((a) => <option key={a.slug} value={a.slug}>{rotuloDaArea(a)}</option>)}
         </select>
 
         <label className="mt-4 block font-bold" htmlFor="ats">Plataforma da vaga</label>

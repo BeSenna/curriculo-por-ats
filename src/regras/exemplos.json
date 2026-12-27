@@ -1797,5 +1797,71 @@
 ]
 }
 ]
+},
+"outra-area": {
+"nome": "Rogério Exemplo Nunes",
+"titulo": "Cozinheiro",
+"cidade": "Goiânia, GO",
+"telefone": "(62) 90000-0000",
+"email": "rogerio.exemplo@example.com",
+"links": [],
+"resumo": "Cozinheiro com quatro anos em cozinhas de restaurante e de refeições coletivas. Preparo em média 180 refeições por turno. Busco vaga de Cozinheiro.",
+"objetivo": "Cozinheiro",
+"experiencias": [
+{
+"cargo": "Cozinheiro",
+"empresa": "Restaurante Fictício Ltda.",
+"inicio": "08/2024",
+"fim": "Atual",
+"local": "Goiânia, GO",
+"itens": [
+"Preparo em média 180 refeições por turno, seguindo fichas técnicas.",
+"Reorganizei o pré-preparo e reduzi em 20% a sobra de alimentos."
+]
+},
+{
+"cargo": "Auxiliar de Cozinha",
+"empresa": "Refeições Exemplo Ltda.",
+"inicio": "01/2023",
+"fim": "07/2024",
+"local": "Aparecida de Goiânia, GO",
+"itens": [
+"Higienizei, cortei e porcionei alimentos para 300 refeições por dia.",
+"Controlei validade e temperatura dos alimentos em planilha diária."
+]
+}
+],
+"projetos": [],
+"formacoes": [
+{
+"curso": "Ensino Médio",
+"grau": "Ensino Médio",
+"instituicao": "Escola Estadual Exemplo",
+"inicio": "02/2017",
+"fim": "12/2019",
+"situacao": "Concluído"
+}
+],
+"habilidades": [
+"Preparo: carnes, massas, molhos, saladas, sobremesas simples",
+"Rotina: pré-preparo, porcionamento, controle de validade, higiene de alimentos",
+"Equipamentos: forno combinado, fritadeira, seladora a vácuo"
+],
+"certificacoes": [
+"Curso de Boas Práticas na Manipulação de Alimentos, Escola Exemplo, 2025"
+],
+"idiomas": [
+"Português: nativo"
+],
+"competencias": [
+"Organização: preparo 180 refeições por turno sem atrasar o serviço.",
+"Trabalho em equipe: ensinei a rotina a dois auxiliares novos."
+],
+"disponibilidade": [
+"Início: imediato",
+"Escala: 6x1, manhã ou tarde",
+"Contratação: CLT"
+],
+"extras": []
 }
 }

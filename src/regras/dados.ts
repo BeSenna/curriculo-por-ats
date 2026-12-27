@@ -7,6 +7,8 @@ type Dicas = Partial<Record<Secao | 'topo', string>>
 export type Area = {
   slug: string
   nome: string
+  /** Para quem não achou a própria área: dicas que valem para qualquer profissão. */
+  geral?: boolean
   tituloProjetos: string
   formacaoPrimeiro: boolean
   disponibilidadeSempre: boolean
@@ -107,8 +109,10 @@ export const TITULOS: Record<Secao, string> = {
   extras: '',
 }
 
-/** Em ordem alfabética, como aparece em todas as listas. */
-export const AREAS = (areasJson as Area[]).toSorted((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+/** Em ordem alfabética, como aparece em todas as listas. "Outra área" fica por último. */
+export const AREAS = (areasJson as Area[]).toSorted((a, b) => Number(!!a.geral) - Number(!!b.geral) || a.nome.localeCompare(b.nome, 'pt-BR'))
+/** Como a área aparece nas listas de escolha. */
+export const rotuloDaArea = (a: Area) => (a.geral ? `${a.nome} (não achei a minha)` : a.nome)
 export const ATS = (textosJson as Omit<Ats, keyof Estrutura | 'enderecos'>[]).map(
   (t) => ({ ...t, ...ESTRUTURAS[t.id] }) as Ats,
 ).toSorted((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))

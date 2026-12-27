@@ -14,7 +14,7 @@ const modelos: Modelo[] = JSON.parse(readFileSync('testes/fixtures/modelos.json'
 // Nos modelos, a sigla AWS é explicada na primeira vez que aparece; aqui o texto é o da pessoa.
 const semSigla = (l: string[]) => l.map((t) => t.replaceAll('Amazon Web Services (AWS)', 'AWS'))
 
-describe('estrutura igual à dos 276 modelos revisados', () => {
+describe('estrutura igual à dos 288 modelos revisados', () => {
   for (const m of modelos)
     for (const ats of ATS)
       it(`${m.area} / ${ats.nome}`, () => {
@@ -169,6 +169,7 @@ describe('limite dentro do pdf.js', () => {
 
 it('áreas e plataformas aparecem em ordem alfabética', () => {
   expect(ATS.map((a) => a.nome)).toEqual(['Abler', 'Bullhorn', 'Greenhouse', 'Gupy', 'InHire', 'Lever', 'Quickin', 'Recrutei', 'SmartRecruiters', 'Sólides', 'Vagas.com', 'Workday'])
-  const areas = AREAS.map((a) => a.nome)
+  expect(AREAS.at(-1)!.nome).toBe('Outra área')
+  const areas = AREAS.filter((a) => !a.geral).map((a) => a.nome)
   expect(areas).toEqual([...areas].sort((a, b) => a.localeCompare(b, 'pt-BR')))
 })

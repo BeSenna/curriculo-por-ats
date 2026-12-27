@@ -54,6 +54,19 @@ test('reconhece a plataforma pelo endereço', async ({ page }) => {
   await expect(page.getByLabel('Plataforma da vaga')).toHaveValue('abler')
 })
 
+test('profissão fora da lista: "Outra área" traz dicas gerais e um exemplo próprio', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Sua área').selectOption({ label: 'Outra área (não achei a minha)' })
+  await page.getByLabel('Plataforma da vaga').selectOption('gupy')
+  await page.getByRole('button', { name: /Preencher do zero/ }).click()
+  await expect(page.getByText('Dica geral.').first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Registro profissional' }).first()).toBeVisible()
+  await expect(page.getByText('Disponibilidade', { exact: true }).first()).toBeVisible()
+  await page.getByRole('link', { name: 'Ver um exemplo de estrutura' }).click()
+  await expect(page.getByRole('heading', { name: /^Exemplo geral: montar no Word/ })).toBeVisible()
+  await expect(page.getByText('Rogério Exemplo Nunes')).toBeVisible()
+})
+
 test('explica por que não leu', async ({ page }) => {
   const caso = (name: string, texto: string) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(texto) })
   await comecar(page, caso('antigo.doc', 'x'))

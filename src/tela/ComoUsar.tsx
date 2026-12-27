@@ -6,6 +6,7 @@ const PASSOS: [string, string][] = [
   ['Baixe', 'O botão em destaque é o formato indicado para a plataforma. Quer usar em outra vaga? Troque a plataforma na barra acima do formulário: seus dados continuam.'],
 ]
 const DUVIDAS: [string, string][] = [
+  ['Minha profissão não está na lista. O site serve para mim?', 'Sim. Escolha "Outra área", no fim da lista. A leitura do arquivo e a estrutura de cada plataforma são as mesmas: mudam só as dicas, que passam a ser gerais, sem regras específicas da sua profissão.'],
   ['Posso ajustar o arquivo à mão depois?', 'Sim. Baixe em Word (.docx) e edite no Word, no Google Docs ou no LibreOffice. Se prefere LaTeX, baixe o .tex e abra no Overleaf. Mantenha uma coluna só, sem tabelas nem caixas de texto.'],
   ['Meu currículo fica guardado?', 'Não. O arquivo é lido no seu navegador e não é enviado. Ao fechar a página, tudo se apaga, então baixe antes de sair. Só o tema e os ajustes de acessibilidade ficam salvos no aparelho. Os detalhes estão em "Privacidade e LGPD", no fim da página.'],
   ['Já tenho cadastro na Gupy. E agora?', 'O envio de arquivo na Gupy só aparece no primeiro preenchimento. Depois disso, copie cada bloco do sistema para a tela "Meu currículo" da Gupy. A mudança vale para todas as suas candidaturas ativas. A exceção é a Candidatura Rápida, com ícone de raio: nela, anexe o arquivo, porque o cadastro não é usado.'],

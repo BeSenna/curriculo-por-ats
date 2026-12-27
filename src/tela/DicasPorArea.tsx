@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Linha } from '../dominio/curriculo'
-import { AREAS, ATS, buscarArea, buscarAts, type Area, type Ats } from '../regras/dados'
+import { AREAS, ATS, buscarArea, buscarAts, rotuloDaArea, type Area, type Ats } from '../regras/dados'
 import { exemploDaArea } from '../regras/exemplos'
 import { montar } from '../regras/montar'
 import { baixar } from '../saida/baixar'
@@ -24,8 +24,9 @@ function dicasDo(b: Linha[], area: Area, ats: Ats) {
   return { daArea, doAts }
 }
 
+const deQue = (area: Area) => (area.geral ? 'geral' : `de ${area.nome}`)
 const passosWord = (area: Area, ats: Ats): [string, string][] => [
-  ['Comece pelo exemplo', `Baixe o exemplo de ${area.nome} em Word e troque os dados pelos seus. Prefere do zero? Abra um documento A4 em branco e siga a ordem das seções abaixo.`],
+  ['Comece pelo exemplo', `Baixe o exemplo ${deQue(area)} em Word e troque os dados pelos seus. Prefere do zero? Abra um documento A4 em branco e siga a ordem das seções abaixo.`],
   ['Use os estilos do Word', 'Nome em "Título", seções em "Título 1", cargos em "Título 2" e listas com o marcador do próprio Word. No Google Docs, os estilos ficam no mesmo menu.'],
   ['Mantenha simples', 'Uma coluna e uma fonte comum, como Calibri ou Arial, em tamanho 11. Nada de tabela, caixa de texto, ícone, foto ou barra de nível.'],
   ['Contatos no corpo da página', 'Não use cabeçalho nem rodapé: algumas plataformas não leem o que está ali.'],
@@ -34,7 +35,7 @@ const passosWord = (area: Area, ats: Ats): [string, string][] => [
 ]
 const passosOverleaf = (area: Area): [string, string][] => [
   ['Crie um projeto vazio', 'Em overleaf.com, clique em New Project, depois em Blank project, dê um nome e clique em Create.'],
-  ['Cole o código', `Copie o código do exemplo de ${area.nome}, apague tudo o que estiver em main.tex e cole no lugar.`],
+  ['Cole o código', `Copie o código do exemplo ${deQue(area)}, apague tudo o que estiver em main.tex e cole no lugar.`],
   ['Troque os dados', 'O título da seção fica em \\section*{...}, o cargo em \\cargo{...} e cada item da lista depois de \\item. Não mexa no que vem antes de \\begin{document}.'],
   ['Cuidado com os símbolos', 'Antes de &, %, #, _ e $, coloque uma barra invertida: C\\#, 30\\%, R\\$ 40 mil. Sem ela, o Overleaf mostra erro ou some com o texto.'],
   ['Gere o PDF', 'Clique em Recompile. O botão de baixar o PDF fica ao lado. Se der erro, veja a linha indicada: quase sempre é uma chave ou barra faltando.'],
@@ -71,7 +72,7 @@ export function DicasPorArea({ area: daVaga, ats: atsDaVaga }: { area: string; a
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div><label htmlFor="d-area" className="block font-bold text-area">Área</label>
-            <select id="d-area" className="campo mt-1" value={slug} onChange={(e) => setSlug(e.target.value)}>{AREAS.map((a) => <option key={a.slug} value={a.slug}>{a.nome}</option>)}</select></div>
+            <select id="d-area" className="campo mt-1" value={slug} onChange={(e) => setSlug(e.target.value)}>{AREAS.map((a) => <option key={a.slug} value={a.slug}>{rotuloDaArea(a)}</option>)}</select></div>
           <div><label htmlFor="d-ats" className="block font-bold text-ats">Plataforma</label>
             <select id="d-ats" className="campo mt-1" value={id} onChange={(e) => setId(e.target.value)}>{ATS.map((a) => <option key={a.id} value={a.id}>{a.nome}{a.id === 'greenhouse' ? ' (serve como modelo geral)' : ''}</option>)}</select></div>
         </div>
@@ -81,7 +82,7 @@ export function DicasPorArea({ area: daVaga, ats: atsDaVaga }: { area: string; a
         </div>
 
         <div className="mt-6 rounded-xl bg-painel p-5 sm:p-7">
-          <h2 className="text-2xl font-bold">{area.nome}: {modo === 'word' ? 'montar no Word ou no Google Docs' : 'montar no Overleaf (LaTeX)'}</h2>
+          <h2 className="text-2xl font-bold">{area.geral ? 'Exemplo geral' : area.nome}: {modo === 'word' ? 'montar no Word ou no Google Docs' : 'montar no Overleaf (LaTeX)'}</h2>
           <ol className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-2">
             {passos.map(([t, d], i) => <li key={t} className="flex gap-3"><b aria-hidden className="w-5 shrink-0 text-right">{i + 1}.</b><p className="text-pretty wrap-anywhere"><b>{t}{t.endsWith('?') ? '' : '.'}</b> {d}</p></li>)}
           </ol>
@@ -114,7 +115,7 @@ export function DicasPorArea({ area: daVaga, ats: atsDaVaga }: { area: string; a
         </ol>
 
         <div className="mt-6 rounded-xl bg-painel p-5 sm:p-7">
-          <h2 className="text-xl font-bold">Regras da profissão em {area.nome}</h2>
+          <h2 className="text-xl font-bold">{area.geral ? 'Registro profissional' : `Regras da profissão em ${area.nome}`}</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5">{area.regras.map((r) => <li key={r.texto}>{r.texto} <Fonte texto={r.fonte} /></li>)}</ul>
           <p className="mt-3 text-sm text-suave">Consulta feita em dezembro de 2026. Isto não é orientação jurídica: em caso de dúvida, procure o seu conselho.</p>
         </div>
