@@ -83,6 +83,33 @@ describe('o que o sistema gera, ele lê de volta', () => {
         expect(sobras, m.area).toEqual([])
       }
     }, 60000)
+  it('não troca cargo e empresa em profissões e empregadores comuns', async () => {
+    const pares = [['Babá', 'Secretaria de Educação do Estado de Exemplo'], ['Secretária Executiva', 'Secretaria Municipal de Saúde'], ['Escriturário', 'Caixa Econômica Federal'], ['Caixa', 'Loja Inventada'], ['Soldado', 'Polícia Militar do Estado de Exemplo'], ['Balconista', 'Mecânica do João'], ['Escrevente', 'Autoescola Modelo'], ['Agente de Saúde', 'Câmara Municipal de Exemplo']]
+    const experiencias = pares.map(([cargo, empresa], i) => ({ cargo, empresa, inicio: `01/${2018 - i}`, fim: `12/${2018 - i}`, local: 'Niterói, RJ', itens: ['Organizei documentos.'] }))
+    for (const id of ['gupy', 'greenhouse', 'lever']) {
+      const ats = ATS.find((a) => a.id === id)!
+      const b = await Packer.toBuffer(documentoWord(montar({ ...modelos[0].curriculo, experiencias }, ats, buscarArea('administrativo')), ats, ''))
+      expect(interpretar(await lerWord(buf(b), mammoth as never, Parser)).curriculo.experiencias, id).toEqual(experiencias)
+    }
+  })
+  it('PDF: junta o item que continua na página seguinte', async () => {
+    const ats = ATS.find((a) => a.id === 'greenhouse')!
+    const item = 'Fiz a implantação do sistema de vendas em 12 lojas, com treinamento das equipes, acompanhamento por três meses e relatórios semanais para a diretoria.'
+    const base = modelos[0].curriculo
+    // Cada volta desce uma linha: em alguma delas o item cai na quebra da página.
+    for (let n = 0; n < 6; n++) {
+      const experiencias = [{ ...base.experiencias[0], itens: [...Array.from({ length: n % 3 }, () => 'Atendi clientes.'), ...Array.from({ length: 30 }, () => item)] }]
+      const resumo = n > 2 ? `${base.resumo} ${base.resumo}` : base.resumo
+      const pdf = await gerarPdf(montar({ ...base, resumo, experiencias }, ats, buscarArea('administrativo')), ats, '')
+      expect(interpretar(await lerPdf(await pdf.arrayBuffer(), pdfjs as never, { verbosity: 0 })).curriculo.experiencias).toEqual(experiencias)
+    }
+  })
+  it('Vagas.com: só com cursos, sem formação, os cursos não viram formação', async () => {
+    const ats = ATS.find((a) => a.id === 'vagas-com')!
+    const c = { ...modelos[0].curriculo, formacoes: [], certificacoes: ['Curso de Excel, Escola Exemplo, 2023', 'Curso de Primeiros Socorros, 8 horas'] }
+    const { curriculo } = interpretar(await lerWord(buf(await Packer.toBuffer(documentoWord(montar(c, ats, buscarArea('administrativo')), ats, ''))), mammoth as never, Parser))
+    expect([curriculo.formacoes, curriculo.certificacoes]).toEqual([[], c.certificacoes])
+  })
   it('Word da Vagas.com: o curso que foi para a formação volta para os cursos', async () => {
     const ats = ATS.find((a) => a.id === 'vagas-com')!
     for (const m of modelos) {

@@ -90,7 +90,9 @@ function juntarQuebras(ls: LinhaLida[], secao: Secao | 'topo'): LinhaLida[] {
         (listaComAno && a.ocupa > 0.7 && !ANO_NO_FIM.test(a.texto) && ANO_NO_FIM.test(l.texto) && !lerPeriodo(l.texto) && l.texto.split(' ').length <= 5) ||
         (a.marcador && l.x >= a.x - 2 && l.x > 3) ||
         (a.ocupa > 0.8 && !lerPeriodo(a.texto) && !lerPeriodo(l.texto) && (/^[\p{Ll}(\d]/u.test(l.texto) || (!a.negrito && a.texto.length > 45 && !/[.;:!?]$/.test(a.texto)))))
-    if (continua || (cortada && !l.marcador)) {
+    // O item continua na página seguinte.
+    const outraPagina = a?.marcador && !l.marcador && (l.salto >= 9 || l.salto < 0) && l.x > 3 && Math.abs(l.x - a.x) < 6 && mesmoEstilo && a.ocupa > 0.6 && /^\p{Ll}/u.test(l.texto)
+    if (continua || outraPagina || (cortada && !l.marcador)) {
       a!.texto = unir(a!.texto, l.texto)
       a!.ocupa = l.ocupa
     } else r.push({ ...l })
@@ -461,9 +463,10 @@ function linksEscondidos(d: Documento, c: Curriculo): string[] {
 
 const DISPONIBILIDADE = /^(in[ií]cio|turnos?|escalas?|contrata[cç][aã]o|modelo( de trabalho)?|disponibilidade|viagens?|mudan[cç]a|hor[aá]rios?|regime|v[ií]nculo)\s*:(?!.*(19|20)\d{2})/i
 
+const CURSO_LIVRE = /^(mini)?cursos?(?!\p{L})/iu
 /** "• Curso de Excel, 2024" listado abaixo de uma formação: é curso complementar. Com dados na linha de baixo, pode ser a própria formação. */
 const cursoLivre = (l: LinhaLida, i: number, ls: LinhaLida[]) =>
-  l.marcador && /^(mini)?cursos?(?!\p{L})/iu.test(l.texto) && !grauDe(l.texto) && !/^curso (superior|t[eé]cnico|de gradua)/i.test(l.texto) &&
+  l.marcador && CURSO_LIVRE.test(l.texto) && !grauDe(l.texto) && !/^curso (superior|t[eé]cnico|de gradua)/i.test(l.texto) &&
   ls.slice(0, i).some((a) => !a.marcador) && (!ls[i + 1] || ls[i + 1].marcador || !!grauDe(ls[i + 1].texto))
 
 /** Converte as linhas lidas em currículo. O que não couber em nenhum campo volta em `sobras`. */
@@ -532,7 +535,9 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     else if (b.secao === 'projetos') c.projetos.push(...lerProjetos(ls))
     else if (b.secao === 'formacao') {
       const textos = ls.filter(descreveCurso)
-      const livres = ls.filter(cursoLivre)
+      // No modelo da Vagas.com, quem não tem formação fica só com a lista de cursos.
+      const soCursos = /complementar/i.test(b.titulo) && ls.every((l) => l.marcador && CURSO_LIVRE.test(l.texto))
+      const livres = soCursos ? ls : ls.filter(cursoLivre)
       descricoes.push(...textos.map((l) => l.texto))
       c.certificacoes.push(...livres.map((l) => l.texto))
       c.formacoes.push(...lerFormacoes(ls.filter((l) => !textos.includes(l) && !livres.includes(l))))
