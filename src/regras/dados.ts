@@ -31,6 +31,8 @@ export type Estrutura = {
   projetosNaExperiencia?: boolean
   datasCompletas?: boolean
   semFios?: boolean
+  /** Os itens que começam com "Curso" vão para a formação. */
+  cursosNaFormacao?: boolean
   arquivo: 'docx' | 'pdf'
 }
 
@@ -79,11 +81,15 @@ const ESTRUTURAS: Record<AtsId, Estrutura & { enderecos: string[] }> = {
   },
   'vagas-com': {
     ordem: ['objetivo', 'resumo', 'formacao', 'idiomas', 'experiencia', 'projetos', 'habilidades', 'extras', 'certificacoes'],
-    titulos: { experiencia: 'Histórico Profissional', habilidades: 'Conhecimentos Técnicos', certificacoes: 'Informações Complementares' },
-    formato: 'padrao', arquivo: 'pdf', enderecos: ['vagas.com'],
+    titulos: { formacao: 'Formação Acadêmica e Complementar', experiencia: 'Histórico Profissional', habilidades: 'Conhecimentos Técnicos', certificacoes: 'Informações Complementares' },
+    formato: 'padrao', cursosNaFormacao: true, arquivo: 'pdf', enderecos: ['vagas.com'],
   },
   inhire: { ...COMUM, enderecos: ['inhire.app', 'inhire.com'] },
-  recrutei: { ...COMUM, enderecos: ['recrutei.com'] },
+  // A Recrutei extrai as habilidades técnicas e as comportamentais em separado.
+  recrutei: {
+    ...COMUM, enderecos: ['recrutei.com'],
+    ordem: ['resumo', 'habilidades', 'competencias', 'principal', 'extras', 'certificacoes', 'idiomas', 'disponibilidade-da-area'],
+  },
   abler: { ...COMUM, enderecos: ['abler.com'] },
 }
 

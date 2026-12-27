@@ -55,6 +55,24 @@ describe('plataforma pelo endereço da vaga', () => {
   ])('%s', (url, id) => expect(atsPeloEndereco(url)?.id).toBe(id))
 })
 
+describe('estrutura conforme a documentação', () => {
+  const texto = (id: string, c: Partial<Curriculo>) => montar({ ...modelos[0].curriculo, ...c }, buscarAts(id)!, buscarArea('administrativo')).map((l) => l.texto)
+  it('Recrutei: competências comportamentais entram, logo depois das habilidades', () => {
+    const t = texto('recrutei', { competencias: ['Organização: controlei prazos'] })
+    expect(t.indexOf('Organização: controlei prazos')).toBeGreaterThan(t.indexOf('Habilidades'))
+    expect(t.indexOf('Organização: controlei prazos')).toBeLessThan(t.indexOf('Experiência Profissional'))
+  })
+  it('Vagas.com: curso vai com a formação, certificado fica no fim, e nada some', () => {
+    const itens = ['Curso de Excel', 'cursos livres de redação', 'Minicurso: oratória', 'Cursor avançado', 'ITIL 4 Foundation', 'Certificado do curso de vendas']
+    const t = texto('vagas-com', { certificacoes: itens })
+    const fim = t.indexOf('Informações Complementares')
+    expect(itens.map((i) => t.filter((x) => x === i).length)).toEqual([1, 1, 1, 1, 1, 1])
+    expect(itens.map((i) => t.indexOf(i) < fim)).toEqual([true, true, true, false, false, false])
+    expect(texto('vagas-com', { formacoes: [], certificacoes: ['Curso de Excel'] })).toContain('Formação Acadêmica e Complementar')
+    expect(texto('greenhouse', { certificacoes: itens }).indexOf('Curso de Excel')).toBeGreaterThan(texto('greenhouse', { certificacoes: itens }).indexOf('Cursos e Certificações'))
+  })
+})
+
 describe('dicas por área', () => {
   it('o exemplo da área segue os modelos revisados, com dia só onde a plataforma pede', () => {
     for (const m of modelos) for (const ats of ATS) expect(exemploDaArea(m.area, ats)).toEqual(ats.datasCompletas ? m.comDias : m.curriculo)

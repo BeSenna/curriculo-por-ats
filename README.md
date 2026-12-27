@@ -26,7 +26,9 @@ Gratuito, sem cadastro e sem servidor: **o arquivo é lido no próprio navegador
 - Não descobre a plataforma quando a candidatura é feita dentro do LinkedIn ou, na maioria dos casos, no site da própria empresa. Nesses casos, Greenhouse serve como modelo geral.
 - Não reescreve o seu texto.
 
-Greenhouse, Quickin, InHire, Recrutei e Abler usam a mesma estrutura: entre elas mudam só as dicas.
+Greenhouse, Quickin, InHire e Abler usam a mesma estrutura: entre elas mudam só as dicas. A da Recrutei é igual, com uma seção a mais para as competências comportamentais.
+
+A estrutura da Vagas.com segue o formulário do site, para copiar campo a campo. Para enviar em arquivo, a própria plataforma sugere Experiência antes de Formação.
 
 ## Rodar
 

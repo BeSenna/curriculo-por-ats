@@ -102,8 +102,10 @@ export function montar(c: Curriculo, ats: Ats, area?: Area): Linha[] {
   const experiencias = c.experiencias.filter(temTexto)
   const projetos = c.projetos.filter(temTexto)
   const formacoes = c.formacoes.filter(temTexto)
+  // Só o que a pessoa chamou de curso: o resto pode ser certificado.
+  const ehCurso = (t: string) => !!ats.cursosNaFormacao && /^(mini)?cursos?(?!\p{L})/iu.test(limpa(t))
   const certificacoes = [
-    ...c.certificacoes,
+    ...c.certificacoes.filter((t) => !ehCurso(t)),
     ...(ats.id === 'vagas-com' && area?.disponibilidadeSempre ? c.disponibilidade : []),
   ]
 
@@ -115,7 +117,10 @@ export function montar(c: Curriculo, ats: Ats, area?: Area): Linha[] {
       if (ats.projetosNaExperiencia) projetos.forEach(projeto)
     },
     projetos: () => (ats.projetosNaExperiencia ? undefined : projetos.forEach(projeto)),
-    formacao: () => formacoes.forEach(formacao),
+    formacao: () => {
+      formacoes.forEach(formacao)
+      itens(c.certificacoes.filter(ehCurso))
+    },
     habilidades: () => itens(c.habilidades),
     certificacoes: () => itens(certificacoes),
     idiomas: () => poe('item', junta(...c.idiomas)),

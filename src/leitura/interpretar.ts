@@ -449,6 +449,11 @@ function linksEscondidos(d: Documento, c: Curriculo): string[] {
   return [...new Set(d.links.filter((u) => /^https?:/i.test(u) && !visivel.includes(limpo(u))))].slice(0, 10).map((u) => `Link: ${u}`)
 }
 
+/** "• Curso de Excel, 2024" listado abaixo de uma formação: é curso complementar. Com dados na linha de baixo, pode ser a própria formação. */
+const cursoLivre = (l: LinhaLida, i: number, ls: LinhaLida[]) =>
+  l.marcador && /^(mini)?cursos?(?!\p{L})/iu.test(l.texto) && !grauDe(l.texto) && !/^curso (superior|t[eé]cnico|de gradua)/i.test(l.texto) &&
+  ls.slice(0, i).some((a) => !a.marcador) && (!ls[i + 1] || ls[i + 1].marcador || !!grauDe(ls[i + 1].texto))
+
 /** Converte as linhas lidas em currículo. O que não couber em nenhum campo volta em `sobras`. */
 export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: string[]; sobras: string[] } {
   const d = { ...lido, linhas: lido.linhas.flatMap(partirLinha) }
@@ -513,7 +518,13 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     else if (b.secao === 'objetivo') c.objetivo = emParagrafo(ls)
     else if (b.secao === 'experiencia') { const r = lerExperiencias(ls); c.experiencias.push(...r.experiencias); c.projetos.push(...r.projetos); avisos.push(...r.avisos); descricoes.push(...r.sobras) }
     else if (b.secao === 'projetos') c.projetos.push(...lerProjetos(ls))
-    else if (b.secao === 'formacao') { const textos = ls.filter(descreveCurso); descricoes.push(...textos.map((l) => l.texto)); c.formacoes.push(...lerFormacoes(ls.filter((l) => !textos.includes(l)))) }
+    else if (b.secao === 'formacao') {
+      const textos = ls.filter(descreveCurso)
+      const livres = ls.filter(cursoLivre)
+      descricoes.push(...textos.map((l) => l.texto))
+      c.certificacoes.push(...livres.map((l) => l.texto))
+      c.formacoes.push(...lerFormacoes(ls.filter((l) => !textos.includes(l) && !livres.includes(l))))
+    }
     else if (b.secao === 'habilidades') c.habilidades.push(...lerHabilidades(ls))
     else if (b.secao === 'idiomas') c.idiomas.push(...lerIdiomas(ls))
     else if (b.secao === 'extras') c.extras.push({ titulo: b.titulo === b.titulo.toUpperCase() ? b.titulo.charAt(0) + b.titulo.slice(1).toLowerCase() : b.titulo, itens: ls.map((l) => l.texto) } satisfies Extra)

@@ -65,6 +65,15 @@ describe('layouts variados', () => {
 
 describe('o que o sistema gera, ele lê de volta', () => {
   const modelos: { area: string; curriculo: Curriculo }[] = JSON.parse(readFileSync('testes/fixtures/modelos.json', 'utf8'))
+  it('Word da Vagas.com: o curso que foi para a formação volta para os cursos', async () => {
+    const ats = ATS.find((a) => a.id === 'vagas-com')!
+    for (const m of modelos) {
+      const b = await Packer.toBuffer(documentoWord(montar(m.curriculo, ats, buscarArea(m.area)), ats, ''))
+      const { curriculo: c } = interpretar(await lerWord(buf(b), mammoth as never, Parser))
+      expect(c.formacoes).toEqual(m.curriculo.formacoes)
+      expect(c.certificacoes).toEqual(expect.arrayContaining(m.curriculo.certificacoes))
+    }
+  })
   for (const ats of ATS.filter((a) => a.id !== 'vagas-com'))
     it(`Word da ${ats.nome}`, async () => {
       for (const m of modelos) {
