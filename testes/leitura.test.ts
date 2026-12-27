@@ -15,6 +15,7 @@ import { lerPdf } from '../src/leitura/pdf'
 import { lerWord } from '../src/leitura/word'
 import { ATS, buscarArea } from '../src/regras/dados'
 import { montar } from '../src/regras/montar'
+import { gerarPdf } from '../src/saida/pdf'
 import { documentoWord } from '../src/saida/word'
 
 const Parser = new JSDOM('').window.DOMParser as unknown as typeof DOMParser
@@ -65,6 +66,23 @@ describe('layouts variados', () => {
 
 describe('o que o sistema gera, ele lê de volta', () => {
   const modelos: { area: string; curriculo: Curriculo }[] = JSON.parse(readFileSync('testes/fixtures/modelos.json', 'utf8'))
+  // Uma plataforma de cada estrutura, com nomes que passam do tamanho de uma frase.
+  for (const id of ['gupy', 'greenhouse', 'lever', 'workday', 'solides', 'vagas-com'])
+    it(`PDF de ${id}`, async () => {
+      const ats = ATS.find((a) => a.id === id)!
+      for (const m of modelos) for (const longo of [false, true]) {
+        const experiencias = m.curriculo.experiencias.map((e) => (longo ? { ...e, cargo: `${e.cargo} de Projetos Especiais e Atendimento`, empresa: 'Companhia Fictícia de Desenvolvimento e Tecnologia Ltda.' } : e))
+        const pdf = await gerarPdf(montar({ ...m.curriculo, experiencias }, ats, buscarArea(m.area)), ats, '')
+        const { curriculo: c, sobras } = interpretar(await lerPdf(await pdf.arrayBuffer(), pdfjs as never, { verbosity: 0 }))
+        expect(c.experiencias, m.area).toEqual(experiencias)
+        expect(c.formacoes, m.area).toEqual(m.curriculo.formacoes)
+        expect(c.projetos, m.area).toEqual(m.curriculo.projetos)
+        expect([...c.certificacoes].sort(), m.area).toEqual([...m.curriculo.certificacoes].sort())
+        if (id === 'solides') expect(c.competencias, m.area).toEqual(m.curriculo.competencias)
+        if (id === 'vagas-com' && buscarArea(m.area)?.disponibilidadeSempre) expect(c.disponibilidade, m.area).toEqual(m.curriculo.disponibilidade)
+        expect(sobras, m.area).toEqual([])
+      }
+    }, 60000)
   it('Word da Vagas.com: o curso que foi para a formação volta para os cursos', async () => {
     const ats = ATS.find((a) => a.id === 'vagas-com')!
     for (const m of modelos) {

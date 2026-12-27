@@ -62,6 +62,10 @@ const ANO_NO_FIM = /\b(19|20)\d{2}\)?$/
 /** Linha que termina no meio da frase: "Bacharelado em Arquitetura e". */
 const INCOMPLETA = /\s(e|de|da|do|das|dos|em|com|para|por|na|no|a|o|ao|à|ou|and|of|in|for|the)$/ // só minúsculas: "CNH categoria E" está completa
 
+const COMECO_DE_CIDADE = / \| (São|Santa|Santo|Rio|Belo|Porto|Nova|Novo|Campo|Vila|Boa|João|Ribeirão)$/
+/** Rótulo de formulário: começa sempre um dado novo. */
+const CAMPO = /^(cargo|empresa|local|cidade|per[ií]odo|in[ií]cio|t[eé]rmino|institui[cç][aã]o|curso|grau|conclus[aã]o|situa[cç][aã]o)\s*:/i
+
 /** Junta linhas quebradas pela largura da página. */
 function juntarQuebras(ls: LinhaLida[], secao: Secao | 'topo'): LinhaLida[] {
   const corrido = secao === 'resumo' || secao === 'objetivo'
@@ -75,9 +79,12 @@ function juntarQuebras(ls: LinhaLida[], secao: Secao | 'topo'): LinhaLida[] {
     const cortada = a && /\p{L}-$/u.test(a.texto) && /^\p{Ll}/u.test(l.texto)
     const outroItem = a && !corrido && ANO_NO_FIM.test(a.texto) && /^\p{Lu}/u.test(l.texto)
     const continua =
-      a && !outroItem && !ROTULO_DE_ITEM.test(l.texto) && !l.marcador && !l.titulo && !a.titulo && mesmoEstilo && l.salto < 1.75 &&
+      a && !outroItem && !ROTULO_DE_ITEM.test(l.texto) && !CAMPO.test(l.texto) && !l.marcador && !l.titulo && !a.titulo && mesmoEstilo && l.salto < 1.75 &&
       (cortada ||
         (INCOMPLETA.test(a.texto) && !lerPeriodo(l.texto)) ||
+        (COMECO_DE_CIDADE.test(a.texto) && /^\p{Lu}[\p{L} ]{2,25}, [A-Z]{2}$/u.test(l.texto)) || // "São" e, embaixo, "Paulo, SP"
+        (/ \| /.test(a.texto) && /^d[aeo]s? [\p{L} ]{2,25}, [A-Z]{2}$/u.test(l.texto)) || // "São José" e, embaixo, "dos Pinhais, PR"
+        (/,$/.test(a.texto) && /^[A-Z]{2}$/.test(l.texto)) || // "Caxias do Sul," e, embaixo, "RS"
         // Nome do curso em negrito que não coube na coluna estreita.
         (secao === 'formacao' && a.negrito && a.ocupa > 0.6 && !!grauDe(a.texto) && !grauDe(l.texto) && !pareceInstituicao(l.texto) && !situacaoDe(l.texto) && !/\d/.test(l.texto) && l.texto.split(' ').length <= 3) ||
         (listaComAno && a.ocupa > 0.7 && !ANO_NO_FIM.test(a.texto) && ANO_NO_FIM.test(l.texto) && !lerPeriodo(l.texto) && l.texto.split(' ').length <= 5) ||
@@ -106,7 +113,10 @@ function registros(ls: LinhaLida[], porDestaque: boolean): Registro[] {
     if (l.texto.length < 48 && SUBTITULO.test(normal(l.texto))) return
     // "Empresa — o que ela faz | Cidade" pode ser longa, mas ainda é cabeçalho.
     const empresaECidade = !l.marcador && !!atual && !atual.itens.length && atual.cabeca.length === 1 && CIDADE_A_DIREITA.test(l.texto)
-    if (l.marcador || (atual && ROTULO_DE_ITEM.test(l.texto)) || (fraseLonga(l) && !empresaECidade)) {
+    // "Cargo comprido | Empresa comprida", com o período logo abaixo: é cabeçalho, mesmo passando do tamanho de uma frase.
+    const proxima = ls[i + 1]
+    const comPeriodoAbaixo = (/ \| /.test(l.texto) || (l.salto > 1.7 && pareceEmpresa(l.texto) && !/[.;]$/.test(l.texto))) && l.texto.length < 160 && !!proxima && !proxima.marcador && proxima.salto < 1.75 && !!lerPeriodo(proxima.texto)
+    if (l.marcador || (atual && ROTULO_DE_ITEM.test(l.texto)) || (fraseLonga(l) && !empresaECidade && !comPeriodoAbaixo)) {
       if (!atual) novo()
       // Cargo escrito com marcador: "• Analista | Empresa | 01/2020 - 02/2022"
       if (l.marcador && lerPeriodo(l.texto) && l.texto.length < 130 && (pareceCargo(l.texto) || pareceEmpresa(l.texto))) { if (atual!.itens.length || atual!.cabeca.some((c) => lerPeriodo(c.texto))) novo(); atual!.cabeca.push(l) }
@@ -437,7 +447,7 @@ function acharSobras(linhas: LinhaLida[], c: Curriculo, corpo: number): string[]
   return linhas
     // Se a linha anterior terminou em hífen, a primeira palavra é só um pedaço.
     .map((l, i) => (i && /\p{L}-$/u.test(linhas[i - 1].texto) ? { ...l, texto: l.texto.replace(/^\S+\s*/, '') } : l))
-    .filter((l) => l.texto && !secaoDaLinha(l, corpo) && !/^curr[ií]cul/i.test(l.texto) && !CONTATO.test(normal(l.texto)) && !lerPeriodo(l.texto) && !/\p{L}-$/u.test(l.texto))
+    .filter((l) => l.texto && !/^(atividades|responsabilidades|atribui[cç][oõ]es)\s*:?$/i.test(l.texto) && !secaoDaLinha(l, corpo) && !/^curr[ií]cul/i.test(l.texto) && !CONTATO.test(normal(l.texto)) && !lerPeriodo(l.texto) && !/\p{L}-$/u.test(l.texto))
     .filter((l) => { const p = palavras(l.texto); return p.length > 0 && p.filter((x) => !usadas.has(x)).length / p.length > 0.5 })
     .map((l) => l.texto)
 }
@@ -448,6 +458,8 @@ function linksEscondidos(d: Documento, c: Curriculo): string[] {
   const visivel = limpo(`${d.linhas.map((l) => l.texto).join(' ')} ${c.links.join(' ')}`)
   return [...new Set(d.links.filter((u) => /^https?:/i.test(u) && !visivel.includes(limpo(u))))].slice(0, 10).map((u) => `Link: ${u}`)
 }
+
+const DISPONIBILIDADE = /^(in[ií]cio|turnos?|escalas?|contrata[cç][aã]o|modelo( de trabalho)?|disponibilidade|viagens?|mudan[cç]a|hor[aá]rios?|regime|v[ií]nculo)\s*:(?!.*(19|20)\d{2})/i
 
 /** "• Curso de Excel, 2024" listado abaixo de uma formação: é curso complementar. Com dados na linha de baixo, pode ser a própria formação. */
 const cursoLivre = (l: LinhaLida, i: number, ls: LinhaLida[]) =>
@@ -529,7 +541,9 @@ export function interpretar(lido: Documento): { curriculo: Curriculo; avisos: st
     else if (b.secao === 'idiomas') c.idiomas.push(...lerIdiomas(ls))
     else if (b.secao === 'extras') c.extras.push({ titulo: b.titulo === b.titulo.toUpperCase() ? b.titulo.charAt(0) + b.titulo.slice(1).toLowerCase() : b.titulo, itens: ls.map((l) => l.texto) } satisfies Extra)
     // "Proatividade;" é uma lista de palavras: a pontuação no fim só atrapalha.
-    else if (b.secao === 'competencias') c.competencias.push(...ls.map((l) => (l.texto.split(' ').length <= 6 ? l.texto.replace(/[;.]$/, '') : l.texto)))
+    else if (b.secao === 'competencias') c.competencias.push(...ls.map((l) => (l.texto.split(' ').length <= 6 && !l.texto.includes(':') ? l.texto.replace(/[;.]$/, '') : l.texto)))
+    // No modelo da Vagas.com, a disponibilidade vai junto dos certificados.
+    else if (b.secao === 'certificacoes') for (const l of ls) c[DISPONIBILIDADE.test(l.texto) ? 'disponibilidade' : 'certificacoes'].push(l.texto)
     else if (b.secao !== 'topo') c[b.secao].push(...ls.map((l) => l.texto))
   }
 
