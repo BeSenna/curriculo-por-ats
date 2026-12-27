@@ -125,7 +125,7 @@
   "nome": "InHire",
   "avisos": [
    "A triagem pode avaliar currículo, respostas do formulário, pretensão salarial e distância.",
-   "Responda ao formulário com o mesmo cuidado do currículo."
+   "Responda ao formulário com o mesmo cuidado do currículo. Se a empresa definir limites de salário, uma pretensão incompatível pode reprovar automaticamente."
   ],
   "dicas": {
    "topo": "informe cidade e estado: a empresa pode incluir a distância entre os critérios.",
