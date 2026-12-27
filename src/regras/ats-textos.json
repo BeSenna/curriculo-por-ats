@@ -4,14 +4,14 @@
   "nome": "Gupy",
   "avisos": [
    "A empresa lê o cadastro, não o arquivo. O envio do arquivo só aparece no primeiro preenchimento: prefira DOCX e confira campo a campo. Já tem cadastro? Copie deste currículo para \"Meu currículo\", bloco por bloco.",
-   "Na ordenação padrão contam experiência, formação, cursos e certificados, distância, indicação e candidatura interna."
+   "Na ordenação padrão contam experiência, formação, cursos, indicação e candidatura interna. Habilidades, idiomas, pretensão salarial e distância também contam, conforme o que a empresa informa na vaga."
   ],
   "dicas": {
    "experiencia": "coloque mês e ano ao lado do cargo e não use datas no resumo nem nas descrições.",
-   "formacao": "conta na ordenação padrão. Preencha nível, curso, instituição e datas no perfil.",
-   "certificacoes": "conta na ordenação padrão. Cadastre no perfil os cursos ligados à vaga.",
-   "habilidades": "cadastre uma a uma no site, até 30. Contam quando a empresa personaliza a ordenação.",
-   "idiomas": "conta quando a empresa personaliza a ordenação."
+   "formacao": "conta na ordenação padrão, inclusive se está concluída ou em andamento. Preencha nível, curso, situação, instituição e datas no perfil.",
+   "certificacoes": "conta na ordenação padrão. Cadastre no perfil os cursos e certificados que a vaga pede, com o nome completo.",
+   "habilidades": "cadastre uma a uma no site, até 30. Contam na ordenação padrão quando a empresa informa habilidades na vaga.",
+   "idiomas": "conta na ordenação padrão quando a empresa informa o idioma na vaga. Preencha o nível real."
   },
   "dicaProjetosNaExperiencia": "Projetos também entram aqui, identificados como projeto, com a instituição, a cidade ou o link na linha de baixo. Durou menos de um mês? Repita o mês no início e no fim."
  },
@@ -36,7 +36,7 @@
    "Teste: se der para selecionar o texto do PDF, ele pode ser lido."
   ],
   "dicas": {
-   "topo": "o sistema extrai nome, empresa e contatos. Confira esses dados depois do envio.",
+   "topo": "o sistema extrai nome, empresa e contatos. Escreva o nome da cidade, como \"Guarulhos, SP\", e não o da região, como \"Grande São Paulo\": a leitura pode registrar outro lugar.",
    "experiencia": "aqui a empresa fica sozinha na primeira linha, e o cargo, na linha de baixo. Assim, um nome longo não quebra no meio do cargo."
   }
  },
