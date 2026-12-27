@@ -4,7 +4,7 @@
   "nome": "Gupy",
   "avisos": [
    "A empresa lê o cadastro, não o arquivo. O envio do arquivo só aparece no primeiro preenchimento: prefira DOCX e confira campo a campo. Já tem cadastro? Copie deste currículo para \"Meu currículo\", bloco por bloco.",
-   "A vaga tem um ícone de raio? É a Candidatura Rápida, que não usa o cadastro: anexe este arquivo, em DOCX ou PDF.",
+   "A vaga tem um ícone de raio? É a Candidatura Rápida, que não usa o cadastro. Anexe este arquivo mesmo que seja opcional: ele é o que mais pesa na ordenação, e sem ele você fica no fim da lista. Revise antes, porque não dá para trocar depois do envio.",
    "Na ordenação padrão contam experiência, formação, cursos, indicação e candidatura interna. Habilidades, idiomas, pretensão salarial e distância também contam, conforme o que a empresa informa na vaga."
   ],
   "dicas": {
