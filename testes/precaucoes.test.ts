@@ -144,3 +144,11 @@ describe('idiomas e empregos em outros formatos', () => {
   })
   it('trabalho voluntário com período não é alarme', () => { expect(com({ extras: [{ titulo: 'Trabalho voluntário', itens: ['Professora voluntária | ONG Teste | 01/2020 - 12/2021'] }] })).toEqual([]) })
 })
+
+it('avisa sobre letras e símbolos que somem no PDF ou no LaTeX', () => {
+  const textos = (resumo: string) => avisos({ ...modelos[0].curriculo, resumo }, ATS[0]).map((a) => a.texto).filter((t) => /não saem/.test(t))
+  expect(textos('Vendas em 山田')[0]).toContain('não saem no PDF nem no LaTeX: 山 田')
+  expect(textos('Falo com Иван')).toEqual([expect.stringContaining('não saem no LaTeX: И в а н')])
+  expect(textos('Excel ★★★ ✓')).toEqual([expect.stringContaining('símbolos não saem no PDF: ★ ✓')])
+  expect(textos('Açaí, Łukasz, Nguyễn, 30% → R$ 5 – “ok” 1º')).toEqual([])
+})

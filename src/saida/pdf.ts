@@ -1,14 +1,13 @@
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces'
 import type { Linha } from '../dominio/curriculo'
-import { limparTexto, semEmoji } from '../dominio/texto'
+import { limparTexto, paraPdf } from '../dominio/texto'
 import type { Ats } from '../regras/dados'
 
 const LARGURA = 595.28 - 2 * 51
 
 export function definicaoPdf(linhas: Linha[], ats: Ats, autor: string): TDocumentDefinitions {
   const compacto = ats.formato === 'campo-a-campo'
-  // A fonte do PDF não tem emoji: em vez de um quadrado vazio, ele sai.
-  const conteudo: Content[] = linhas.map((l) => ({ ...l, texto: semEmoji(l.texto) })).map((l, i) => {
+  const conteudo: Content[] = linhas.map((l) => ({ ...l, texto: paraPdf(l.texto) })).map((l, i) => {
     switch (l.tipo) {
       case 'nome': return { text: l.texto, fontSize: 18, bold: true }
       case 'titulo': return { text: l.texto, fontSize: 11.5, margin: [0, 1, 0, 1] }

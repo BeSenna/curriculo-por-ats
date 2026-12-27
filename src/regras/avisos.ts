@@ -1,5 +1,6 @@
 import type { Curriculo } from '../dominio/curriculo'
-import { temEmoji } from '../dominio/texto'
+import { paraPdf, somem, temEmoji } from '../dominio/texto'
+import { escapar } from '../saida/latex'
 import { TITULOS, type Area, type Ats } from './dados'
 import { foraDoModelo, temTexto } from './montar'
 import { suspeitas } from './suspeitas'
@@ -43,6 +44,15 @@ export function avisos(c: Curriculo, ats: Ats, area?: Area): Aviso[] {
   if (/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/.test(tudo)) grave('Há um CPF no texto. Retire: ele não deve ir no currículo.')
   if (/[²³º°ª]/.test(tudo)) melhorar('Há símbolos como ² ou º, que alguns leitores trocam. Escreva por extenso, como "metros quadrados" ou "sexto".')
 
+  // Uma letra perdida muda o texto; um símbolo perdido, como uma estrela, só precisa sair.
+  const lista = (cs: string[]) => cs.slice(0, 8).join(' ')
+  const semPdf = somem(tudo, paraPdf)
+  const semLatex = somem(tudo, escapar).filter((c) => !semPdf.includes(c))
+  const letras = (cs: string[]) => cs.filter((c) => /\p{L}/u.test(c))
+  if (letras(semPdf).length) corrigir(`Estas letras não saem no PDF nem no LaTeX: ${lista(letras(semPdf))}. Escreva com letras do alfabeto latino ou baixe em Word.`)
+  if (letras(semLatex).length) corrigir(`Estas letras não saem no LaTeX: ${lista(letras(semLatex))}. Baixe em Word ou PDF.`)
+  const simbolos = semPdf.filter((c) => !/\p{L}/u.test(c))
+  if (simbolos.length) melhorar(`Estes símbolos não saem no PDF: ${lista(simbolos)}. Retire ou escreva por extenso: algumas plataformas também não leem.`)
   if (temEmoji(tudo)) melhorar('Há emoji no texto. Retire: algumas plataformas não leem, e ele não aparece no PDF nem no LaTeX.')
 
   c.experiencias.forEach((e, i) => {

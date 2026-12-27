@@ -1,4 +1,5 @@
 import { inflateSync } from 'node:zlib'
+import { paraPdf } from '../src/dominio/texto'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
 import { AREAS, ATS } from '../src/regras/dados'
@@ -43,4 +44,23 @@ it('letras como "fi" e "fl" saem separadas, para nenhum leitor perder uma delas'
   for (const m of texto.matchAll(/stream\r?\n/g)) { try { mapas += inflateSync(pdf.subarray(m.index + m[0].length, pdf.indexOf('endstream', m.index))).toString('latin1') } catch { /* não é compactado */ } }
   expect(mapas).toContain('beginbf')
   expect(mapas).not.toMatch(/<0066 ?00(66|69|6c)/i)
+})
+
+describe('letras e símbolos que a fonte não tem', () => {
+  const ler = async (texto: string) => {
+    const pdf = await (await gerarPdf([{ tipo: 'texto', texto, secao: 'resumo' }], ATS.find((a) => a.id === 'gupy')!, '')).arrayBuffer()
+    const d = await pdfjs.getDocument({ data: new Uint8Array(pdf), verbosity: 0 }).promise
+    let t = ''
+    for (let n = 1; n <= d.numPages; n++) t += (await (await d.getPage(n)).getTextContent()).items.map((i) => ('str' in i ? i.str : '')).join('')
+    return t
+  }
+  it('nunca deixa quadrado vazio', async () => {
+    expect(await ler('A → B ★★★☆☆ ✓ feito ▪ item ➤ fim 山田 😀')).toBe('A -> B feito item fim')
+    expect(await ler('Łukasz Nguyễn Иван Ñandú “x” – € 5 ≥ 3 • ½')).toBe('Łukasz Nguyễn Иван Ñandú “x” – € 5 ≥ 3 • ½')
+  })
+  it('tudo o que o filtro aceita existe mesmo na fonte', async () => {
+    const aceitos = Array.from({ length: 0x2700 - 0x21 }, (_, i) => String.fromCodePoint(i + 0x21)).filter((c) => paraPdf(c) === c)
+    expect(aceitos.length).toBeGreaterThan(700)
+    expect(await ler(aceitos.join(' '))).not.toContain('\u0000')
+  })
 })
