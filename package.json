@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
-    "docx": "^9.20.0",
+    "docx": "^9.21.0",
     "jszip": "^3.10.2",
     "mammoth": "^1.13.1",
     "pako": "^3.0.3",
